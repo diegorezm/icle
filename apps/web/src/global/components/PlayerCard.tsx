@@ -1,4 +1,4 @@
-import { BottomSheet, Icon, Portrait, Ribbon, XpBar } from "@meu-edital/ui";
+import { BottomSheet, Icon, Portrait, Ribbon, XpBar } from "@icle/ui";
 import { useState } from "react";
 import type { PlayerView } from "../hooks/usePlayer";
 import { formatNumber } from "../utils/format";

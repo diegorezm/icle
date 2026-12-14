@@ -6,7 +6,7 @@ import {
   today,
   weeklyStreak,
   weekSummary,
-} from "@meu-edital/domain";
+} from "@icle/domain";
 import { useMemo } from "react";
 import { useStore } from "../store/useStore";
 

@@ -1,4 +1,4 @@
-import type { SyncClient, SyncCollections } from "@meu-edital/sync/client";
+import type { SyncClient, SyncCollections } from "@icle/sync/client";
 import { useContext, useMemo } from "react";
 import { type Store, StoreContext, useClientData, useClientState } from "./StoreProvider";
 

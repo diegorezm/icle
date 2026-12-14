@@ -32,7 +32,7 @@ export function sessionsCsv(data: AppData): string {
 /** Exportação completa em JSON, com nomes legíveis ao lado dos ids. */
 export function exportJson(data: AppData) {
   return {
-    formato: "meu-edital",
+    formato: "icle",
     versao: 1,
     concursos: data.exams.map((exam) => ({
       ...exam,

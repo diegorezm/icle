@@ -10,7 +10,7 @@ export async function downloadExport(format: "json" | "csv"): Promise<void> {
   const blob = await response.blob();
   const disposition = response.headers.get("content-disposition") ?? "";
   const match = /filename="([^"]+)"/.exec(disposition);
-  const filename = match?.[1] ?? `meu-edital.${format}`;
+  const filename = match?.[1] ?? `icle.${format}`;
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

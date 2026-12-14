@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { type AppData, emptyData, startExam, uid } from "@meu-edital/domain";
+import { type AppData, emptyData, startExam, uid } from "@icle/domain";
 import {
   dataFromRows,
   diffData,
@@ -8,7 +8,7 @@ import {
   type PullResponse,
   type PushResponse,
   type SyncNotice,
-} from "@meu-edital/sync";
+} from "@icle/sync";
 import { app } from "../src/index";
 import { call, verifiedUser } from "./helpers";
 
@@ -110,7 +110,7 @@ describe("sync: push e pull", () => {
   it("pagina o pull", async () => {
     const { cookie, userId } = await verifiedUser();
     const { syncData } = await import("../src/data/sync");
-    const { createDb } = await import("@meu-edital/db");
+    const { createDb } = await import("@icle/db");
     await push(cookie, diffData(emptyData(), exam()));
     const data = syncData(createDb(env.DB), userId);
     const first = await data.pull(0, 2);
@@ -293,7 +293,7 @@ describe("sync: avisos em tempo real", () => {
   });
 
   it("housekeeping remove sessões, mutações antigas e propostas expiradas", async () => {
-    const { createDb } = await import("@meu-edital/db");
+    const { createDb } = await import("@icle/db");
     const { runHousekeeping } = await import("../src/data/cleanup");
     const { userId } = await verifiedUser();
     const now = Date.now();

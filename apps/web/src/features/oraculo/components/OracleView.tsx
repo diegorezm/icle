@@ -1,4 +1,4 @@
-import { BottomSheet, Button, Chip, Icon, ListRow, Mascot, Notice, Sheet, TextAreaField } from "@meu-edital/ui";
+import { BottomSheet, Button, Chip, Icon, ListRow, Mascot, Notice, Sheet, TextAreaField } from "@icle/ui";
 import { useLayout } from "@global/hooks/useLayout";
 import { useState } from "react";
 import type { Oracle } from "../hooks/useOracle";

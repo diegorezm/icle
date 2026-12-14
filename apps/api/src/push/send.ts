@@ -1,6 +1,6 @@
 import { buildPushHTTPRequest } from "@pushforge/builder";
 import { and, eq } from "drizzle-orm";
-import { createDb, pushSubscriptions } from "@meu-edital/db";
+import { createDb, pushSubscriptions } from "@icle/db";
 
 /** O que o service worker do app mostra. */
 export type PushMessage = { title: string; body: string; url?: string; tag?: string };

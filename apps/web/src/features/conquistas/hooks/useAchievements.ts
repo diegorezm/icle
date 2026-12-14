@@ -1,4 +1,4 @@
-import { achievements, chooseSkin, playerProfile, type SkinId, SKINS } from "@meu-edital/domain";
+import { achievements, chooseSkin, playerProfile, type SkinId, SKINS } from "@icle/domain";
 import { useStore } from "@global/store/useStore";
 import { useMemo } from "react";
 

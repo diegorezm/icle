@@ -8,14 +8,14 @@ Monorepo com Bun workspaces e Turborepo. Tudo roda na Cloudflare: um Worker (Hon
 
 | Caminho | Pacote | O que vai lá |
 | --- | --- | --- |
-| `apps/web` | `@meu-edital/web` | SPA React 19 + Vite + TanStack Router. |
-| `apps/mobile` | `@meu-edital/mobile` | Casca Capacitor (Android; iOS num Mac). Ver `apps/mobile/README.md`. |
-| `apps/api` | `@meu-edital/api` | Worker Hono: auth (Better Auth), dados, sync, exportação, Web Push e MCP (Oráculo). |
-| `packages/domain` | `@meu-edital/domain` | Modelos e regras de estudo, puros, e a gamificação. |
-| `packages/agent-context` | `@meu-edital/agent-context` | `StudyContext`, tarefas e propostas para IA externa (Zod). |
-| `packages/sync` | `@meu-edital/sync` | Protocolo de sync (schemas, `diffData`, `dataFromRows`) e, em `@meu-edital/sync/client`, o cliente sobre o TanStack DB. |
-| `packages/db` | `@meu-edital/db` | Schema Drizzle e migrações do D1. |
-| `packages/ui` | `@meu-edital/ui` | Design system: tema Tailwind, componentes e arte (`art/`). |
+| `apps/web` | `@icle/web` | SPA React 19 + Vite + TanStack Router. |
+| `apps/mobile` | `@icle/mobile` | Casca Capacitor (Android; iOS num Mac). Ver `apps/mobile/README.md`. |
+| `apps/api` | `@icle/api` | Worker Hono: auth (Better Auth), dados, sync, exportação, Web Push e MCP (Oráculo). |
+| `packages/domain` | `@icle/domain` | Modelos e regras de estudo, puros, e a gamificação. |
+| `packages/agent-context` | `@icle/agent-context` | `StudyContext`, tarefas e propostas para IA externa (Zod). |
+| `packages/sync` | `@icle/sync` | Protocolo de sync (schemas, `diffData`, `dataFromRows`) e, em `@icle/sync/client`, o cliente sobre o TanStack DB. |
+| `packages/db` | `@icle/db` | Schema Drizzle e migrações do D1. |
+| `packages/ui` | `@icle/ui` | Design system: tema Tailwind, componentes e arte (`art/`). |
 | `docs/design-system` | — | Referência visual (tokens, componentes e arte). Não é código. |
 
 Pacotes são consumidos como TypeScript, sem build (`main: ./src/index.ts`).
@@ -95,7 +95,7 @@ Antes de escrever código que toque em Workers, D1, Durable Objects ou Wrangler,
 ## UI
 
 - O design está em `docs/design-system/`: leia `design-system.md` e abra `index.html`.
-- Use os componentes de `@meu-edital/ui`. Nenhuma cor ou medida solta: só os tokens do tema (`packages/ui/src/theme.css`).
+- Use os componentes de `@icle/ui`. Nenhuma cor ou medida solta: só os tokens do tema (`packages/ui/src/theme.css`).
 - Mudar uma cor exige passar no teste de contraste (`packages/ui/tests/contrast.test.ts`).
 - Arte pela chave do manifesto (`<Art name="mascote.rosa.parado" />`), nunca pelo caminho.
 - Fontes servidas pelo próprio app (Fontsource), sem CDN.

@@ -1,5 +1,5 @@
 import { CapacitorSQLite, SQLiteConnection, type SQLiteDBConnection } from "@capacitor-community/sqlite";
-import type { CollectionOptions } from "@meu-edital/sync/client";
+import type { CollectionOptions } from "@icle/sync/client";
 import {
   createCapacitorSQLitePersistence,
   persistedCollectionOptions,

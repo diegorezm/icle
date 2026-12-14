@@ -1,5 +1,5 @@
-import { NewExamSchema } from "@meu-edital/agent-context";
-import { createDb } from "@meu-edital/db";
+import { NewExamSchema } from "@icle/agent-context";
+import { createDb } from "@icle/db";
 import { z } from "zod";
 import { ProposalError, proposalsData } from "../../data/proposals";
 import { defineTool, text } from "../types";

@@ -1,4 +1,4 @@
-import { Button, Field, IconButton, ListRow, Stamp } from "@meu-edital/ui";
+import { Button, Field, IconButton, ListRow, Stamp } from "@icle/ui";
 import clsx from "clsx";
 import { type FormEvent, useState } from "react";
 import type { Syllabus } from "../hooks/useSyllabus";

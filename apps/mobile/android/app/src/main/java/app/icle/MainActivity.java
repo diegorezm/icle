@@ -1,4 +1,4 @@
-package app.meuedital;
+package app.icle;
 
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;

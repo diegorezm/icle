@@ -1,5 +1,5 @@
-import { type SessionChange, type StudySession, today } from "@meu-edital/domain";
-import { Button, Field, Notice, TextAreaField } from "@meu-edital/ui";
+import { type SessionChange, type StudySession, today } from "@icle/domain";
+import { Button, Field, Notice, TextAreaField } from "@icle/ui";
 import { type FormEvent, useState } from "react";
 
 /** Corrige minutos, data, questões, acertos e anotação de uma sessão. */

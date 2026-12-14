@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { emptyData, recordSession, startExam } from "@meu-edital/domain";
-import { diffData } from "@meu-edital/sync";
+import { emptyData, recordSession, startExam } from "@icle/domain";
+import { diffData } from "@icle/sync";
 import { call, verifiedUser } from "./helpers";
 
 async function studentWithSession(examName: string) {
@@ -22,7 +22,7 @@ describe("exportação", () => {
     await studentWithSession("Concurso da Bia");
 
     const json = await call("/api/export", { cookie: ana.cookie });
-    expect(json.headers.get("content-disposition")).toMatch(/attachment; filename="meu-edital-.*\.json"/);
+    expect(json.headers.get("content-disposition")).toMatch(/attachment; filename="icle-.*\.json"/);
     const body = (await json.json()) as { concursos: { name: string; sessoes: unknown[] }[] };
     expect(body.concursos.map((c) => c.name)).toEqual(["Concurso da Ana"]);
     expect(body.concursos[0].sessoes).toHaveLength(1);

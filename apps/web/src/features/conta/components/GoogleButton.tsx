@@ -1,4 +1,4 @@
-import { Button } from "@meu-edital/ui";
+import { Button } from "@icle/ui";
 
 /** Entrar com Google. Fica desligado até as credenciais existirem. */
 export function GoogleButton({

@@ -1,4 +1,4 @@
-import { Sheet } from "@meu-edital/ui";
+import { Sheet } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
 import privacidade from "../../../../../docs/legal/privacidade.md?raw";
 import termos from "../../../../../docs/legal/termos.md?raw";
@@ -12,7 +12,7 @@ export function LegalPage({ document }: { document: keyof typeof sources }) {
     <div className="flex min-h-dvh flex-col">
       <header className="border-b-2 border-wood-dark bg-wood px-4 py-2">
         <Link to="/" className="font-title text-display-md text-paper-raised">
-          Meu Edital
+          Icle
         </Link>
       </header>
       <main className="mx-auto w-full max-w-3xl px-4 py-10">

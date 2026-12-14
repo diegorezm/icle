@@ -1,6 +1,6 @@
 # Design system · Guilda de pergaminho
 
-Linguagem visual do Meu Edital. Dois arquivos:
+Linguagem visual do Icle. Dois arquivos:
 
 - `tokens.css`: cores, tipografia, espaço e forma. É a fonte da verdade.
 - `index.html`: página de referência com todos os componentes desenhados. Abra no navegador.

@@ -1,6 +1,6 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import { createMcpHandler, getMcpAuthContext } from "agents/mcp/server";
-import { createDb } from "@meu-edital/db";
+import { createDb } from "@icle/db";
 import type { AppEnv } from "../env";
 import { acceptancesData } from "../legal/acceptances";
 import { TOOLS } from "./tools";
@@ -13,7 +13,7 @@ import type { McpProps } from "./types";
 function createServer(env: AppEnv, scopes: string[]) {
   return () => {
     const props = getMcpAuthContext()?.props as McpProps | undefined;
-    const server = new McpServer({ name: "meu-edital-oraculo", version: "1.0.0" });
+    const server = new McpServer({ name: "icle-oraculo", version: "1.0.0" });
     if (!props) return server;
     for (const { tool, scope } of TOOLS) {
       if (!scopes.includes(scope)) continue;
@@ -38,7 +38,7 @@ export const mcpApiHandler = {
     if (!success) return new Response("Muitas chamadas. Espere um minuto.", { status: 429 });
     const pending = await acceptancesData(createDb(env.DB), props.userId).pending();
     if (pending.length > 0)
-      return new Response("Abra o Meu Edital e aceite os termos atualizados para continuar.", {
+      return new Response("Abra o Icle e aceite os termos atualizados para continuar.", {
         status: 403,
       });
     const handler = createMcpHandler(createServer(env, ctx.auth?.scope ?? []), {

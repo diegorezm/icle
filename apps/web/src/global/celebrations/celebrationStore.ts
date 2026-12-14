@@ -1,4 +1,4 @@
-import type { Celebration, Level } from "@meu-edital/domain";
+import type { Celebration, Level } from "@icle/domain";
 import { useSyncExternalStore } from "react";
 
 /** O que a comemoração mostra depois de registrar estudo. */

@@ -1,6 +1,6 @@
 import { and, eq, isNotNull, lt, or } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
-import { type Db, proposals, session, type StudyTableName, studyTables, syncMutations, verification } from "@meu-edital/db";
+import { type Db, proposals, session, type StudyTableName, studyTables, syncMutations, verification } from "@icle/db";
 
 const MUTATION_RETENTION_MS = 30 * 86_400_000;
 const PROPOSAL_ARCHIVE_MS = 30 * 86_400_000;

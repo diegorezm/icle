@@ -1,4 +1,4 @@
-import { CheckBox, textLinkClass } from "@meu-edital/ui";
+import { CheckBox, textLinkClass } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
 
 /** Aceite dos termos no cadastro. Começa desmarcado. */

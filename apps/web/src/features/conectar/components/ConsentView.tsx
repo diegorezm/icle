@@ -1,4 +1,4 @@
-import { Button, ListRow, Notice, Tag } from "@meu-edital/ui";
+import { Button, ListRow, Notice, Tag } from "@icle/ui";
 import { AuthLayout } from "@global/components/AuthLayout";
 import type { useConsent } from "../hooks/useConsent";
 
@@ -14,7 +14,7 @@ export function ConsentView({ consent }: { consent: ReturnType<typeof useConsent
       <div className="flex flex-col gap-3">
         {consent.error && <Notice tone="error">{consent.error}</Notice>}
         <p>
-          <b>{consent.client}</b> quer acessar seu estudo no Meu Edital.
+          <b>{consent.client}</b> quer acessar seu estudo no Icle.
           {consent.destination && (
             <>
               {" "}Depois, ele volta para <b>{consent.destination}</b>.

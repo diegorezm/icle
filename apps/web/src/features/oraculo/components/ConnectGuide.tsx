@@ -1,4 +1,4 @@
-import { Chip } from "@meu-edital/ui";
+import { Chip } from "@icle/ui";
 import { useState } from "react";
 
 type Assistant = "chatgpt" | "claude" | "perplexity" | "outra";
@@ -15,15 +15,15 @@ const steps: Record<Assistant, { steps: string[]; plan: string }> = {
   chatgpt: {
     steps: [
       "No chatgpt.com, abra Configurações, Apps e ligue o Modo desenvolvedor (em Configurações avançadas).",
-      "Em Apps, toque em Criar. Dê o nome Meu Edital, cole o endereço e escolha OAuth.",
-      "Numa conversa, ative o Meu Edital no menu + antes de pedir.",
+      "Em Apps, toque em Criar. Dê o nome Icle, cole o endereço e escolha OAuth.",
+      "Numa conversa, ative o Icle no menu + antes de pedir.",
     ],
     plan: "Precisa de um plano pago do ChatGPT.",
   },
   claude: {
     steps: [
       "No claude.ai, abra Configurações, Conectores e toque em Adicionar conector personalizado.",
-      "Dê o nome Meu Edital, cole o endereço e toque em Adicionar.",
+      "Dê o nome Icle, cole o endereço e toque em Adicionar.",
       "Toque em Conectar.",
     ],
     plan: "Funciona no plano grátis. Adicione pelo computador; depois ele aparece no celular também.",
@@ -31,7 +31,7 @@ const steps: Record<Assistant, { steps: string[]; plan: string }> = {
   perplexity: {
     steps: [
       "No perplexity.ai, abra Configurações, Conectores e toque em Adicionar personalizado.",
-      "Escolha conector MCP remoto, dê o nome Meu Edital, cole o endereço e escolha OAuth.",
+      "Escolha conector MCP remoto, dê o nome Icle, cole o endereço e escolha OAuth.",
       "Toque em Adicionar e depois em Conectar.",
     ],
     plan: "Precisa do Perplexity Pro ou Max.",
@@ -62,11 +62,11 @@ export function ConnectGuide() {
         {guide.steps.map((step) => (
           <li key={step}>{step}</li>
         ))}
-        <li>A IA abre o Meu Edital: entre e toque em Permitir.</li>
+        <li>A IA abre o Icle: entre e toque em Permitir.</li>
       </ol>
       <p className="text-xs text-ink-muted">{guide.plan}</p>
       <p className="text-xs text-ink-muted">
-        Depois, peça: <i>"Revise minha semana no Meu Edital"</i>. A IA só lê seu estudo e propõe; nada muda sem você
+        Depois, peça: <i>"Revise minha semana no Icle"</i>. A IA só lê seu estudo e propõe; nada muda sem você
         aplicar.
       </p>
     </div>

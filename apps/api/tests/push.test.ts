@@ -1,7 +1,7 @@
 import { env } from "cloudflare:workers";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { addDays, emptyData, recordSession, startExam, today } from "@meu-edital/domain";
-import { diffData } from "@meu-edital/sync";
+import { addDays, emptyData, recordSession, startExam, today } from "@icle/domain";
+import { diffData } from "@icle/sync";
 import { sendDueReviewReminders } from "../src/push/reminders";
 import { call, verifiedUser } from "./helpers";
 

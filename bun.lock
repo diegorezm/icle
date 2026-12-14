@@ -16,16 +16,16 @@
       },
     },
     "apps/api": {
-      "name": "@meu-edital/api",
+      "name": "@icle/api",
       "version": "0.0.0",
       "dependencies": {
         "@better-auth/drizzle-adapter": "^1.7.22",
         "@cloudflare/workers-oauth-provider": "1.2.4",
         "@hono/zod-validator": "^0.9.1",
-        "@meu-edital/agent-context": "workspace:*",
-        "@meu-edital/db": "workspace:*",
-        "@meu-edital/domain": "workspace:*",
-        "@meu-edital/sync": "workspace:*",
+        "@icle/agent-context": "workspace:*",
+        "@icle/db": "workspace:*",
+        "@icle/domain": "workspace:*",
+        "@icle/sync": "workspace:*",
         "@modelcontextprotocol/server": "2.4.0",
         "@pushforge/builder": "2.0.5",
         "agents": "0.33.0",
@@ -40,7 +40,7 @@
       },
     },
     "apps/mobile": {
-      "name": "@meu-edital/mobile",
+      "name": "@icle/mobile",
       "version": "0.0.0",
       "dependencies": {
         "@aparajita/capacitor-secure-storage": "8.0.1",
@@ -59,7 +59,7 @@
       },
     },
     "apps/site": {
-      "name": "@meu-edital/site",
+      "name": "@icle/site",
       "version": "0.0.0",
       "dependencies": {
         "@fontsource/alegreya-sans": "^5.3.0",
@@ -72,7 +72,7 @@
       },
     },
     "apps/web": {
-      "name": "@meu-edital/web",
+      "name": "@icle/web",
       "version": "0.0.0",
       "dependencies": {
         "@aparajita/capacitor-secure-storage": "8.0.1",
@@ -83,11 +83,11 @@
         "@capacitor/keyboard": "8.0.6",
         "@capacitor/local-notifications": "8.3.1",
         "@capacitor/splash-screen": "8.0.2",
+        "@icle/agent-context": "workspace:*",
+        "@icle/domain": "workspace:*",
+        "@icle/sync": "workspace:*",
+        "@icle/ui": "workspace:*",
         "@journeyapps/wa-sqlite": "1.7.2",
-        "@meu-edital/agent-context": "workspace:*",
-        "@meu-edital/domain": "workspace:*",
-        "@meu-edital/sync": "workspace:*",
-        "@meu-edital/ui": "workspace:*",
         "@tanstack/browser-db-sqlite-persistence": "1.0.0-rc.1",
         "@tanstack/capacitor-db-sqlite-persistence": "1.0.0-rc.1",
         "@tanstack/react-db": "1.0.0-rc.1",
@@ -111,18 +111,18 @@
       },
     },
     "packages/agent-context": {
-      "name": "@meu-edital/agent-context",
+      "name": "@icle/agent-context",
       "version": "0.0.0",
       "dependencies": {
-        "@meu-edital/domain": "workspace:*",
+        "@icle/domain": "workspace:*",
         "zod": "^4.6.7",
       },
     },
     "packages/db": {
-      "name": "@meu-edital/db",
+      "name": "@icle/db",
       "version": "0.0.0",
       "dependencies": {
-        "@meu-edital/domain": "workspace:*",
+        "@icle/domain": "workspace:*",
         "drizzle-orm": "^0.45.4",
       },
       "devDependencies": {
@@ -130,21 +130,21 @@
       },
     },
     "packages/domain": {
-      "name": "@meu-edital/domain",
+      "name": "@icle/domain",
       "version": "0.0.0",
     },
     "packages/sync": {
-      "name": "@meu-edital/sync",
+      "name": "@icle/sync",
       "version": "0.0.0",
       "dependencies": {
-        "@meu-edital/domain": "workspace:*",
+        "@icle/domain": "workspace:*",
         "@tanstack/db": "1.0.0-rc.1",
         "@tanstack/offline-transactions": "1.2.1",
         "zod": "^4.6.7",
       },
     },
     "packages/ui": {
-      "name": "@meu-edital/ui",
+      "name": "@icle/ui",
       "version": "0.0.0",
       "dependencies": {
         "@fontsource/alegreya-sans": "^5.3.0",
@@ -468,6 +468,24 @@
 
     "@humanwhocodes/retry": ["@humanwhocodes/retry@0.4.3", "", {}, "sha512-bV0Tgo9K4hfPCek+aMAn81RppFKv2ySDQeMoSZuvTASywNTnVJCArCZE2FWqpvIatKu7VMRLWlR1EazvVhDyhQ=="],
 
+    "@icle/agent-context": ["@icle/agent-context@workspace:packages/agent-context"],
+
+    "@icle/api": ["@icle/api@workspace:apps/api"],
+
+    "@icle/db": ["@icle/db@workspace:packages/db"],
+
+    "@icle/domain": ["@icle/domain@workspace:packages/domain"],
+
+    "@icle/mobile": ["@icle/mobile@workspace:apps/mobile"],
+
+    "@icle/site": ["@icle/site@workspace:apps/site"],
+
+    "@icle/sync": ["@icle/sync@workspace:packages/sync"],
+
+    "@icle/ui": ["@icle/ui@workspace:packages/ui"],
+
+    "@icle/web": ["@icle/web@workspace:apps/web"],
+
     "@img/colour": ["@img/colour@1.1.0", "", {}, "sha512-Td76q7j57o/tLVdgS746cYARfSyxk8iEfRxewL9h4OMzYhbW4TAcppl0mT4eyqXddh6L/jwoM75mo7ixa/pCeQ=="],
 
     "@img/sharp-darwin-arm64": ["@img/sharp-darwin-arm64@0.35.5", "", { "optionalDependencies": { "@img/sharp-libvips-darwin-arm64": "1.3.4" }, "os": "darwin", "cpu": "arm64" }, "sha512-QRUlFQ0WxvdWyqqG/WtI3iupfD5rBzmCHXSdPsY91sAtVtTo7Q4cb6zOccZ3gqEqkr0f1As1ehLqmEpDsRf+lg=="],
@@ -557,24 +575,6 @@
     "@keyv/bigmap": ["@keyv/bigmap@1.3.1", "", { "dependencies": { "hashery": "^1.4.0", "hookified": "^1.15.0" }, "peerDependencies": { "keyv": "^5.6.0" } }, "sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ=="],
 
     "@keyv/serialize": ["@keyv/serialize@1.1.1", "", {}, "sha512-dXn3FZhPv0US+7dtJsIi2R+c7qWYiReoEh5zUntWCf4oSpMNib8FDhSoed6m3QyZdx5hK7iLFkYk3rNxwt8vTA=="],
-
-    "@meu-edital/agent-context": ["@meu-edital/agent-context@workspace:packages/agent-context"],
-
-    "@meu-edital/api": ["@meu-edital/api@workspace:apps/api"],
-
-    "@meu-edital/db": ["@meu-edital/db@workspace:packages/db"],
-
-    "@meu-edital/domain": ["@meu-edital/domain@workspace:packages/domain"],
-
-    "@meu-edital/mobile": ["@meu-edital/mobile@workspace:apps/mobile"],
-
-    "@meu-edital/site": ["@meu-edital/site@workspace:apps/site"],
-
-    "@meu-edital/sync": ["@meu-edital/sync@workspace:packages/sync"],
-
-    "@meu-edital/ui": ["@meu-edital/ui@workspace:packages/ui"],
-
-    "@meu-edital/web": ["@meu-edital/web@workspace:apps/web"],
 
     "@modelcontextprotocol/client": ["@modelcontextprotocol/client@2.4.0", "", { "dependencies": { "@modelcontextprotocol/core": "2.4.0", "cross-spawn": "^7.0.5", "eventsource": "^3.0.2", "eventsource-parser": "^3.0.8", "jose": "^6.1.3", "pkce-challenge": "^5.0.0", "zod": "^4.2.0" } }, "sha512-LgrD2OphHuG12vfKFKz6SOnq7bKHQmhGJIAYdD+MZBn2npHEyry6uD8zvktodtl5CQM85MO0anUyD9JwmUmxww=="],
 

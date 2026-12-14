@@ -1,4 +1,4 @@
-import { elapsedMs, pauseTimer, type TimerState } from "@meu-edital/domain";
+import { elapsedMs, pauseTimer, type TimerState } from "@icle/domain";
 import { platform } from "@platform/index";
 import { useSyncExternalStore } from "react";
 

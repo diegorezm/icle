@@ -1,9 +1,9 @@
-# Termos de Uso do Meu Edital
+# Termos de Uso do Icle
 
 Versão de 13 de novembro de 2026.
 
 ## 1. Quem somos
-O Meu Edital é um app para organizar o estudo para concursos, oferecido por [nome completo ou razão social], [CPF/CNPJ], com contato em [e-mail de contato]. Ao criar uma conta ou usar o app, você concorda com estes Termos e com a [Política de Privacidade](privacidade.md).
+O Icle é um app para organizar o estudo para concursos, oferecido por [nome completo ou razão social], [CPF/CNPJ], com contato em [e-mail de contato]. Ao criar uma conta ou usar o app, você concorda com estes Termos e com a [Política de Privacidade](privacidade.md).
 
 ## 2. A conta
 - Você precisa ter pelo menos 18 anos, ou autorização de um responsável legal.

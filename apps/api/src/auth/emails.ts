@@ -4,7 +4,7 @@ type Recipient = { email: string; name: string };
 
 export const verificationEmail = (user: Recipient, url: string): Email => ({
   to: user.email,
-  subject: "Confirme seu e-mail no Meu Edital",
+  subject: "Confirme seu e-mail no Icle",
   text: [
     `Olá, ${user.name}!`,
     "Falta só confirmar seu e-mail para começar a jornada:",
@@ -15,7 +15,7 @@ export const verificationEmail = (user: Recipient, url: string): Email => ({
 
 export const resetPasswordEmail = (user: Recipient, url: string): Email => ({
   to: user.email,
-  subject: "Redefina sua senha do Meu Edital",
+  subject: "Redefina sua senha do Icle",
   text: [
     `Olá, ${user.name}!`,
     "Recebemos um pedido para trocar sua senha. O link vale por uma hora:",

@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { createDb, waitlist } from "@meu-edital/db";
+import { createDb, waitlist } from "@icle/db";
 import type { AppContext } from "../env";
 import { clientIp, rateLimit } from "./rateLimit";
 import { jsonBody } from "./validate";

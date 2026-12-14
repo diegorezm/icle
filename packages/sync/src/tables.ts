@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type AppData, isDateKey, SKINS } from "@meu-edital/domain";
+import { type AppData, isDateKey, SKINS } from "@icle/domain";
 
 /**
  * Tabelas sincronizadas, na ordem pais antes dos filhos. Inserções seguem

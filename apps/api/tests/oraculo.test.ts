@@ -1,8 +1,8 @@
 import { createExecutionContext, waitOnExecutionContext } from "cloudflare:test";
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { emptyData, startExam } from "@meu-edital/domain";
-import { diffData } from "@meu-edital/sync";
+import { emptyData, startExam } from "@icle/domain";
+import { diffData } from "@icle/sync";
 import worker from "../src/index";
 import { call, verifiedUser } from "./helpers";
 

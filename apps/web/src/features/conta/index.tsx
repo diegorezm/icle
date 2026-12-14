@@ -1,4 +1,4 @@
-import { Button, Notice, Sheet } from "@meu-edital/ui";
+import { Button, Notice, Sheet } from "@icle/ui";
 import { lazy, Suspense } from "react";
 import { CheckEmailView } from "./components/CheckEmailView";
 import { ForgotPasswordView } from "./components/ForgotPasswordView";

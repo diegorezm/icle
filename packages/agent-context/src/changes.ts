@@ -11,7 +11,7 @@ import {
   subjectWeight,
   type Topic,
   uid,
-} from "@meu-edital/domain";
+} from "@icle/domain";
 import { nameSchema, positiveSchema } from "./parse";
 
 const minutesSchema = z.number().int().min(10).max(240);

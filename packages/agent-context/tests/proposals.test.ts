@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSeed, emptyData, getCycleItems, subjectWeight } from "@meu-edital/domain";
+import { createSeed, emptyData, getCycleItems, subjectWeight } from "@icle/domain";
 import {
   applyProposal,
   isExpired,

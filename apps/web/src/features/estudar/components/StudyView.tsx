@@ -1,4 +1,4 @@
-import { BottomSheet, buttonClass, Mascot, Sheet } from "@meu-edital/ui";
+import { BottomSheet, buttonClass, Mascot, Sheet } from "@icle/ui";
 import { useLayout } from "@global/hooks/useLayout";
 import { Link } from "@tanstack/react-router";
 import type { Study } from "../hooks/useStudy";

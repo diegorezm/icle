@@ -2,13 +2,13 @@
 
 <img src="apps/site/public/axolote.svg" alt="" width="120" />
 
-# Meu Edital
+# Icle
 
 **Seu edital tem 12 matérias. Hoje você estuda qual?**
 
 Um app gratuito de estudos para concursos públicos que monta uma jornada pelos pesos do edital e mostra sempre o próximo bloco. Faltou um dia? A jornada espera por você.
 
-As vagas ainda não abriram: [**entre na lista de espera**](https://meu-edital-site.diegommrez12.workers.dev/#lista) e avisamos quando abrirem.
+As vagas ainda não abriram: [**entre na lista de espera**](https://icle-site.diegommrez12.workers.dev/#lista) e avisamos quando abrirem.
 
 </div>
 
@@ -18,7 +18,7 @@ As vagas ainda não abriram: [**entre na lista de espera**](https://meu-edital-s
 
 ## Por que um ciclo, e não um cronograma
 
-O cronograma dia a dia quebra na primeira falta: perdeu a terça e a semana inteira desanda. No Meu Edital você estuda em **ciclo**. As matérias viram uma fila de blocos com o tempo de cada uma calculado pelo peso no edital. Você estuda o próximo bloco quando puder, e uma volta completa soma a sua meta da semana.
+O cronograma dia a dia quebra na primeira falta: perdeu a terça e a semana inteira desanda. No Icle você estuda em **ciclo**. As matérias viram uma fila de blocos com o tempo de cada uma calculado pelo peso no edital. Você estuda o próximo bloco quando puder, e uma volta completa soma a sua meta da semana.
 
 - **Sempre sabe o que estudar agora.** O app mostra o próximo bloco e sugere o assunto.
 - **A matéria que mais pesa recebe mais tempo**, sem conta de cabeça.
@@ -81,14 +81,14 @@ O app funciona no navegador do computador e do celular, e continua funcionando s
 
 ## Perguntas rápidas
 
-**Como faço para usar?** As vagas ainda não abriram. Deixe seu e-mail na [lista de espera](https://meu-edital-site.diegommrez12.workers.dev/#lista).
+**Como faço para usar?** As vagas ainda não abriram. Deixe seu e-mail na [lista de espera](https://icle-site.diegommrez12.workers.dev/#lista).
 
 **É grátis?** Sim. Sem cartão e sem período de teste.
 
 **Ainda não saiu o edital. Dá para usar?** Dá. Comece pelo edital anterior e ajuste quando o novo sair.
 
-**E os meus dados?** São seus. Dá para baixar tudo e excluir a conta a qualquer hora. Leia a [política de privacidade](https://meu-edital-site.diegommrez12.workers.dev/privacidade/).
+**E os meus dados?** São seus. Dá para baixar tudo e excluir a conta a qualquer hora. Leia a [política de privacidade](https://icle-site.diegommrez12.workers.dev/privacidade/).
 
 ## Software livre
 
-O código do Meu Edital é aberto para leitura, sob a [Functional Source License 1.1](LICENSE): você pode ler, estudar e rodar o projeto, só não pode oferecer um serviço concorrente. Cada versão passa para a licença Apache 2.0 dois anos depois de publicada. Quer contribuir ou rodar o projeto na sua máquina? Veja o [guia de desenvolvimento](docs/desenvolvimento.md).
+O código do Icle é aberto para leitura, sob a [Functional Source License 1.1](LICENSE): você pode ler, estudar e rodar o projeto, só não pode oferecer um serviço concorrente. Cada versão passa para a licença Apache 2.0 dois anos depois de publicada. Quer contribuir ou rodar o projeto na sua máquina? Veja o [guia de desenvolvimento](docs/desenvolvimento.md).

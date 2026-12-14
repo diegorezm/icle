@@ -1,4 +1,4 @@
-import { Button, Field, Notice, Tag, TextAreaField } from "@meu-edital/ui";
+import { Button, Field, Notice, Tag, TextAreaField } from "@icle/ui";
 import type { FormEvent } from "react";
 import type { Study } from "../hooks/useStudy";
 

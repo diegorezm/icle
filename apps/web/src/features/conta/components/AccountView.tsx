@@ -1,4 +1,4 @@
-import { Button, Field, Notice, Sheet } from "@meu-edital/ui";
+import { Button, Field, Notice, Sheet } from "@icle/ui";
 import type { useAccount } from "../hooks/useAccount";
 import type { useNotifications } from "../hooks/useNotifications";
 import type { usePrivacy } from "../hooks/usePrivacy";
@@ -84,8 +84,8 @@ export function AccountView({
       )}
       <PrivacySheet privacy={privacy} />
       <p className="text-center text-sm text-ink-muted">
-        O código do Meu Edital é aberto (FSL-1.1).{" "}
-        <a href="https://github.com/diegorezm/meu-edital" className="font-bold text-teal-strong underline">
+        O código do Icle é aberto (FSL-1.1).{" "}
+        <a href="https://github.com/diegorezm/icle" className="font-bold text-teal-strong underline">
           Ver o código
         </a>
       </p>

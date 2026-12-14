@@ -1,6 +1,6 @@
 import { and, asc, count, eq, getTableColumns, gt, inArray, isNull, lt, ne, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
-import { type Db, type StudyTableName, studyTables, syncCounters, syncMutations } from "@meu-edital/db";
+import { type Db, type StudyTableName, studyTables, syncCounters, syncMutations } from "@icle/db";
 import {
   type Mutation,
   type PulledRow,
@@ -11,7 +11,7 @@ import {
   rowSchemas,
   SETTINGS_ID,
   type TableName,
-} from "@meu-edital/sync";
+} from "@icle/sync";
 
 const META = new Set(["userId", "updatedAt", "deletedAt", "version"]);
 const PULL_LIMIT = 500;

@@ -1,4 +1,4 @@
-import { Button, Field, Notice, textLinkClass } from "@meu-edital/ui";
+import { Button, Field, Notice, textLinkClass } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
 import type { useResetPassword } from "../hooks/useResetPassword";
 import { AuthLayout } from "@global/components/AuthLayout";

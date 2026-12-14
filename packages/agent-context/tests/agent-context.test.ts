@@ -1,5 +1,5 @@
 import { assert, test } from "vitest";
-import { createSeed, cycleState, recordSession, subjectWeight } from "@meu-edital/domain";
+import { createSeed, cycleState, recordSession, subjectWeight } from "@icle/domain";
 import {
   applyChanges,
   buildStudyContext,

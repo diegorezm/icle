@@ -1,4 +1,4 @@
-import { BottomSheet, Button, buttonClass, Chip, Crest, Field, ListRow, Mascot, Notice, Sheet, Tag } from "@meu-edital/ui";
+import { BottomSheet, Button, buttonClass, Chip, Crest, Field, ListRow, Mascot, Notice, Sheet, Tag } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import type { Reviews } from "../hooks/useReviews";

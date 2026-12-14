@@ -1,6 +1,6 @@
-// Service worker do Meu Edital: avisos de Web Push e cache seguro do app shell
+// Service worker do Icle: avisos de Web Push e cache seguro do app shell
 // para abrir offline (nunca guarda respostas da API, OAuth ou MCP).
-const SHELL_CACHE = "meu-edital-shell-v1";
+const SHELL_CACHE = "icle-shell-v1";
 const PRECACHE = ["/", "/manifest.webmanifest", "/icone-192.png", "/icone-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -72,7 +72,7 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  let message = { title: "Meu Edital", body: "", url: "/" };
+  let message = { title: "Icle", body: "", url: "/" };
   try {
     message = { ...message, ...event.data.json() };
   } catch {

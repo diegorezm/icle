@@ -1,4 +1,4 @@
-import { BottomSheet, Button, Sheet, textLinkClass } from "@meu-edital/ui";
+import { BottomSheet, Button, Sheet, textLinkClass } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
 import { ConsentToggle } from "./ConsentToggle";
 import { useCookieBanner } from "./useCookieBanner";

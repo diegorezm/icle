@@ -9,7 +9,7 @@ import {
   recordMockExam,
   subjectsInOrder,
   today,
-} from "@meu-edital/domain";
+} from "@icle/domain";
 import { celebrationStore } from "@global/celebrations/celebrationStore";
 import { useStore } from "@global/store/useStore";
 import { formatShortDate } from "@global/utils/format";

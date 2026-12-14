@@ -1,4 +1,4 @@
-import { Art, type ArtKey, Sheet } from "@meu-edital/ui";
+import { Art, type ArtKey, Sheet } from "@icle/ui";
 import type { ReactNode } from "react";
 
 /**
@@ -17,7 +17,7 @@ export function AuthLayout({
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="border-b-2 border-wood-dark bg-wood px-4 py-2">
-        <span className="font-title text-display-md text-paper-raised">Meu Edital</span>
+        <span className="font-title text-display-md text-paper-raised">Icle</span>
       </header>
       <main className="grid flex-1 place-items-center px-4 py-10">
         <div className="grid w-full max-w-sm items-center gap-10 md:max-w-3xl md:grid-cols-[1fr_minmax(0,24rem)]">

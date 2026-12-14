@@ -1,4 +1,4 @@
-import { Sheet } from "@meu-edital/ui";
+import { Sheet } from "@icle/ui";
 import clsx from "clsx";
 import { useLayout } from "../hooks/useLayout";
 import { wall } from "./wall";
@@ -62,7 +62,7 @@ export function AppSkeleton() {
             <header className="flex items-center gap-3 border-b-[3px] border-wood-dark bg-wood px-4 py-2 shadow-[0_4px_0_rgb(91_59_51/.25)]">
               <span className="ink-outline -mb-[22px] self-start">
                 <span className="font-title block bg-maroon px-4 pt-1 pb-3.5 text-[26px] text-paper-raised [clip-path:polygon(0_0,100%_0,100%_100%,50%_calc(100%-11px),0_100%)]">
-                  Meu Edital
+                  Icle
                 </span>
               </span>
               <span className="flex-1" />

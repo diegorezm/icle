@@ -1,4 +1,4 @@
-import { Notice } from "@meu-edital/ui";
+import { Notice } from "@icle/ui";
 import type { FormEvent, ReactNode } from "react";
 
 /** Formulário com os avisos de erro e sucesso no topo. */

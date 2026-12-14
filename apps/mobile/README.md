@@ -1,6 +1,6 @@
 # App mobile (Capacitor)
 
-Casca nativa em torno do build de `apps/web`. A interface e as regras são as mesmas da web; o que muda fica em `apps/web/src/platform/native.ts` e no plugin Android `StudyTimer` (`android/app/src/main/java/app/meuedital/`).
+Casca nativa em torno do build de `apps/web`. A interface e as regras são as mesmas da web; o que muda fica em `apps/web/src/platform/native.ts` e no plugin Android `StudyTimer` (`android/app/src/main/java/app/icle/`).
 
 ## Gerar e abrir
 

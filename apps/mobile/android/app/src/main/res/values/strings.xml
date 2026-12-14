@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">Meu Edital</string>
-    <string name="title_activity_main">Meu Edital</string>
-    <string name="package_name">app.meuedital</string>
-    <string name="custom_url_scheme">meuedital</string>
+    <string name="app_name">Icle</string>
+    <string name="title_activity_main">Icle</string>
+    <string name="package_name">app.icle</string>
+    <string name="custom_url_scheme">icle</string>
 </resources>

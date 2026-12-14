@@ -1,6 +1,6 @@
 import { and, count, eq, isNull, lte } from "drizzle-orm";
-import { today } from "@meu-edital/domain";
-import { createDb, pushSubscriptions, reviews, userSettings } from "@meu-edital/db";
+import { today } from "@icle/domain";
+import { createDb, pushSubscriptions, reviews, userSettings } from "@icle/db";
 import { sendPush } from "./send";
 
 type ReminderEnv = Pick<Env, "DB" | "VAPID_PRIVATE_KEY" | "APP_URL">;

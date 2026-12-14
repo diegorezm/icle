@@ -1,6 +1,6 @@
 import { eq, max } from "drizzle-orm";
-import { type Db, legalAcceptances } from "@meu-edital/db";
-import { uid } from "@meu-edital/domain";
+import { type Db, legalAcceptances } from "@icle/db";
+import { uid } from "@icle/domain";
 import { currentVersion, type LegalDocument, pendingDocuments } from "./documents";
 
 /** HMAC-SHA256 do IP com chave derivada: identifica o aceite sem guardar o IP. */

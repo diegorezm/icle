@@ -1,6 +1,6 @@
 # Desenvolvimento
 
-Como o Meu Edital funciona por dentro e como rodar o projeto. Para as regras de trabalho no código, leia [AGENTS.md](../AGENTS.md). As decisões de arquitetura ficam em [decisions/](decisions/README.md).
+Como o Icle funciona por dentro e como rodar o projeto. Para as regras de trabalho no código, leia [AGENTS.md](../AGENTS.md). As decisões de arquitetura ficam em [decisions/](decisions/README.md).
 
 ## Como o estudo funciona
 
@@ -42,8 +42,8 @@ O app móvel tem instruções próprias em [apps/mobile/README.md](../apps/mobil
 
 | Ambiente | App | Site |
 | --- | --- | --- |
-| Produção | https://meu-edital.diegommrez12.workers.dev | https://meu-edital-site.diegommrez12.workers.dev |
-| Preview | https://meu-edital-preview.diegommrez12.workers.dev | https://meu-edital-site-preview.diegommrez12.workers.dev |
+| Produção | https://icle.diegommrez12.workers.dev | https://icle-site.diegommrez12.workers.dev |
+| Preview | https://icle-preview.diegommrez12.workers.dev | https://icle-site-preview.diegommrez12.workers.dev |
 
 ### Cadastro e lista de espera
 

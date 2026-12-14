@@ -1,9 +1,9 @@
-import { elapsedMs, formatClock, shouldNotifyEnd } from "@meu-edital/domain";
+import { elapsedMs, formatClock, shouldNotifyEnd } from "@icle/domain";
 import { platform } from "@platform/index";
 import { useEffect } from "react";
 import { timerStore, useNow, useTimerState } from "./timerStore";
 
-const TITLE = "Meu Edital";
+const TITLE = "Icle";
 
 /**
  * Mostra o tempo no título da aba e avisa quando o tempo planejado do bloco

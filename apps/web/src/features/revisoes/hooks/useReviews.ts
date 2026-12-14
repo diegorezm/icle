@@ -1,4 +1,4 @@
-import { isReviewDone, setReviewOffsets, subjectsInOrder, today, topicPath, XP } from "@meu-edital/domain";
+import { isReviewDone, setReviewOffsets, subjectsInOrder, today, topicPath, XP } from "@icle/domain";
 import { useStore } from "@global/store/useStore";
 import { relativeDay } from "@global/utils/format";
 import { useNavigate } from "@tanstack/react-router";

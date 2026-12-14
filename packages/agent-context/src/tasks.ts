@@ -1,5 +1,5 @@
 import { z } from "zod";
-import type { AppData } from "@meu-edital/domain";
+import type { AppData } from "@icle/domain";
 import { ChangeSchema } from "./changes";
 import { buildStudyContext } from "./context";
 import { parseWith } from "./parse";

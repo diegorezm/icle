@@ -1,4 +1,4 @@
-import { EXAM_CATALOG, type StarterSubject, startExam } from "@meu-edital/domain";
+import { EXAM_CATALOG, type StarterSubject, startExam } from "@icle/domain";
 import { useStoreActions } from "@global/store/useStore";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";

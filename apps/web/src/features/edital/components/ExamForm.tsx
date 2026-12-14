@@ -1,4 +1,4 @@
-import { Button, Field } from "@meu-edital/ui";
+import { Button, Field } from "@icle/ui";
 import { useState } from "react";
 import type { Syllabus } from "../hooks/useSyllabus";
 

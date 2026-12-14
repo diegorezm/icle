@@ -1,5 +1,5 @@
 {
-  "name": "@meu-edital/db",
+  "name": "@icle/db",
   "version": "0.0.0",
   "private": true,
   "license": "FSL-1.1-ALv2",
@@ -15,7 +15,7 @@
     "generate": "drizzle-kit generate"
   },
   "dependencies": {
-    "@meu-edital/domain": "workspace:*",
+    "@icle/domain": "workspace:*",
     "drizzle-orm": "^0.45.4"
   },
   "devDependencies": {
