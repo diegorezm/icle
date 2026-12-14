@@ -1,4 +1,4 @@
-import { addDays, isReviewDone, today } from "@meu-edital/domain";
+import { addDays, isReviewDone, today } from "@icle/domain";
 import { platform } from "@platform/index";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useMemo } from "react";

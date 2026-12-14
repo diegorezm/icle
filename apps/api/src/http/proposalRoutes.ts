@@ -1,8 +1,8 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
 import { z } from "zod";
-import { ProposalInputSchema } from "@meu-edital/agent-context";
-import { createDb } from "@meu-edital/db";
+import { ProposalInputSchema } from "@icle/agent-context";
+import { createDb } from "@icle/db";
 import { ProposalError, proposalsData } from "../data/proposals";
 import type { AppContext } from "../env";
 import { rateLimit } from "./rateLimit";

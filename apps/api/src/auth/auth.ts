@@ -3,8 +3,8 @@ import type { OAuthHelpers } from "@cloudflare/workers-oauth-provider";
 import { betterAuth } from "better-auth";
 import { bearer, captcha } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
-import { account, createDb, session, user, verification } from "@meu-edital/db";
-import { uid } from "@meu-edital/domain";
+import { account, createDb, session, user, verification } from "@icle/db";
+import { uid } from "@icle/domain";
 import { type AppEnv, emailEnabled, googleEnabled, NATIVE_ORIGINS, signupOpen } from "../env";
 import { resetPasswordEmail, verificationEmail } from "./emails";
 import { createMailer, type Email } from "./mailer";
@@ -49,7 +49,7 @@ export function createAuth(env: AppEnv, waitUntil: WaitUntil) {
       mailer.send(email).catch((error) => console.error("Falha ao enviar e-mail", error)),
     );
   return betterAuth({
-    appName: "Meu Edital",
+    appName: "Icle",
     baseURL: env.APP_URL,
     basePath: "/api/auth",
     secret: env.BETTER_AUTH_SECRET,

@@ -1,4 +1,4 @@
-import type { CollectionOptions } from "@meu-edital/sync/client";
+import type { CollectionOptions } from "@icle/sync/client";
 import {
   BrowserCollectionCoordinator,
   createBrowserWASQLitePersistence,

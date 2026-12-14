@@ -5,7 +5,7 @@ import {
   navItemClass,
   TabItemContent,
   tabItemClass,
-} from "@meu-edital/ui";
+} from "@icle/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { useState } from "react";
 import { isActive, NAV, type NavEntry } from "./navEntries";

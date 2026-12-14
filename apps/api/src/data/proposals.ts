@@ -7,10 +7,10 @@ import {
   type ProposalInput,
   proposalExpiry,
   proposalSize,
-} from "@meu-edital/agent-context";
-import { type Db, proposals, type StudyTableName, studyTables } from "@meu-edital/db";
-import { type AppData, uid } from "@meu-edital/domain";
-import { assemble, type Row, SETTINGS_ID, type TableName } from "@meu-edital/sync";
+} from "@icle/agent-context";
+import { type Db, proposals, type StudyTableName, studyTables } from "@icle/db";
+import { type AppData, uid } from "@icle/domain";
+import { assemble, type Row, SETTINGS_ID, type TableName } from "@icle/sync";
 
 const META = new Set(["userId", "updatedAt", "deletedAt", "version"]);
 

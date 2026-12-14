@@ -21,7 +21,7 @@ const ogImage = Astro.site ? new URL("/icone-512.png", Astro.site).href : undefi
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Meu Edital" />
+    <meta property="og:site_name" content="Icle" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:locale" content="pt_BR" />
@@ -36,7 +36,7 @@ const ogImage = Astro.site ? new URL("/icone-512.png", Astro.site).href : undefi
   <body>
     <a class="skip" href="#conteudo">Pular para o conteúdo</a>
     <header class="beam">
-      <span class="ol"><a class="logo t" href="/">Meu Edital</a></span>
+      <span class="ol"><a class="logo t" href="/">Icle</a></span>
       <span class="spacer"></span>
       <nav aria-label="Principal" class="nav">
         <a class="btn quiet" href={appUrl("entrar")}>Entrar</a>
@@ -47,7 +47,7 @@ const ogImage = Astro.site ? new URL("/icone-512.png", Astro.site).href : undefi
       <slot />
     </div>
     <footer>
-      Meu Edital · código aberto (FSL-1.1) · <a href="/termos/">Termos</a> · <a href="/privacidade/">Privacidade</a> · <a href="https://github.com/diegorezm/meu-edital">Código</a>
+      Icle · código aberto (FSL-1.1) · <a href="/termos/">Termos</a> · <a href="/privacidade/">Privacidade</a> · <a href="https://github.com/diegorezm/icle">Código</a>
     </footer>
   </body>
 </html>

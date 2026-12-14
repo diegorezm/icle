@@ -1,4 +1,4 @@
-import { type AppData, emptyData } from "@meu-edital/domain";
+import { type AppData, emptyData } from "@icle/domain";
 import type { PulledRow } from "./protocol";
 import { collectionOf, type Row, SETTINGS_ID, type TableName } from "./tables";
 

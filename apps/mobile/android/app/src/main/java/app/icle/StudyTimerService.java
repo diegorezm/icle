@@ -1,4 +1,4 @@
-package app.meuedital;
+package app.icle;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -15,9 +15,9 @@ import android.os.IBinder;
 /** Serviço em primeiro plano com a notificação do cronômetro. */
 public class StudyTimerService extends Service {
 
-    static final String ACTION_RUNNING = "app.meuedital.timer.RUNNING";
-    static final String ACTION_PAUSED = "app.meuedital.timer.PAUSED";
-    static final String ACTION_PAUSE_TAPPED = "app.meuedital.timer.PAUSE_TAPPED";
+    static final String ACTION_RUNNING = "app.icle.timer.RUNNING";
+    static final String ACTION_PAUSED = "app.icle.timer.PAUSED";
+    static final String ACTION_PAUSE_TAPPED = "app.icle.timer.PAUSE_TAPPED";
     static final String EXTRA_SINCE = "since";
     static final String EXTRA_ACCUMULATED = "accumulatedMs";
     static final String EXTRA_SUBJECT = "subject";
@@ -69,7 +69,7 @@ public class StudyTimerService extends Service {
             manager.createNotificationChannel(channel);
         }
 
-        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("meuedital://estudar"));
+        Intent open = new Intent(Intent.ACTION_VIEW, Uri.parse("icle://estudar"));
         open.setPackage(getPackageName());
         open.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         PendingIntent openApp =

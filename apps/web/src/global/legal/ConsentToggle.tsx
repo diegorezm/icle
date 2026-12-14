@@ -1,4 +1,4 @@
-import { CheckBox } from "@meu-edital/ui";
+import { CheckBox } from "@icle/ui";
 import clsx from "clsx";
 import { useId } from "react";
 

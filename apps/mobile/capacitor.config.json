@@ -1,6 +1,6 @@
 {
-  "appId": "app.meuedital",
-  "appName": "Meu Edital",
+  "appId": "app.icle",
+  "appName": "Icle",
   "webDir": "../web/dist",
   "android": { "allowMixedContent": false },
   "plugins": {

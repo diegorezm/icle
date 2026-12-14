@@ -1,7 +1,7 @@
 import { desc, eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { createDb, legalAcceptances, trackingConsents, user } from "@meu-edital/db";
-import { exportJson, sessionsCsv, today } from "@meu-edital/domain";
+import { createDb, legalAcceptances, trackingConsents, user } from "@icle/db";
+import { exportJson, sessionsCsv, today } from "@icle/domain";
 import { loadAppData } from "../data/proposals";
 import type { AppContext } from "../env";
 import { rateLimit } from "./rateLimit";
@@ -18,7 +18,7 @@ export const exportRoutes = new Hono<AppContext>()
     const db = createDb(c.env.DB);
     const userId = c.get("userId");
     const data = await loadAppData(db, userId);
-    const name = `meu-edital-${today()}`;
+    const name = `icle-${today()}`;
     if (format === "csv")
       return c.body(BOM + sessionsCsv(data), 200, {
         "content-type": "text/csv; charset=utf-8",

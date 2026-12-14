@@ -11,7 +11,7 @@ import {
   topicPath,
   updateSession,
   weekSummary,
-} from "@meu-edital/domain";
+} from "@icle/domain";
 import { useStore } from "@global/store/useStore";
 import { formatDuration, formatShortDate } from "@global/utils/format";
 import { useMemo, useState } from "react";

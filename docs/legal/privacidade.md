@@ -1,4 +1,4 @@
-# Política de Privacidade do Meu Edital
+# Política de Privacidade do Icle
 
 Versão de 13 de novembro de 2026.
 

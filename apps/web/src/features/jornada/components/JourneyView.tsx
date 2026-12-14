@@ -1,4 +1,4 @@
-import { BlockCard, Button, buttonClass, Icon, ListRow, Mascot, Sheet, Tag } from "@meu-edital/ui";
+import { BlockCard, Button, buttonClass, Icon, ListRow, Mascot, Sheet, Tag } from "@icle/ui";
 import { useLayout } from "@global/hooks/useLayout";
 import { Link } from "@tanstack/react-router";
 import type { Journey } from "../hooks/useJourney";

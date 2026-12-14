@@ -1,4 +1,4 @@
-import { Button, Field, textLinkClass } from "@meu-edital/ui";
+import { Button, Field, textLinkClass } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
 import type { useSignIn } from "../hooks/useSignIn";
 import { AuthLayout } from "@global/components/AuthLayout";

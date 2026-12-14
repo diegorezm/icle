@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { createMiddleware } from "hono/factory";
 import { z } from "zod";
-import { createDb } from "@meu-edital/db";
+import { createDb } from "@icle/db";
 import type { AppContext } from "../env";
 import { clientIp, rateLimit } from "../http/rateLimit";
 import { requireUser } from "../http/session";

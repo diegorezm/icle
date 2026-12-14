@@ -27,7 +27,7 @@
   - lembretes de revisão às 8h nos próximos 14 dias.
 - **Comportamento de app** (`platform/nativeShell.ts`):
   - botão voltar do Android;
-  - deep links `meuedital://`;
+  - deep links `icle://`;
   - toque em notificação abre a tela certa;
   - tela de abertura.
 - **JDK.** Os plugins do Capacitor 8 compilam com Java 21. O Gradle baixa o JDK sozinho (resolver foojay em `settings.gradle`), e o Android Studio já traz o seu.

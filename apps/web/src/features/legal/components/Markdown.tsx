@@ -1,4 +1,4 @@
-import { textLinkClass } from "@meu-edital/ui";
+import { textLinkClass } from "@icle/ui";
 import type { ReactNode } from "react";
 
 /**

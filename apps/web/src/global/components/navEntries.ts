@@ -1,4 +1,4 @@
-import type { IconName } from "@meu-edital/ui";
+import type { IconName } from "@icle/ui";
 
 export type NavPath =
   | "/"

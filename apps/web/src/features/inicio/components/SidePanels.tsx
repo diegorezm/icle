@@ -1,4 +1,4 @@
-import { Button, ContractRow, ListRow, Sheet, SheetHead, SubjectAttribute } from "@meu-edital/ui";
+import { Button, ContractRow, ListRow, Sheet, SheetHead, SubjectAttribute } from "@icle/ui";
 import clsx from "clsx";
 import type { HomeView } from "../hooks/useHome";
 

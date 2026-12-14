@@ -1,4 +1,4 @@
-import type { CollectionOptions } from "@meu-edital/sync/client";
+import type { CollectionOptions } from "@icle/sync/client";
 import type { StorageAdapter } from "@tanstack/offline-transactions";
 
 /** Onde o sync guarda os dados e a fila de um usuário no aparelho. */

@@ -1,4 +1,4 @@
-package app.meuedital;
+package app.icle;
 
 import android.content.Intent;
 import android.os.Build;

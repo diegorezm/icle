@@ -1,4 +1,4 @@
-import { Button, Notice } from "@meu-edital/ui";
+import { Button, Notice } from "@icle/ui";
 import type { Oracle } from "../hooks/useOracle";
 
 type Card = Oracle["cards"][number];

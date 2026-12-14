@@ -1,4 +1,4 @@
-import type { AppData } from "@meu-edital/domain";
+import type { AppData } from "@icle/domain";
 import { type Collection, createCollection, type PendingMutation, type SyncConfig } from "@tanstack/db";
 import {
   type LeaderElection,

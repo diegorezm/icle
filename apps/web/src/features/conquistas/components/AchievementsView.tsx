@@ -1,4 +1,4 @@
-import { Mascot, Sheet } from "@meu-edital/ui";
+import { Mascot, Sheet } from "@icle/ui";
 import clsx from "clsx";
 import type { AchievementsScreen } from "../hooks/useAchievements";
 

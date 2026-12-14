@@ -1,5 +1,5 @@
 import { and, asc, eq, gt, isNull } from "drizzle-orm";
-import { type Db, type StudyTableName, studyTables } from "@meu-edital/db";
+import { type Db, type StudyTableName, studyTables } from "@icle/db";
 
 /**
  * Única porta de acesso aos dados de estudo. Recebe o `userId` da sessão e o

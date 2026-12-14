@@ -1,4 +1,4 @@
-import { performanceBySubject, subjectsInOrder, today } from "@meu-edital/domain";
+import { performanceBySubject, subjectsInOrder, today } from "@icle/domain";
 import { useStore } from "@global/store/useStore";
 import { formatDuration, relativeDay } from "@global/utils/format";
 import { useNavigate } from "@tanstack/react-router";

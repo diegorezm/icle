@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
-import { createDb, user } from "@meu-edital/db";
+import { createDb, user } from "@icle/db";
 import { eq } from "drizzle-orm";
 import { createAuth } from "./auth/auth";
 import { userData } from "./data/access";

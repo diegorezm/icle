@@ -1,4 +1,4 @@
-import { Button, Notice } from "@meu-edital/ui";
+import { Button, Notice } from "@icle/ui";
 import { useStoreActions, useSyncState } from "../store/useStore";
 
 /**

@@ -1,4 +1,4 @@
-import { BottomSheet, buttonClass, Crest, Icon, ListRow, Mascot, Sheet, Tag } from "@meu-edital/ui";
+import { BottomSheet, buttonClass, Crest, Icon, ListRow, Mascot, Sheet, Tag } from "@icle/ui";
 import { useLayout } from "@global/hooks/useLayout";
 import { Link } from "@tanstack/react-router";
 import clsx from "clsx";

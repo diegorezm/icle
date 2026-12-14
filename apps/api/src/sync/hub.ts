@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import type { SyncNotice } from "@meu-edital/sync";
+import type { SyncNotice } from "@icle/sync";
 import { sendPush } from "../push/send";
 
 type BlockEnd = { userId: string; endsAt: number; subject: string };

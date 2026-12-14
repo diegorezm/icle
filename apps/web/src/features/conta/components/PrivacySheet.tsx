@@ -1,4 +1,4 @@
-import { Button, Notice, Sheet, textLinkClass } from "@meu-edital/ui";
+import { Button, Notice, Sheet, textLinkClass } from "@icle/ui";
 import { downloadExport } from "@global/exportDownload";
 import { LEGAL_PATHS, LEGAL_TITLES, type LegalDocument } from "@global/legal/legal";
 import { Link } from "@tanstack/react-router";

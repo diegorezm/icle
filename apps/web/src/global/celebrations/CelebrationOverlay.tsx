@@ -1,5 +1,5 @@
-import type { Celebration } from "@meu-edital/domain";
-import { BottomSheet, Button, Mascot, XpBar } from "@meu-edital/ui";
+import type { Celebration } from "@icle/domain";
+import { BottomSheet, Button, Mascot, XpBar } from "@icle/ui";
 import { formatNumber } from "../utils/format";
 import { celebrationStore, useCelebration } from "./celebrationStore";
 

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { addDays, type AppData, subjectsInOrder } from "@meu-edital/domain";
+import { addDays, type AppData, subjectsInOrder } from "@icle/domain";
 import { applyChanges, ChangeSchema, type ChangePreview, previewChanges } from "./changes";
 import { applyNewExam, NewExamSchema, previewNewExam } from "./exam";
 import { importSyllabus, SyllabusImportSchema, validateSyllabusImport } from "./syllabus";

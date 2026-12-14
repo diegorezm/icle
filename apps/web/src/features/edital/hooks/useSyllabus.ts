@@ -18,7 +18,7 @@ import {
   updateExam,
   type SubjectChange,
   updateSubject,
-} from "@meu-edital/domain";
+} from "@icle/domain";
 import { useStore } from "@global/store/useStore";
 import { timerStore } from "@global/timer/timerStore";
 import { useNavigate } from "@tanstack/react-router";

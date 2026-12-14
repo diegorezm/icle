@@ -1,4 +1,4 @@
-import { CountUp, DatePlate, Portrait, Resource } from "@meu-edital/ui";
+import { CountUp, DatePlate, Portrait, Resource } from "@icle/ui";
 import type { PlayerView } from "../hooks/usePlayer";
 import { formatDuration, formatNumber, formatShortDate } from "../utils/format";
 
@@ -7,7 +7,7 @@ function Logo() {
   return (
     <span className="ink-outline -mb-[22px] self-start">
       <span className="font-title block bg-maroon px-4 pt-1 pb-3.5 text-[26px] text-paper-raised [clip-path:polygon(0_0,100%_0,100%_100%,50%_calc(100%-11px),0_100%)]">
-        Meu Edital
+        Icle
       </span>
     </span>
   );

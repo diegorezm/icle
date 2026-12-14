@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { buildStudyContext } from "@meu-edital/agent-context";
-import { createDb } from "@meu-edital/db";
+import { buildStudyContext } from "@icle/agent-context";
+import { createDb } from "@icle/db";
 import { loadAppData } from "../../data/proposals";
 import { defineTool, text } from "../types";
 

@@ -1,4 +1,4 @@
-import { daysUntil, fromDateKey } from "@meu-edital/domain";
+import { daysUntil, fromDateKey } from "@icle/domain";
 
 const months = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
 

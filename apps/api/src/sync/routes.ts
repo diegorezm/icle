@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { createDb } from "@meu-edital/db";
-import { PushRequestSchema } from "@meu-edital/sync";
+import { createDb } from "@icle/db";
+import { PushRequestSchema } from "@icle/sync";
 import { syncData } from "../data/sync";
 import { type AppContext, NATIVE_ORIGINS } from "../env";
 import { rateLimit } from "../http/rateLimit";

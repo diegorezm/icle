@@ -8,11 +8,11 @@ import {
   skipToCycleItem,
   subjectsInOrder,
   updateCycleItem,
-} from "@meu-edital/domain";
+} from "@icle/domain";
 import { useStore } from "@global/store/useStore";
 import { formatDuration } from "@global/utils/format";
-import type { BlockState } from "@meu-edital/ui";
-import { toRoman } from "@meu-edital/ui";
+import type { BlockState } from "@icle/ui";
+import { toRoman } from "@icle/ui";
 import { useMemo, useState } from "react";
 
 /** Estado e ações da Jornada: todas as cartas da volta e a edição de cada uma. */

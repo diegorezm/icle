@@ -22,7 +22,7 @@ import {
   topicPath,
   topicsInOrder,
   validateSession,
-} from "@meu-edital/domain";
+} from "@icle/domain";
 import { celebrationStore } from "@global/celebrations/celebrationStore";
 import { useStore } from "@global/store/useStore";
 import { timerStore, useNow, useTimerState } from "@global/timer/timerStore";

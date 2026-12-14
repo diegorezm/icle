@@ -1,4 +1,4 @@
-import { type AppData, uid } from "@meu-edital/domain";
+import { type AppData, uid } from "@icle/domain";
 import type { Mutation } from "./protocol";
 import { collectionOf, type Row, SETTINGS_ID, settingsRow, TABLES, type TableName } from "./tables";
 

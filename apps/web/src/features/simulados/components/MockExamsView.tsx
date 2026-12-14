@@ -1,4 +1,4 @@
-import { Art, BottomSheet, Button, buttonClass, Field, IconButton, ListRow, Mascot, Notice, Sheet } from "@meu-edital/ui";
+import { Art, BottomSheet, Button, buttonClass, Field, IconButton, ListRow, Mascot, Notice, Sheet } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
 import type { MockExams } from "../hooks/useMockExams";
 import { ScoreChart } from "./ScoreChart";

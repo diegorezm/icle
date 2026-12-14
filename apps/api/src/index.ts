@@ -1,7 +1,7 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import { Hono } from "hono";
 import { secureHeaders } from "hono/secure-headers";
-import { createDb } from "@meu-edital/db";
+import { createDb } from "@icle/db";
 import { routes } from "./app";
 import { runHousekeeping } from "./data/cleanup";
 import type { AppContext } from "./env";

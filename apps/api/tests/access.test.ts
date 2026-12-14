@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers";
 import { describe, expect, it } from "vitest";
-import { createDb } from "@meu-edital/db";
+import { createDb } from "@icle/db";
 import { userData } from "../src/data/access";
 import { call, verifiedUser } from "./helpers";
 

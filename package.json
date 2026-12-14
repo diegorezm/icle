@@ -1,5 +1,5 @@
 {
-  "name": "meu-edital",
+  "name": "icle",
   "private": true,
   "license": "FSL-1.1-ALv2",
   "type": "module",
@@ -9,13 +9,13 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "turbo run dev --filter=@meu-edital/api --filter=@meu-edital/web",
+    "dev": "turbo run dev --filter=@icle/api --filter=@icle/web",
     "build": "turbo run build",
     "lint": "turbo run lint",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "check": "turbo run lint typecheck test",
-    "deploy:preview": "turbo run build --filter=@meu-edital/web && bun run --cwd apps/api deploy:preview",
+    "deploy:preview": "turbo run build --filter=@icle/web && bun run --cwd apps/api deploy:preview",
     "e2e": "playwright test"
   },
   "devDependencies": {

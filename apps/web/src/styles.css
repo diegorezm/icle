@@ -1,4 +1,4 @@
 @import "tailwindcss";
-@import "@meu-edital/ui/theme.css";
+@import "@icle/ui/theme.css";
 
 @source "../../../packages/ui/src";

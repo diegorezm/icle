@@ -1,4 +1,4 @@
-import { BottomSheet, Button, Field, Icon, SelectField } from "@meu-edital/ui";
+import { BottomSheet, Button, Field, Icon, SelectField } from "@icle/ui";
 import { useState } from "react";
 import type { Journey } from "../hooks/useJourney";
 

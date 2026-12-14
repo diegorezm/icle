@@ -7,7 +7,7 @@ import {
   recordSession,
   removeExam,
   startExam,
-} from "@meu-edital/domain";
+} from "@icle/domain";
 import { dataFromRows, diffData, OfflineError, orderBatch, rowSchemas, TABLES } from "../src";
 import { memoryStorage, SyncClient } from "../src/clientEntry";
 import { fakeServer } from "./fakeServer";

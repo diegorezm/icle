@@ -1,4 +1,4 @@
-import { Mascot, Sheet, textLinkClass } from "@meu-edital/ui";
+import { Mascot, Sheet, textLinkClass } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
 
 /** Página ainda sem desenho aprovado. */

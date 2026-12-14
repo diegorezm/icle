@@ -1,6 +1,6 @@
-import type { AppData } from "@meu-edital/domain";
-import { SyncClient, type SyncState } from "@meu-edital/sync/client";
-import { Button, Notice, Sheet } from "@meu-edital/ui";
+import type { AppData } from "@icle/domain";
+import { SyncClient, type SyncState } from "@icle/sync/client";
+import { Button, Notice, Sheet } from "@icle/ui";
 import { platform } from "@platform/index";
 import { AppSkeleton } from "../components/AppSkeleton";
 import { createContext, type ReactNode, useEffect, useState, useSyncExternalStore } from "react";

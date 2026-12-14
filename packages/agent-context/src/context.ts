@@ -16,7 +16,7 @@ import {
   weekHistory,
   weeklyAllocation,
   weekStartOf,
-} from "@meu-edital/domain";
+} from "@icle/domain";
 
 export const STUDY_CONTEXT_VERSION = 1;
 

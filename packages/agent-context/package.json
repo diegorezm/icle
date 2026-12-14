@@ -1,5 +1,5 @@
 {
-  "name": "@meu-edital/agent-context",
+  "name": "@icle/agent-context",
   "version": "0.0.0",
   "private": true,
   "license": "FSL-1.1-ALv2",
@@ -15,7 +15,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@meu-edital/domain": "workspace:*",
+    "@icle/domain": "workspace:*",
     "zod": "^4.6.7"
   }
 }

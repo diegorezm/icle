@@ -1,4 +1,4 @@
-import { Button, textLinkClass } from "@meu-edital/ui";
+import { Button, textLinkClass } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
 import type { useResendVerification } from "../hooks/useResendVerification";
 import { AuthLayout } from "@global/components/AuthLayout";

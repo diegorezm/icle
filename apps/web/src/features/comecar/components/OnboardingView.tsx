@@ -8,7 +8,7 @@ import {
   Mascot,
   Notice,
   Sheet,
-} from "@meu-edital/ui";
+} from "@icle/ui";
 import type { FormEvent } from "react";
 import { HOUR_OPTIONS, type useOnboarding } from "../hooks/useOnboarding";
 

@@ -12,10 +12,10 @@ import {
   today,
   topicPath,
   weekSummary,
-} from "@meu-edital/domain";
+} from "@icle/domain";
 import { useStore } from "@global/store/useStore";
 import { formatDuration, relativeDay } from "@global/utils/format";
-import { type BlockState, toRoman } from "@meu-edital/ui";
+import { type BlockState, toRoman } from "@icle/ui";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
 

@@ -1,4 +1,4 @@
-import { BottomSheet, Button, Notice, textLinkClass } from "@meu-edital/ui";
+import { BottomSheet, Button, Notice, textLinkClass } from "@icle/ui";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { downloadExport } from "../exportDownload";
 import { useStoreActions } from "../store/useStore";
@@ -26,7 +26,7 @@ export function LegalGate() {
       title={first ? "Antes de começar" : "Termos atualizados"}
       description={
         first
-          ? "Para usar o Meu Edital, leia e aceite os documentos abaixo."
+          ? "Para usar o Icle, leia e aceite os documentos abaixo."
           : "Mudamos alguns pontos. Leia o resumo e aceite para continuar."
       }
     >

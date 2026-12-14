@@ -1,5 +1,5 @@
 import { CookieBanner } from "@global/legal/CookieBanner";
-import { Button, buttonClass, Notice, Sheet } from "@meu-edital/ui";
+import { Button, buttonClass, Notice, Sheet } from "@icle/ui";
 import { createRootRoute, Link, Outlet } from "@tanstack/react-router";
 
 function RootError({ error, reset }: { error: unknown; reset: () => void }) {
@@ -28,7 +28,7 @@ function NotFound() {
     <div className="mx-auto flex min-h-dvh max-w-md items-center px-4">
       <Sheet title="Página não encontrada">
         <div className="grid gap-4">
-          <p className="text-sm text-ink-muted">Não encontramos este endereço no Meu Edital.</p>
+          <p className="text-sm text-ink-muted">Não encontramos este endereço no Icle.</p>
           <Link to="/" className={buttonClass("primary")}>
             Ir para o início
           </Link>

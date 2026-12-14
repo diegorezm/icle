@@ -1,4 +1,4 @@
-import type { Review } from "@meu-edital/domain";
+import type { Review } from "@icle/domain";
 import { eq, useLiveQuery } from "@tanstack/react-db";
 import { useCollections } from "./useStore";
 

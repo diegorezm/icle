@@ -8,7 +8,7 @@ O cliente do sync era um motor próprio (`SyncEngine`). Ele guardava o `AppData`
 
 **O servidor e o protocolo não mudam.** Push, pull, WebSocket, idempotência e a regra de que vence a última escrita seguem a [0010](0010-protocolo-de-sync.md) e a [0006](0006-conflitos-no-sync.md). A troca é só no cliente.
 
-**Uma coleção do TanStack DB por tabela** (`@tanstack/db`), em `packages/sync/src/client.ts`, que entra pelo subcaminho `@meu-edital/sync/client` para não ir parar no Worker.
+**Uma coleção do TanStack DB por tabela** (`@tanstack/db`), em `packages/sync/src/client.ts`, que entra pelo subcaminho `@icle/sync/client` para não ir parar no Worker.
 - Um sync próprio puxa `GET /pull?since=` e grava cada página nas coleções com `begin/write/commit`.
 - O cursor fica no metadado de cada coleção, gravado junto com as linhas.
 - O que está pendente aparece por cima do que foi sincronizado (camada otimista do DB). Isso substitui o antigo `applyPulled`.

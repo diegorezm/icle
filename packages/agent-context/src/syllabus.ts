@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type AppData, nextPosition, type Subject, type Topic, uid } from "@meu-edital/domain";
+import { type AppData, nextPosition, type Subject, type Topic, uid } from "@icle/domain";
 import { nameSchema, positiveSchema } from "./parse";
 
 const topicSchema = z.strictObject({

@@ -8,7 +8,7 @@ import {
   renderPrompt,
   syllabusTask,
   weeklyReviewTask,
-} from "@meu-edital/agent-context";
+} from "@icle/agent-context";
 import { getJson, sendJson } from "@global/api";
 import { apiUrl } from "@global/http";
 import { useStore } from "@global/store/useStore";

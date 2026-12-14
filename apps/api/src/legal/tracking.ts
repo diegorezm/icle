@@ -1,6 +1,6 @@
 import { desc, eq } from "drizzle-orm";
-import { type Db, trackingConsents } from "@meu-edital/db";
-import { uid } from "@meu-edital/domain";
+import { type Db, trackingConsents } from "@icle/db";
+import { uid } from "@icle/domain";
 import { currentVersion } from "./documents";
 
 export const TRACKING_CATEGORIES = ["erros", "analise"] as const;

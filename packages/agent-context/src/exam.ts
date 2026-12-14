@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { type AppData, isDateKey, startExam } from "@meu-edital/domain";
+import { type AppData, isDateKey, startExam } from "@icle/domain";
 import type { ChangePreview } from "./changes";
 import { nameSchema, positiveSchema } from "./parse";
 

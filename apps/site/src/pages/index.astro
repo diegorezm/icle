@@ -5,12 +5,12 @@ import Waitlist from "../components/Waitlist.astro";
 import { ctaUrl, waitlist } from "../content/links";
 
 const roman = ["I", "II", "III"];
-const siteOrigin = Astro.site?.href ?? "https://meu-edital-site.diegommrez12.workers.dev/";
+const siteOrigin = Astro.site?.href ?? "https://icle-site.diegommrez12.workers.dev/";
 const structuredData = [
   {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
-    name: "Meu Edital",
+    name: "Icle",
     applicationCategory: "EducationalApplication",
     operatingSystem: "Web, Android",
     inLanguage: "pt-BR",
@@ -32,7 +32,7 @@ const structuredData = [
 ---
 
 <Base
-  title="Meu Edital: jornada de estudos para concurso"
+  title="Icle: jornada de estudos para concurso"
   description="Monte uma jornada de estudos pelos pesos do edital, saiba o próximo bloco e acompanhe revisões e a meta da semana. Grátis, no celular e no navegador."
 >
   <Fragment slot="head">
@@ -43,7 +43,7 @@ const structuredData = [
       <div>
         <h1>Seu edital tem 12 matérias. Hoje você estuda qual?</h1>
         <p class="lead">
-          O Meu Edital monta uma jornada de estudos pelos pesos do edital e mostra o próximo bloco. Faltou um dia? A
+          O Icle monta uma jornada de estudos pelos pesos do edital e mostra o próximo bloco. Faltou um dia? A
           jornada espera por você.
         </p>
         <a class="btn big" href={ctaUrl}>{waitlist ? "Quero ser avisado" : "Começar minha jornada"}</a>

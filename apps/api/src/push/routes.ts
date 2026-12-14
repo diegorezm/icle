@@ -1,7 +1,7 @@
 import { Hono } from "hono";
 import { and, count, eq } from "drizzle-orm";
 import { z } from "zod";
-import { createDb, pushSubscriptions } from "@meu-edital/db";
+import { createDb, pushSubscriptions } from "@icle/db";
 import type { AppContext } from "../env";
 import { rateLimit } from "../http/rateLimit";
 import { requireUser } from "../http/session";

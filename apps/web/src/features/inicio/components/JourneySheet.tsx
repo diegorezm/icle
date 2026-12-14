@@ -1,4 +1,4 @@
-import { BlockCard, BottomSheet, Button, Sheet } from "@meu-edital/ui";
+import { BlockCard, BottomSheet, Button, Sheet } from "@icle/ui";
 import { useNavigate } from "@tanstack/react-router";
 import clsx from "clsx";
 import { useEffect, useRef, useState } from "react";

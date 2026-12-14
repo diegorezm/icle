@@ -1,4 +1,4 @@
-import { Button, Chip, Crest, Icon, SelectField, Sheet, toRoman } from "@meu-edital/ui";
+import { Button, Chip, Crest, Icon, SelectField, Sheet, toRoman } from "@icle/ui";
 import type { Study } from "../hooks/useStudy";
 
 /** Folha do cronômetro: o que está sendo estudado, o relógio e os botões. */

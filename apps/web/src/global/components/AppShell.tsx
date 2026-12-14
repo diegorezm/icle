@@ -1,5 +1,5 @@
-import { BottomSheet, Sheet } from "@meu-edital/ui";
-import { ensureWeekTarget } from "@meu-edital/domain";
+import { BottomSheet, Sheet } from "@icle/ui";
+import { ensureWeekTarget } from "@icle/domain";
 import { useRouterState } from "@tanstack/react-router";
 import { type ReactNode, useEffect, useState } from "react";
 import { CelebrationOverlay } from "../celebrations/CelebrationOverlay";
