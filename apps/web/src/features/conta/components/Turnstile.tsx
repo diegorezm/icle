@@ -29,22 +29,30 @@ const loadScript = () =>
 /** Verificação anti-robô da Cloudflare, usada no cadastro e na recuperação de senha. */
 export function Turnstile({ siteKey, onToken }: { siteKey: string; onToken: (token: string) => void }) {
   const box = useRef<HTMLDivElement>(null);
+  const onTokenRef = useRef(onToken);
   useEffect(() => {
+    onTokenRef.current = onToken;
+  });
+  useEffect(() => {
+    let cancelled = false;
     let widget: string | undefined;
     loadScript()
       .then(() => {
-        if (!box.current || !window.turnstile) return;
+        if (cancelled || !box.current || !window.turnstile) return;
         widget = window.turnstile.render(box.current, {
           sitekey: siteKey,
           language: "pt-br",
-          callback: onToken,
-          "expired-callback": () => onToken(""),
+          callback: (token: string) => onTokenRef.current(token),
+          "expired-callback": () => onTokenRef.current(""),
         });
       })
-      .catch(() => onToken(""));
+      .catch(() => {
+        if (!cancelled) onTokenRef.current("");
+      });
     return () => {
+      cancelled = true;
       if (widget) window.turnstile?.remove(widget);
     };
-  }, [siteKey, onToken]);
+  }, [siteKey]);
   return <div ref={box} className="min-h-[65px]" />;
 }

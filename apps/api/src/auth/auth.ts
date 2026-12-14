@@ -5,7 +5,7 @@ import { bearer, captcha } from "better-auth/plugins";
 import { eq } from "drizzle-orm";
 import { account, createDb, session, user, verification } from "@icle/db";
 import { uid } from "@icle/domain";
-import { type AppEnv, emailEnabled, googleEnabled, NATIVE_ORIGINS, signupOpen } from "../env";
+import { type AppEnv, emailEnabled, googleEnabled, signupOpen, trustedOriginsFor } from "../env";
 import { resetPasswordEmail, verificationEmail } from "./emails";
 import { createMailer, type Email } from "./mailer";
 
@@ -28,18 +28,6 @@ async function revokeAllOAuthGrants(env: AppEnv, userId: string) {
  * mobile usará o token do plugin `bearer` (cabeçalho `Authorization`).
  * Criado por requisição porque os bindings só existem dentro dela.
  */
-function trustedOriginsFor(env: AppEnv): string[] {
-  const origins = [env.APP_URL, ...env.EXTRA_ORIGINS.split(",").filter(Boolean), ...NATIVE_ORIGINS];
-  // Em preview, cada PR ganha um alias `https://pr-<N>-<host>` no Workers.
-  try {
-    const url = new URL(env.APP_URL);
-    if (url.hostname.includes("-preview.")) origins.push(`${url.protocol}//pr-*-${url.host}`);
-  } catch {
-    // APP_URL inválido: ignora wildcard.
-  }
-  return origins;
-}
-
 export function createAuth(env: AppEnv, waitUntil: WaitUntil) {
   const mailer = createMailer(env);
   const canEmail = emailEnabled(env);

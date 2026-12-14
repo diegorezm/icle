@@ -1,7 +1,7 @@
 import { addDays, today } from "../dates";
 import { ACCURACY_WINDOW_DAYS } from "../allocation";
 import { cycleState, getCycleItems } from "../cycle";
-import { subjectCoverage } from "../tracking";
+import { subjectsInOrder } from "../topics";
 import type { AppData } from "../types";
 import { CONTRACTS, XP } from "./constants";
 
@@ -112,28 +112,42 @@ export function dailyContracts(data: AppData, examId: string, date = today()): C
  * cobertura do edital.
  */
 export function weakestSubject(data: AppData, examId: string, date = today()) {
-  const subjects = data.subjects
-    .filter((s) => s.examId === examId)
-    .sort((a, b) => a.position - b.position);
+  const subjects = subjectsInOrder(data, examId);
   if (!subjects.length) return undefined;
   const windowStart = addDays(date, -ACCURACY_WINDOW_DAYS);
+  const qaBySubject = new Map<string, { questions: number; correct: number }>();
+  const studiedBefore = new Set<string>();
+  for (const session of data.sessions) {
+    if (session.examId !== examId || session.date >= date) continue;
+    studiedBefore.add(session.topicId);
+    if (session.date > windowStart) {
+      const entry = qaBySubject.get(session.subjectId) ?? { questions: 0, correct: 0 };
+      entry.questions += session.questions ?? 0;
+      entry.correct += session.correct ?? 0;
+      qaBySubject.set(session.subjectId, entry);
+    }
+  }
   const scored = subjects.flatMap((subject) => {
-    const recent = data.sessions.filter(
-      (s) => s.subjectId === subject.id && s.date > windowStart && s.date < date,
-    );
-    const questions = recent.reduce((sum, s) => sum + (s.questions ?? 0), 0);
-    const correct = recent.reduce((sum, s) => sum + (s.correct ?? 0), 0);
-    return questions >= CONTRACTS.minQuestionsForAccuracy
-      ? [{ subject, accuracy: correct / questions }]
+    const qa = qaBySubject.get(subject.id);
+    return qa && qa.questions >= CONTRACTS.minQuestionsForAccuracy
+      ? [{ subject, accuracy: qa.correct / qa.questions }]
       : [];
   });
   if (scored.length)
     return scored.reduce((worst, item) => (item.accuracy < worst.accuracy ? item : worst)).subject;
   // Cobertura antes do dia `date`, para o contrato 3 não trocar de matéria no meio do dia.
-  const priorData: AppData = { ...data, sessions: data.sessions.filter((s) => s.date < date) };
+  const coverageCounts = new Map<string, { studied: number; total: number }>();
+  for (const topic of data.topics) {
+    const entry = coverageCounts.get(topic.subjectId) ?? { studied: 0, total: 0 };
+    entry.total += 1;
+    if (studiedBefore.has(topic.id)) entry.studied += 1;
+    coverageCounts.set(topic.subjectId, entry);
+  }
+  const percentOf = (subjectId: string) => {
+    const c = coverageCounts.get(subjectId);
+    return c?.total ? Math.round((100 * c.studied) / c.total) : 0;
+  };
   return subjects.reduce((least, subject) =>
-    subjectCoverage(priorData, subject.id).percent < subjectCoverage(priorData, least.id).percent
-      ? subject
-      : least,
+    percentOf(subject.id) < percentOf(least.id) ? subject : least,
   );
 }

@@ -60,7 +60,7 @@ export const timerStore = {
 // Mantém o cronômetro sincronizado quando o estudante abre o app em mais de uma aba.
 if (typeof window !== "undefined") {
   window.addEventListener("storage", (event) => {
-    if (event.key !== KEY) return;
+    if (event.key !== null && event.key !== KEY) return;
     current = read();
     for (const listener of listeners) listener();
   });
@@ -76,27 +76,46 @@ export function useTimerState(): TimerState | null {
   return useSyncExternalStore(timerStore.subscribe, timerStore.get, () => null);
 }
 
+/** Relógio único compartilhado: um único `setInterval` enquanto há assinantes ativos. */
+let clockNow = Date.now();
+const clockListeners = new Set<() => void>();
+let clockTimer: ReturnType<typeof setInterval> | null = null;
+
+const tickClock = () => {
+  clockNow = Date.now();
+  for (const listener of clockListeners) listener();
+};
+
+const onClockVisible = () => {
+  if (document.visibilityState === "visible") tickClock();
+};
+
+function subscribeClock(listener: () => void) {
+  if (clockListeners.size === 0) {
+    clockNow = Date.now();
+    clockTimer = setInterval(tickClock, 1000);
+    if (typeof document !== "undefined") document.addEventListener("visibilitychange", onClockVisible);
+  }
+  clockListeners.add(listener);
+  return () => {
+    clockListeners.delete(listener);
+    if (clockListeners.size === 0) {
+      if (clockTimer !== null) clearInterval(clockTimer);
+      clockTimer = null;
+      if (typeof document !== "undefined") document.removeEventListener("visibilitychange", onClockVisible);
+    }
+  };
+}
+
+const noopSubscribe = () => () => undefined;
+const getClock = () => clockNow;
+const getZero = () => 0;
+
 /** Relógio que bate a cada segundo enquanto `active` (e atualiza na hora ao voltar para a aba). */
-let lastTick = 0;
 export function useNow(active: boolean): number {
   return useSyncExternalStore(
-    (notify) => {
-      if (!active) return () => undefined;
-      const tick = () => {
-        lastTick = Date.now();
-        notify();
-      };
-      const onVisible = () => {
-        if (document.visibilityState === "visible") tick();
-      };
-      const id = setInterval(tick, 1000);
-      document.addEventListener("visibilitychange", onVisible);
-      return () => {
-        clearInterval(id);
-        document.removeEventListener("visibilitychange", onVisible);
-      };
-    },
-    () => (active ? Math.max(lastTick, Math.floor(Date.now() / 1000) * 1000) : 0),
-    () => 0,
+    active ? subscribeClock : noopSubscribe,
+    active ? getClock : getZero,
+    getZero,
   );
 }

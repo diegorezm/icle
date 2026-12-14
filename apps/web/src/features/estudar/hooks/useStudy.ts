@@ -7,6 +7,7 @@ import {
   elapsedMs,
   formatClock,
   getCycleItems,
+  isDateKey,
   levelInfo,
   markCelebrationsSeen,
   pauseTimer,
@@ -24,7 +25,7 @@ import {
   validateSession,
 } from "@icle/domain";
 import { celebrationStore } from "@global/celebrations/celebrationStore";
-import { useStore } from "@global/store/useStore";
+import { useStoreActions, useStudyData } from "@global/store/useStore";
 import { timerStore, useNow, useTimerState } from "@global/timer/timerStore";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -69,20 +70,32 @@ function initialChoice(data: AppData, examId: string, search: StudySearch): Choi
 
 /** Estado e ações da tela Estudar: cronômetro, escolha do assunto e registro. */
 export function useStudy(search: StudySearch) {
-  const store = useStore();
+  const data = useStudyData();
+  const { update } = useStoreActions();
   const navigate = useNavigate();
-  const { data } = store;
   const exam = data.exams.find((e) => e.id === data.activeExamId);
   const timer = useTimerState();
   // Pausado, o tempo não depende do relógio; correndo, `now` bate a cada segundo.
   const now = useNow(Boolean(timer?.runningSince));
-  const [choice, setChoice] = useState<Choice | null>(() =>
-    exam ? initialChoice(data, exam.id, search) : null,
+  const [choiceState, setChoiceState] = useState<{ examId: string; choice: Choice } | null>(() =>
+    exam ? { examId: exam.id, choice: initialChoice(data, exam.id, search) } : null,
+  );
+  const choice = useMemo(
+    () =>
+      !exam
+        ? null
+        : choiceState?.examId === exam.id
+          ? choiceState.choice
+          : initialChoice(data, exam.id, search),
+    [exam, choiceState, data, search],
   );
 
   // Com cronômetro ativo, ele manda no concurso/matéria/assunto em estudo.
   const active = timer ?? (choice && exam ? { ...choice, examId: exam.id } : null);
   const activeExamId = active?.examId ?? exam?.id ?? "";
+  const activeSubjectId = active?.subjectId;
+  const activeTopicId = active?.topicId;
+  const activeCycleItemId = active?.cycleItemId;
 
   const [form, setForm] = useState({ minutes: "", date: today(), questions: "", correct: "", note: "" });
   const [error, setError] = useState("");
@@ -90,18 +103,29 @@ export function useStudy(search: StudySearch) {
   const [submitting, setSubmitting] = useState(false);
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
 
-  const subjects = activeExamId ? subjectsInOrder(data, activeExamId) : [];
-  const topics = active?.subjectId ? topicsInOrder(data, active.subjectId) : [];
-  const subject = subjects.find((s) => s.id === active?.subjectId);
-  const subjectIndex = subjects.findIndex((s) => s.id === active?.subjectId);
-  const topic = data.topics.find((t) => t.id === active?.topicId);
-  const blockNumeral = active?.cycleItemId
-    ? getCycleItems(data, activeExamId).findIndex((i) => i.id === active.cycleItemId) + 1
-    : 0;
+  const { subjects, subject, subjectIndex, topicLabels, topic, blockNumeral } = useMemo(() => {
+    const subjects = activeExamId ? subjectsInOrder(data, activeExamId) : [];
+    const topicById = new Map(data.topics.map((t) => [t.id, t]));
+    const topics = activeSubjectId ? topicsInOrder(data, activeSubjectId) : [];
+    const subject = subjects.find((s) => s.id === activeSubjectId);
+    const subjectIndex = subjects.findIndex((s) => s.id === activeSubjectId);
+    const currentTopic = activeTopicId ? topicById.get(activeTopicId) : undefined;
+    const blockNumeral = activeCycleItemId
+      ? getCycleItems(data, activeExamId).findIndex((i) => i.id === activeCycleItemId) + 1
+      : 0;
+    return {
+      subjects,
+      subject,
+      subjectIndex,
+      topicLabels: topics.map((t) => ({ id: t.id, label: topicPath(data, t, topicById) })),
+      topic: currentTopic ? topicPath(data, currentTopic, topicById) : undefined,
+      blockNumeral,
+    };
+  }, [data, activeExamId, activeSubjectId, activeTopicId, activeCycleItemId]);
 
   const change = (patch: Partial<Choice & { subjectName?: string }>) => {
     if (timer) timerStore.set({ ...timer, ...patch });
-    else setChoice((c) => (c ? { ...c, ...patch } : c));
+    else if (exam && choice) setChoiceState({ examId: exam.id, choice: { ...choice, ...patch } });
   };
 
   const minutesValue = Number(form.minutes) || (timer ? elapsedMinutes(timer, now) : (active?.plannedMinutes ?? 0));
@@ -136,13 +160,13 @@ export function useStudy(search: StudySearch) {
     };
     const problem = validateSession(input);
     if (problem) return setError(problem);
-    if (!form.date || form.date > today()) return setError("A data não pode estar no futuro.");
+    if (!isDateKey(form.date) || form.date > today()) return setError("Informe uma data válida até hoje.");
 
     setSubmitting(true);
     try {
       const date = today();
       let payload: Parameters<typeof celebrationStore.show>[0] | null = null;
-      store.update((before) => {
+      update((before) => {
         const after = recordSession(before, input, form.date);
         const events = celebrationsBetween(before, after, date);
         const contractsBefore = new Set(
@@ -173,10 +197,10 @@ export function useStudy(search: StudySearch) {
     exam,
     hasSubjects: subjects.length > 0,
     subjects,
-    topics: topics.map((t) => ({ id: t.id, label: topicPath(data, t) })),
+    topics: topicLabels,
     subject,
     subjectIndex: Math.max(0, subjectIndex),
-    topic: topic ? topicPath(data, topic) : undefined,
+    topic,
     active,
     blockNumeral,
     clock: timer ? formatClock(elapsedMs(timer, now)) : "00:00",

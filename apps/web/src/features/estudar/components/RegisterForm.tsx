@@ -21,7 +21,7 @@ export function RegisterForm({ study }: { study: Study }) {
       <TextAreaField label="Anotação" placeholder="opcional" value={form.note} onChange={(e) => study.setField("note", e.target.value)} />
       <div className="flex items-center justify-between gap-2">
         <Tag icon="coin">+{study.preview} XP</Tag>
-        <Button type="submit">Registrar</Button>
+        <Button type="submit" disabled={study.submitting}>Registrar</Button>
       </div>
     </form>
   );

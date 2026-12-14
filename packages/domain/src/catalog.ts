@@ -1,3 +1,4 @@
+import { topicTreeIds } from "./syllabus";
 import type { AppData } from "./types";
 
 export function removeExam(data: AppData, id: string): AppData {
@@ -58,17 +59,7 @@ export function removeSubject(data: AppData, id: string): AppData {
 }
 
 export function removeTopicTree(data: AppData, id: string): AppData {
-  const ids = new Set([id]);
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const item of data.topics) {
-      if (item.parentId && ids.has(item.parentId) && !ids.has(item.id)) {
-        ids.add(item.id);
-        changed = true;
-      }
-    }
-  }
+  const ids = new Set(topicTreeIds(data, id));
   const removedSessionIds = new Set(
     data.sessions.filter((item) => ids.has(item.topicId)).map((item) => item.id),
   );

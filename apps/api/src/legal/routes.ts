@@ -7,14 +7,19 @@ import { clientIp, rateLimit } from "../http/rateLimit";
 import { requireUser } from "../http/session";
 import { acceptancesData } from "./acceptances";
 import { trackingData } from "./tracking";
-import { currentVersion, LEGAL_DOCUMENT_NAMES, type LegalDocument } from "./documents";
+import { currentVersion, LEGAL_DOCUMENT_NAMES, type LegalDocument, pendingDocuments } from "./documents";
 import { jsonBody } from "../http/validate";
 
 const TrackingSchema = z.strictObject({ erros: z.boolean(), analise: z.boolean() });
 
 const AcceptSchema = z.strictObject({
   documents: z
-    .array(z.strictObject({ document: z.enum(LEGAL_DOCUMENT_NAMES as [LegalDocument]), version: z.string().max(20) }))
+    .array(
+      z.strictObject({
+        document: z.enum(LEGAL_DOCUMENT_NAMES as [LegalDocument, ...LegalDocument[]]),
+        version: z.string().max(20),
+      }),
+    )
     .min(1)
     .max(LEGAL_DOCUMENT_NAMES.length),
 });
@@ -46,8 +51,12 @@ export const legalRoutes = new Hono<AppContext>()
   )
   .use("/aceite", requireUser, rateLimit("API_LIMITER", (c) => c.get("userId")))
   .get("/aceite", async (c) => {
-    const data = acceptancesData(createDb(c.env.DB), c.get("userId"));
-    return c.json({ pending: await data.pending(), history: await data.history() });
+    const history = await acceptancesData(createDb(c.env.DB), c.get("userId")).history();
+    const latest: Partial<Record<LegalDocument, string>> = {};
+    for (const row of history) {
+      if (!latest[row.document] || row.version > latest[row.document]!) latest[row.document] = row.version;
+    }
+    return c.json({ pending: pendingDocuments(latest), history });
   })
   .post("/aceite", jsonBody(AcceptSchema, "Aceite inválido."), async (c) => {
     const parsed = c.req.valid("json");

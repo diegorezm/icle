@@ -186,23 +186,25 @@ export class SyncClient {
     const mutations = diffData(prev, next);
     if (!mutations.length) return next;
     const tx = this.executor.createOfflineTransaction({ mutationFnName: "push", autoCommit: false });
-    tx.mutate(() => {
-      for (const m of mutations) {
-        const collection = this.collections[m.table] as unknown as Collection<AnyRow, string>;
-        if (m.op === "delete") {
-          if (collection.has(m.rowId)) collection.delete(m.rowId);
-        } else if (collection.has(m.rowId)) {
-          const row = m.row as AnyRow;
-          collection.update(m.rowId, (draft) => {
-            for (const key of Object.keys(draft))
-              if (!key.startsWith("$") && !(key in row)) delete (draft as Record<string, unknown>)[key];
-            Object.assign(draft, row);
-          });
-        } else {
-          collection.insert(m.row as AnyRow);
+    this.withBatch(() =>
+      tx.mutate(() => {
+        for (const m of mutations) {
+          const collection = this.collections[m.table] as unknown as Collection<AnyRow, string>;
+          if (m.op === "delete") {
+            if (collection.has(m.rowId)) collection.delete(m.rowId);
+          } else if (collection.has(m.rowId)) {
+            const row = m.row as AnyRow;
+            collection.update(m.rowId, (draft) => {
+              for (const key of Object.keys(draft))
+                if (!key.startsWith("$") && !(key in row)) delete (draft as Record<string, unknown>)[key];
+              Object.assign(draft, row);
+            });
+          } else {
+            collection.insert(m.row as AnyRow);
+          }
         }
-      }
-    });
+      }),
+    );
     this.track(tx.commit());
     return next;
   }
@@ -251,9 +253,28 @@ export class SyncClient {
 
   dispose() {
     this.disposed = true;
+    this.readyResolve();
     for (const subscription of this.subscriptions) subscription.unsubscribe();
     this.executor.dispose();
     for (const collection of Object.values(this.collections)) void collection.cleanup().catch(() => undefined);
+  }
+
+  private withBatch(run: () => void) {
+    if (this.batching) {
+      run();
+      return;
+    }
+    this.batching = true;
+    this.batchDirty = false;
+    try {
+      run();
+    } finally {
+      this.batching = false;
+      if (this.batchDirty) {
+        this.batchDirty = false;
+        for (const listener of this.dataListeners) listener();
+      }
+    }
   }
 
   private async firstPull() {
@@ -309,9 +330,7 @@ export class SyncClient {
         list.push(change);
         byTable.set(change.table, list);
       }
-      this.batching = true;
-      this.batchDirty = false;
-      try {
+      this.withBatch(() => {
         for (const table of TABLES) {
           const params = this.channels.get(table);
           if (!params) continue;
@@ -332,13 +351,7 @@ export class SyncClient {
           else this.memoryCursor.set(table, page.version);
           params.commit();
         }
-      } finally {
-        this.batching = false;
-        if (this.batchDirty) {
-          this.batchDirty = false;
-          for (const listener of this.dataListeners) listener();
-        }
-      }
+      });
       if (!page.hasMore || page.version <= since) return;
     }
   }

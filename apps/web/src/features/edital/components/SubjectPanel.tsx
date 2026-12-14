@@ -21,6 +21,17 @@ export function SubjectPanel({ view, syllabus }: { view: View; syllabus: Syllabu
   const visibleTopics = query
     ? view.topics.filter((t) => t.name.toLocaleLowerCase("pt-BR").includes(query))
     : view.topics;
+  const siblingPos = new Map<string, { pos: number; total: number }>();
+  const siblingsByParent = new Map<string, string[]>();
+  for (const t of view.topics) {
+    const key = t.parentId ?? "";
+    const list = siblingsByParent.get(key) ?? [];
+    list.push(t.id);
+    siblingsByParent.set(key, list);
+  }
+  for (const list of siblingsByParent.values()) {
+    for (let i = 0; i < list.length; i += 1) siblingPos.set(list[i], { pos: i, total: list.length });
+  }
 
   const saveWeights = () => {
     const q = Number(weights.questions);
@@ -40,7 +51,7 @@ export function SubjectPanel({ view, syllabus }: { view: View; syllabus: Syllabu
       <div className="grid grid-cols-3 gap-2">
         <Field label="Questões" type="number" min={0} value={weights.questions} onChange={(e) => setWeights({ ...weights, questions: e.target.value, weight: "" })} onBlur={saveWeights} />
         <Field label="Pontos cada" type="number" min={0} step="0.5" value={weights.points} onChange={(e) => setWeights({ ...weights, points: e.target.value, weight: "" })} onBlur={saveWeights} />
-        <Field label="Ou peso" type="number" min={0} value={weights.weight} onChange={(e) => setWeights({ ...weights, weight: e.target.value })} onBlur={saveWeights} />
+        <Field label="Ou peso" type="number" min={0} value={weights.weight} onChange={(e) => setWeights({ questions: "", points: "", weight: e.target.value })} onBlur={saveWeights} />
       </div>
       <p className="text-xs text-ink-muted">Peso efetivo: {subject.weight}. Ele decide quanto tempo a matéria ganha na jornada.</p>
       {view.topics.length > 5 && (
@@ -54,8 +65,7 @@ export function SubjectPanel({ view, syllabus }: { view: View; syllabus: Syllabu
       )}
       <div>
         {visibleTopics.map((topic) => {
-          const siblings = view.topics.filter((t) => t.parentId === topic.parentId);
-          const pos = siblings.findIndex((t) => t.id === topic.id);
+          const { pos, total } = siblingPos.get(topic.id) ?? { pos: 0, total: 1 };
           return (
             <ListRow
               key={topic.id}
@@ -63,7 +73,7 @@ export function SubjectPanel({ view, syllabus }: { view: View; syllabus: Syllabu
                 <span className="flex items-center">
                   {topic.studied && <Stamp>Estudado</Stamp>}
                   <IconButton icon="caret" className="rotate-180" label="Subir" disabled={pos === 0} onClick={() => syllabus.moveTopic(topic.id, -1)} />
-                  <IconButton icon="caret" label="Descer" disabled={pos === siblings.length - 1} onClick={() => syllabus.moveTopic(topic.id, 1)} />
+                  <IconButton icon="caret" label="Descer" disabled={pos === total - 1} onClick={() => syllabus.moveTopic(topic.id, 1)} />
                   <IconButton icon="pencil" label={`Renomear ${topic.name}`} onClick={() => setEditing({ id: topic.id, name: topic.name })} />
                   {topic.depth === 0 && (
                     <IconButton icon="plus" label={`Subassunto em ${topic.name}`} onClick={() => setChildOf(topic.id)} />

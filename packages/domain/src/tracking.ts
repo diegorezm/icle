@@ -108,43 +108,52 @@ export function weekSummary(
   const weekEnd = addDays(weekStart, 6);
   const sessions = sessionsBetween(data, examId, weekStart, weekEnd);
   const target = weekTargetFor(data, examId, weekStart, referenceDate);
-  const subjects = subjectsInOrder(data, examId)
-    .map((subject): SubjectWeek => {
-      const own = sessions.filter((s) => s.subjectId === subject.id);
-      const questions = own.reduce((sum, s) => sum + (s.questions || 0), 0);
-      const correct = own.reduce((sum, s) => sum + (s.correct || 0), 0);
-      return {
-        subjectId: subject.id,
-        name: subject.name,
-        targetMinutes:
-          target.subjects.find((a) => a.subjectId === subject.id)?.minutes || 0,
-        minutes: own.reduce((sum, s) => sum + s.minutes, 0),
-        sessions: own.length,
-        questions,
-        correct,
-        accuracy: accuracyOf(questions, correct),
-      };
-    });
+  const targetBySubject = new Map(target.subjects.map((a) => [a.subjectId, a.minutes]));
+  const minutesByDay = new Map<string, number>();
+  const statsBySubject = new Map<string, { minutes: number; sessions: number; questions: number; correct: number }>();
+  let totalMinutes = 0;
+  let cycleBlocks = 0;
+  for (const s of sessions) {
+    totalMinutes += s.minutes;
+    if (s.cycleItemId) cycleBlocks += 1;
+    minutesByDay.set(s.date, (minutesByDay.get(s.date) ?? 0) + s.minutes);
+    const entry = statsBySubject.get(s.subjectId) ?? { minutes: 0, sessions: 0, questions: 0, correct: 0 };
+    entry.minutes += s.minutes;
+    entry.sessions += 1;
+    entry.questions += s.questions || 0;
+    entry.correct += s.correct || 0;
+    statsBySubject.set(s.subjectId, entry);
+  }
+  const subjects = subjectsInOrder(data, examId).map((subject): SubjectWeek => {
+    const entry = statsBySubject.get(subject.id);
+    const questions = entry?.questions ?? 0;
+    const correct = entry?.correct ?? 0;
+    return {
+      subjectId: subject.id,
+      name: subject.name,
+      targetMinutes: targetBySubject.get(subject.id) || 0,
+      minutes: entry?.minutes ?? 0,
+      sessions: entry?.sessions ?? 0,
+      questions,
+      correct,
+      accuracy: accuracyOf(questions, correct),
+    };
+  });
   const questions = subjects.reduce((sum, s) => sum + s.questions, 0);
   const correct = subjects.reduce((sum, s) => sum + s.correct, 0);
   return {
     weekStart,
     weekEnd,
     current: weekStart <= referenceDate && referenceDate <= weekEnd,
-    minutes: sessions.reduce((sum, s) => sum + s.minutes, 0),
+    minutes: totalMinutes,
     targetMinutes: target.totalMinutes,
     sessions: sessions.length,
     questions,
     accuracy: accuracyOf(questions, correct),
-    cycleBlocks: sessions.filter((s) => s.cycleItemId).length,
+    cycleBlocks,
     days: Array.from({ length: 7 }, (_, index) => {
       const date = addDays(weekStart, index);
-      return {
-        date,
-        minutes: sessions
-          .filter((s) => s.date === date)
-          .reduce((sum, s) => sum + s.minutes, 0),
-      };
+      return { date, minutes: minutesByDay.get(date) ?? 0 };
     }),
     subjects,
   };
@@ -188,6 +197,7 @@ export function topicPerformance(
   const ids = examSubjectIds(data, examId);
   const totals = new Map<string, Omit<TopicPerformance, "topic" | "accuracy"> & { correct: number }>();
   for (const session of data.sessions) {
+    if (session.examId !== examId) continue;
     const current = totals.get(session.topicId) || {
       sessions: 0,
       minutes: 0,

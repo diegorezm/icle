@@ -28,6 +28,16 @@ app.use("*", (c, next) =>
 );
 
 const PUBLIC_SITE_PATHS = new Set(["/api/config", "/api/lista-de-espera"]);
+const nativeCors = cors({
+  origin: (o) => (NATIVE_ORIGINS.includes(o) ? o : null),
+  allowHeaders: ["authorization", "content-type", "x-captcha-response"],
+  exposeHeaders: ["set-auth-token"],
+  // O cliente do Better Auth manda `credentials: include`; sem isso o
+  // navegador da WebView bloqueia a resposta.
+  credentials: true,
+  allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
+  maxAge: 600,
+});
 
 // O site de divulgação só lê /api/config e envia /api/lista-de-espera (sem
 // credenciais). O app nativo (WebView) chama a API inteira com bearer/cookie.
@@ -42,16 +52,7 @@ app.use("*", (c, next) => {
       maxAge: 600,
     })(c, next);
   }
-  return cors({
-    origin: (o) => (NATIVE_ORIGINS.includes(o) ? o : null),
-    allowHeaders: ["authorization", "content-type", "x-captcha-response"],
-    exposeHeaders: ["set-auth-token"],
-    // O cliente do Better Auth manda `credentials: include`; sem isso o
-    // navegador da WebView bloqueia a resposta.
-    credentials: true,
-    allowMethods: ["GET", "POST", "DELETE", "OPTIONS"],
-    maxAge: 600,
-  })(c, next);
+  return nativeCors(c, next);
 });
 
 // Só as ações (POST) contam para o limite; ler a sessão não.
@@ -79,7 +80,6 @@ app.on(["GET", "POST"], "/auth/*", (c) =>
   createAuth(c.env, (promise) => c.executionCtx.waitUntil(promise)).handler(c.req.raw),
 );
 
-app.use("/me/*", requireUser, rateLimit("API_LIMITER", (c) => c.get("userId")));
 app.use("/me", requireUser, rateLimit("API_LIMITER", (c) => c.get("userId")));
 
 const routes = app
@@ -112,12 +112,11 @@ const routes = app
   .get("/me", async (c) => {
     const db = createDb(c.env.DB);
     const userId = c.get("userId");
-    const [profile] = await db
-      .select({ id: user.id, name: user.name, email: user.email })
-      .from(user)
-      .where(eq(user.id, userId));
-    const [settings] = await userData(db, userId).active("userSettings");
-    const legalPending = await acceptancesData(db, userId).pending();
+    const [[profile], [settings], legalPending] = await Promise.all([
+      db.select({ id: user.id, name: user.name, email: user.email }).from(user).where(eq(user.id, userId)),
+      userData(db, userId).active("userSettings"),
+      acceptancesData(db, userId).pending(),
+    ]);
     return c.json({ user: profile, activeExamId: settings?.activeExamId ?? null, legalPending });
   });
 

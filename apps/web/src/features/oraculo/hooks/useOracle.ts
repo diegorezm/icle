@@ -11,7 +11,7 @@ import {
 } from "@icle/agent-context";
 import { getJson, sendJson } from "@global/api";
 import { apiUrl } from "@global/http";
-import { useStore } from "@global/store/useStore";
+import { useStoreActions, useStudyData } from "@global/store/useStore";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
@@ -25,8 +25,8 @@ const CONNECTIONS = ["oraculo", "conexoes"] as const;
 
 /** Caixa de propostas, conexões de IA e o caminho de copiar e colar. */
 export function useOracle() {
-  const store = useStore();
-  const { data } = store;
+  const data = useStudyData();
+  const { update } = useStoreActions();
   const examId = data.activeExamId;
   const queryClient = useQueryClient();
   const inbox = useQuery({
@@ -90,7 +90,7 @@ export function useOracle() {
       // Valida antes de confirmar no servidor; só aplica localmente depois que o servidor marcar o status.
       if (status === "aplicada") previewProposal(data, proposal.examId, proposal.payload);
       await sendJson(`/proposals/${proposal.id}/status`, "POST", { status });
-      if (status === "aplicada") store.update((d) => applyProposal(d, proposal.examId, proposal.payload));
+      if (status === "aplicada") update((d) => applyProposal(d, proposal.examId, proposal.payload));
       setProposals((list) => list.filter((p) => p.id !== proposal.id));
       setNotice(
         status === "descartada"

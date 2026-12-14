@@ -1,11 +1,11 @@
 import { achievements, chooseSkin, playerProfile, type SkinId, SKINS } from "@icle/domain";
-import { useStore } from "@global/store/useStore";
+import { useStoreActions, useStudyData } from "@global/store/useStore";
 import { useMemo } from "react";
 
 /** Mural de conquistas e gabinete (skin do mascote e chapéu da patente). */
 export function useAchievements() {
-  const store = useStore();
-  const { data } = store;
+  const data = useStudyData();
+  const { update } = useStoreActions();
   const view = useMemo(() => {
     const list = achievements(data);
     const player = playerProfile(data);
@@ -23,7 +23,7 @@ export function useAchievements() {
       skins: SKINS.map((s) => ({ id: s.id, name: s.name, from: s.from, unlocked: player.skins.includes(s.id) })),
     };
   }, [data]);
-  return { view, choose: (skin: SkinId) => store.update((d) => chooseSkin(d, skin)) };
+  return { view, choose: (skin: SkinId) => update((d) => chooseSkin(d, skin)) };
 }
 
 export type AchievementsScreen = ReturnType<typeof useAchievements>;

@@ -2,7 +2,6 @@ import {
   addSubject,
   addTopic,
   type ExamChange,
-  isTopicStudied,
   moveSubject,
   moveTopic,
   removeExam,
@@ -10,7 +9,7 @@ import {
   removeTopicTree,
   renameTopic,
   sessionsAffected,
-  subjectCoverage,
+  studiedTopicIds,
   subjectsInOrder,
   subjectWeight,
   topicsInOrder,
@@ -19,7 +18,7 @@ import {
   type SubjectChange,
   updateSubject,
 } from "@icle/domain";
-import { useStore } from "@global/store/useStore";
+import { useStoreActions, useStudyData } from "@global/store/useStore";
 import { timerStore } from "@global/timer/timerStore";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -31,29 +30,45 @@ export type PendingDelete =
 
 /** Estado e ações do Edital: dados do concurso, matérias, pesos e assuntos. */
 export function useSyllabus() {
-  const store = useStore();
+  const data = useStudyData();
+  const { update } = useStoreActions();
   const navigate = useNavigate();
-  const { data } = store;
   const exam = data.exams.find((e) => e.id === data.activeExamId);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [pending, setPending] = useState<PendingDelete | null>(null);
 
   const view = useMemo(() => {
     if (!exam) return null;
-    const subjects = subjectsInOrder(data, exam.id).map((subject, index) => ({
-      id: subject.id,
-      name: subject.name,
-      index,
-      weight: subjectWeight(subject),
-      questions: subject.questions,
-      pointsPerQuestion: subject.pointsPerQuestion,
-      directWeight: subject.weight,
-      coverage: subjectCoverage(data, subject.id).percent,
-    }));
+    const studied = studiedTopicIds(data);
+    const topicById = new Map(data.topics.map((t) => [t.id, t]));
+    const coverageBySubject = new Map<string, { studied: number; total: number }>();
+    for (const topic of data.topics) {
+      const entry = coverageBySubject.get(topic.subjectId) ?? { studied: 0, total: 0 };
+      entry.total += 1;
+      if (studied.has(topic.id)) entry.studied += 1;
+      coverageBySubject.set(topic.subjectId, entry);
+    }
+    const subjects = subjectsInOrder(data, exam.id).map((subject, index) => {
+      const cov = coverageBySubject.get(subject.id);
+      return {
+        id: subject.id,
+        name: subject.name,
+        index,
+        weight: subjectWeight(subject),
+        questions: subject.questions,
+        pointsPerQuestion: subject.pointsPerQuestion,
+        directWeight: subject.weight,
+        coverage: cov?.total ? Math.round((100 * cov.studied) / cov.total) : 0,
+      };
+    });
     const current = subjects.find((s) => s.id === selectedId) ?? subjects[0] ?? null;
     const depth = (parentId?: string): number => {
       let d = 0;
-      for (let id = parentId; id && d < 6; d += 1) id = data.topics.find((t) => t.id === id)?.parentId;
+      const seen = new Set<string>();
+      for (let id = parentId; id && d < 6 && !seen.has(id); d += 1) {
+        seen.add(id);
+        id = topicById.get(id)?.parentId;
+      }
       return d;
     };
     const topics = current
@@ -62,7 +77,7 @@ export function useSyllabus() {
           name: topic.name,
           parentId: topic.parentId,
           depth: depth(topic.parentId),
-          studied: isTopicStudied(data, topic.id),
+          studied: studied.has(topic.id),
         }))
       : [];
     return { exam, subjects, current, topics };
@@ -81,18 +96,18 @@ export function useSyllabus() {
   return {
     view,
     select: setSelectedId,
-    saveExam: (change: ExamChange) => exam && store.update((d) => updateExam(d, exam.id, change)),
+    saveExam: (change: ExamChange) => exam && update((d) => updateExam(d, exam.id, change)),
     addSubject: (name: string) => {
       if (!exam || !name.trim()) return;
-      const next = store.update((d) => addSubject(d, exam.id, name));
+      const next = update((d) => addSubject(d, exam.id, name));
       setSelectedId(subjectsInOrder(next, exam.id).at(-1)?.id ?? null);
     },
-    saveSubject: (id: string, change: SubjectChange) => store.update((d) => updateSubject(d, id, change)),
-    moveSubject: (id: string, direction: -1 | 1) => store.update((d) => moveSubject(d, id, direction)),
+    saveSubject: (id: string, change: SubjectChange) => update((d) => updateSubject(d, id, change)),
+    moveSubject: (id: string, direction: -1 | 1) => update((d) => moveSubject(d, id, direction)),
     addTopic: (subjectId: string, name: string, parentId?: string) =>
-      store.update((d) => addTopic(d, subjectId, name, parentId)),
-    renameTopic: (id: string, name: string) => store.update((d) => renameTopic(d, id, name)),
-    moveTopic: (id: string, direction: -1 | 1) => store.update((d) => moveTopic(d, id, direction)),
+      update((d) => addTopic(d, subjectId, name, parentId)),
+    renameTopic: (id: string, name: string) => update((d) => renameTopic(d, id, name)),
+    moveTopic: (id: string, direction: -1 | 1) => update((d) => moveTopic(d, id, direction)),
     pending,
     askDelete,
     cancelDelete: () => setPending(null),
@@ -106,9 +121,9 @@ export function useSyllabus() {
           (pending.kind === "topic" && topicTreeIds(data, pending.id).includes(timer.topicId));
         if (affected) timerStore.set(null);
       }
-      if (pending.kind === "exam") store.update((d) => removeExam(d, pending.id));
-      if (pending.kind === "subject") store.update((d) => removeSubject(d, pending.id));
-      if (pending.kind === "topic") store.update((d) => removeTopicTree(d, pending.id));
+      if (pending.kind === "exam") update((d) => removeExam(d, pending.id));
+      if (pending.kind === "subject") update((d) => removeSubject(d, pending.id));
+      if (pending.kind === "topic") update((d) => removeTopicTree(d, pending.id));
       setPending(null);
       if (pending.kind === "exam") await navigate({ to: "/" });
     },

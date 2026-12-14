@@ -12,7 +12,7 @@ import {
   updateSession,
   weekSummary,
 } from "@icle/domain";
-import { useStore } from "@global/store/useStore";
+import { useStoreActions, useStudyData } from "@global/store/useStore";
 import { formatDuration, formatShortDate } from "@global/utils/format";
 import { useMemo, useState } from "react";
 
@@ -20,8 +20,8 @@ const WEEKDAY = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 
 /** Semana: estudado contra a meta salva, por dia e por matéria, e as sessões. */
 export function useWeek() {
-  const store = useStore();
-  const { data } = store;
+  const data = useStudyData();
+  const { update } = useStoreActions();
   const examId = data.activeExamId;
   const [weekStart, setWeekStart] = useState(currentWeekStart());
   const [editingId, setEditingId] = useState<string | null>(null);
@@ -32,6 +32,8 @@ export function useWeek() {
     const week = weekSummary(data, examId, weekStart);
     const behind = new Set(week.current ? [] : subjectsBehind(week).map((s) => s.subjectId));
     const order = subjectsInOrder(data, examId);
+    const subjectById = new Map(order.map((s, index) => [s.id, { name: s.name, index }]));
+    const topicById = new Map(data.topics.map((t) => [t.id, t]));
     const date = today();
     const maxDay = Math.max(week.targetMinutes / 7, ...week.days.map((d) => d.minutes), 1);
     return {
@@ -51,7 +53,7 @@ export function useWeek() {
         .map((s) => ({
           id: s.subjectId,
           name: s.name,
-          index: Math.max(0, order.findIndex((o) => o.id === s.subjectId)),
+          index: subjectById.get(s.subjectId)?.index ?? 0,
           studied: formatDuration(s.minutes),
           target: formatDuration(s.targetMinutes),
           progress: s.targetMinutes ? Math.min(1, s.minutes / s.targetMinutes) : 1,
@@ -60,12 +62,12 @@ export function useWeek() {
       sessions: sessionsBetween(data, examId, week.weekStart, week.weekEnd)
         .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
         .map((session) => {
-          const topic = data.topics.find((t) => t.id === session.topicId);
+          const topic = topicById.get(session.topicId);
           return {
             ...session,
             weekday: WEEKDAY[fromDateKey(session.date).getDay()],
-            subject: order.find((s) => s.id === session.subjectId)?.name ?? "Matéria",
-            topic: topic ? topicPath(data, topic) : "Assunto",
+            subject: subjectById.get(session.subjectId)?.name ?? "Matéria",
+            topic: topic ? topicPath(data, topic, topicById) : "Assunto",
           };
         }),
     };
@@ -78,13 +80,13 @@ export function useWeek() {
     editing: view?.sessions.find((s) => s.id === editingId) ?? null,
     edit: setEditingId,
     save: (id: string, change: SessionChange) => {
-      store.update((d) => updateSession(d, id, change));
+      update((d) => updateSession(d, id, change));
       setEditingId(null);
     },
     deleting: view?.sessions.find((s) => s.id === deletingId) ?? null,
     askDelete: setDeletingId,
     confirmDelete: () => {
-      if (deletingId) store.update((d) => deleteSession(d, deletingId));
+      if (deletingId) update((d) => deleteSession(d, deletingId));
       setDeletingId(null);
     },
   };

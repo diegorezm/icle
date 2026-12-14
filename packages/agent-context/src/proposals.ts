@@ -1,7 +1,8 @@
 import { z } from "zod";
-import { addDays, type AppData, subjectsInOrder } from "@icle/domain";
+import { type AppData, subjectsInOrder } from "@icle/domain";
 import { applyChanges, ChangeSchema, type ChangePreview, previewChanges } from "./changes";
 import { applyNewExam, NewExamSchema, previewNewExam } from "./exam";
+import { normName } from "./parse";
 import { importSyllabus, SyllabusImportSchema, validateSyllabusImport } from "./syllabus";
 
 /** Propostas pendentes expiram depois deste prazo. */
@@ -76,10 +77,10 @@ export function previewProposal(data: AppData, examId: string, payload: Proposal
   if (!data.exams.some((e) => e.id === examId)) throw new Error("Concurso não encontrado.");
   validateSyllabusImport(data, examId, payload.syllabus);
   const existing = new Map(
-    subjectsInOrder(data, examId).map((s) => [s.name.toLocaleLowerCase("pt-BR"), s]),
+    subjectsInOrder(data, examId).map((s) => [normName(s.name), s]),
   );
   return payload.syllabus.subjects.map((subject) => {
-    const current = existing.get(subject.name.toLocaleLowerCase("pt-BR"));
+    const current = existing.get(normName(subject.name));
     const topics = subject.topics.reduce((sum, t) => sum + 1 + (t.subtopics?.length ?? 0), 0);
     const currentTopics = current ? data.topics.filter((t) => t.subjectId === current.id).length : 0;
     return {
@@ -98,6 +99,3 @@ export function applyProposal(data: AppData, examId: string, payload: ProposalPa
   validateSyllabusImport(data, examId, payload.syllabus);
   return importSyllabus(data, examId, payload.syllabus);
 }
-
-/** Data local de expiração, para mostrar: "expira em 12 nov". */
-export const expiryDate = (createdAtDate: string) => addDays(createdAtDate, PROPOSAL_TTL_DAYS);

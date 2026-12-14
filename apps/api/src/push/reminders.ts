@@ -1,4 +1,4 @@
-import { and, count, eq, isNull, lte } from "drizzle-orm";
+import { and, count, eq, exists, isNull, lte, sql } from "drizzle-orm";
 import { today } from "@icle/domain";
 import { createDb, pushSubscriptions, reviews, userSettings } from "@icle/db";
 import { sendPush } from "./send";
@@ -16,7 +16,7 @@ const CONCURRENCY = 5;
  */
 export async function sendDueReviewReminders(env: ReminderEnv, date = today()): Promise<number> {
   const db = createDb(env.DB);
-  const pending = await db
+  const targets = await db
     .select({
       userId: reviews.userId,
       due: count(reviews.id),
@@ -35,17 +35,17 @@ export async function sendDueReviewReminders(env: ReminderEnv, date = today()): 
         isNull(reviews.deletedAt),
         isNull(reviews.completedBySessionId),
         lte(reviews.dueDate, date),
+        exists(
+          db
+            .select({ one: sql`1` })
+            .from(pushSubscriptions)
+            .where(eq(pushSubscriptions.userId, reviews.userId)),
+        ),
       ),
     )
     .groupBy(reviews.userId);
 
-  if (!pending.length) return 0;
-
-  const subscribedRows = await db
-    .selectDistinct({ userId: pushSubscriptions.userId })
-    .from(pushSubscriptions);
-  const subscribed = new Set(subscribedRows.map((r) => r.userId));
-  const targets = pending.filter((row) => row.due > 0 && subscribed.has(row.userId));
+  if (!targets.length) return 0;
 
   let notified = 0;
   for (let i = 0; i < targets.length; i += CONCURRENCY) {

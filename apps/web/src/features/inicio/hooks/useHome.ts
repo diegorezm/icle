@@ -13,7 +13,7 @@ import {
   topicPath,
   weekSummary,
 } from "@icle/domain";
-import { useStore } from "@global/store/useStore";
+import { useStoreActions, useStudyData } from "@global/store/useStore";
 import { formatDuration, relativeDay } from "@global/utils/format";
 import { type BlockState, toRoman } from "@icle/ui";
 import { useNavigate } from "@tanstack/react-router";
@@ -35,33 +35,40 @@ const PAST_CARDS = 2;
 const NEXT_CARDS = 4;
 
 /** Cartas visíveis da jornada: as duas últimas concluídas, a atual, as próximas e o chefe. */
-function journeyCards(data: AppData, examId: string): JourneyCard[] {
+function journeyCards(
+  data: AppData,
+  examId: string,
+  order: ReturnType<typeof subjectsInOrder>,
+  topicById: ReadonlyMap<string, AppData["topics"][number]>,
+): JourneyCard[] {
   const { items, position } = cycleState(data, examId);
   if (!items.length) return [];
-  const order = subjectsInOrder(data, examId);
-  const subjectIndex = (id: string) => Math.max(0, order.findIndex((s) => s.id === id));
-  const subjectName = (id: string) => order.find((s) => s.id === id)?.name ?? "Matéria";
+  const subjectIndexById = new Map(order.map((s, i) => [s.id, i]));
+  const subjectNameById = new Map(order.map((s) => [s.id, s.name]));
   const topicName = (id: string) => {
-    const topic = data.topics.find((t) => t.id === id);
-    return topic ? topicPath(data, topic) : undefined;
+    const topic = topicById.get(id);
+    return topic ? topicPath(data, topic, topicById) : undefined;
   };
-  const lastTopicOf = (cycleItemId: string) =>
-    data.sessions
-      .filter((s) => s.cycleItemId === cycleItemId)
-      .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))[0]?.topicId;
+  const lastTopicByCycleItem = new Map<string, { date: string; id: string; topicId: string }>();
+  for (const s of data.sessions) {
+    if (!s.cycleItemId || s.examId !== examId) continue;
+    const prev = lastTopicByCycleItem.get(s.cycleItemId);
+    if (!prev || s.date > prev.date || (s.date === prev.date && s.id > prev.id))
+      lastTopicByCycleItem.set(s.cycleItemId, { date: s.date, id: s.id, topicId: s.topicId });
+  }
 
   const cards: JourneyCard[] = [];
   for (let i = Math.max(0, position - PAST_CARDS); i < Math.min(items.length, position + 1 + NEXT_CARDS); i += 1) {
     const item = items[i];
     const state: BlockState = i < position ? "done" : i === position ? "now" : "next";
-    const topicId = state === "done" ? lastTopicOf(item.id) : suggestNextTopic(data, item.subjectId)?.id;
+    const topicId = state === "done" ? lastTopicByCycleItem.get(item.id)?.topicId : suggestNextTopic(data, item.subjectId)?.id;
     cards.push({
       key: item.id,
       cycleItemId: item.id,
       state,
       numeral: toRoman(i + 1),
-      subject: subjectName(item.subjectId),
-      subjectIndex: subjectIndex(item.subjectId),
+      subject: subjectNameById.get(item.subjectId) ?? "Matéria",
+      subjectIndex: subjectIndexById.get(item.subjectId) ?? 0,
       topic: topicId ? topicName(topicId) : undefined,
       minutes: item.minutes,
       xp: item.minutes,
@@ -80,16 +87,17 @@ function journeyCards(data: AppData, examId: string): JourneyCard[] {
 
 /** Estado e ações da tela Início. */
 export function useHome() {
-  const store = useStore();
+  const data = useStudyData();
+  const { update } = useStoreActions();
   const navigate = useNavigate();
-  const { data } = store;
   const view = useMemo(() => {
     const date = today();
     const exam = data.exams.find((e) => e.id === data.activeExamId);
     if (!exam) return null;
     const cycle = cycleState(data, exam.id);
     const order = subjectsInOrder(data, exam.id);
-    const levels = subjectLevels(data, exam.id, date);
+    const topicById = new Map(data.topics.map((t) => [t.id, t]));
+    const levelBySubject = new Map(subjectLevels(data, exam.id, date).map((l) => [l.subjectId, l]));
     const week = weekSummary(data, exam.id);
     const due = dueReviews(data, exam.id, date);
     const dayTarget = week.targetMinutes / 7;
@@ -99,9 +107,9 @@ export function useHome() {
       lap: cycle.laps + 1,
       position: cycle.items.length ? cycle.position + 1 : 0,
       blocks: cycle.items.length,
-      cards: journeyCards(data, exam.id),
+      cards: journeyCards(data, exam.id, order, topicById),
       subjects: order.map((subject, index) => {
-        const level = levels.find((l) => l.subjectId === subject.id);
+        const level = levelBySubject.get(subject.id);
         return {
           id: subject.id,
           name: subject.name,
@@ -115,10 +123,10 @@ export function useHome() {
       }),
       contracts: dailyContracts(data, exam.id, date),
       reviews: due.slice(0, 5).map((review) => {
-        const topic = data.topics.find((t) => t.id === review.topicId);
+        const topic = topicById.get(review.topicId);
         return {
           id: review.id,
-          topic: topic ? topicPath(data, topic) : "Assunto",
+          topic: topic ? topicPath(data, topic, topicById) : "Assunto",
           when: relativeDay(review.dueDate, date),
         };
       }),
@@ -141,9 +149,9 @@ export function useHome() {
     view,
     start: (cycleItemId: string) => navigate({ to: "/estudar", search: { bloco: cycleItemId } }),
     skipTo: (cycleItemId: string) =>
-      view && store.update((current) => skipToCycleItem(current, view.exam.id, cycleItemId)),
+      view && update((current) => skipToCycleItem(current, view.exam.id, cycleItemId)),
     review: () => navigate({ to: "/revisoes" }),
-    useExample: () => store.update((current) => startExam(current, EXAMPLE_EXAM)),
+    useExample: () => update((current) => startExam(current, EXAMPLE_EXAM)),
   };
 }
 

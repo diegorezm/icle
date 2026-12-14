@@ -98,8 +98,6 @@ export const weeklyReviewTask: AgentTask<WeeklyReview> = {
   },
 };
 
-export const agentTasks = [syllabusTask, weeklyReviewTask] as const;
-
 const jsonInstruction =
   "Responda somente com JSON válido dentro de um único bloco de código marcado como json (```json ... ```). Não escreva texto fora do bloco, comentários ou campos extras.";
 

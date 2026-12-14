@@ -33,3 +33,31 @@ export const emailEnabled = (env: AppEnv) => (env.EMAIL_MODE as string) !== "log
  * origem: o app usa o token bearer, e a API libera CORS só para elas.
  */
 export const NATIVE_ORIGINS = ["https://localhost", "capacitor://localhost"];
+
+/** Origens confiáveis do app (incluindo aliases `pr-<N>-<host>` em preview). */
+export function trustedOriginsFor(env: AppEnv): string[] {
+  const origins = [env.APP_URL, ...env.EXTRA_ORIGINS.split(",").filter(Boolean), ...NATIVE_ORIGINS];
+  try {
+    const url = new URL(env.APP_URL);
+    if (url.hostname.includes("-preview.")) origins.push(`${url.protocol}//pr-*-${url.host}`);
+  } catch {
+    // APP_URL inválido: ignora wildcard.
+  }
+  return origins;
+}
+
+/** Confere se um cabeçalho `Origin` pertence ao app (exato ou alias de PR em preview). */
+export function isAllowedOrigin(origin: string, env: AppEnv): boolean {
+  const exact = [env.APP_URL, ...env.EXTRA_ORIGINS.split(",").filter(Boolean), ...NATIVE_ORIGINS];
+  if (exact.includes(origin)) return true;
+  try {
+    const appUrl = new URL(env.APP_URL);
+    if (!appUrl.hostname.includes("-preview.")) return false;
+    const reqUrl = new URL(origin);
+    if (reqUrl.protocol !== appUrl.protocol || reqUrl.port !== appUrl.port) return false;
+    const prefix = reqUrl.hostname.slice(0, reqUrl.hostname.length - appUrl.hostname.length);
+    return reqUrl.hostname.endsWith(`-${appUrl.hostname}`) && /^pr-\d+-$/.test(prefix);
+  } catch {
+    return false;
+  }
+}

@@ -21,7 +21,6 @@ export function JourneySheet({
 }) {
   const navigate = useNavigate();
   const [skipping, setSkipping] = useState<JourneyCard | null>(null);
-  const strip = useRef<HTMLDivElement>(null);
   const current = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -59,7 +58,7 @@ export function JourneySheet({
         Bloco {view.position} de {view.blocks} · faltou um dia? a jornada espera por você.
       </p>
       {mobile ? (
-        <div ref={strip} className="-mx-[18px] flex snap-x items-start gap-2.5 overflow-x-auto px-[18px] pt-3 pb-2">
+        <div className="-mx-[18px] flex snap-x items-start gap-2.5 overflow-x-auto px-[18px] pt-3 pb-2">
           {view.cards.map((item) => (
             <div key={item.key} ref={item.state === "now" ? current : undefined} className={clsx("snap-center", item.state !== "now" && "mt-4")}>
               {card(item)}

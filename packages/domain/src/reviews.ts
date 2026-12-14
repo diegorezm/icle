@@ -9,7 +9,3 @@ export function dueReviews(data: AppData, examId: string, date = today()) {
     .filter((r) => r.examId === examId && !isReviewDone(r) && r.dueDate <= date)
     .sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 }
-
-export function reviewTopicName(data: AppData, review: Review) {
-  return data.topics.find((t) => t.id === review.topicId)?.name || "Assunto";
-}

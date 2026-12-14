@@ -1,8 +1,7 @@
-import { and, asc, count, eq, getTableColumns, gt, inArray, isNull, lt, ne, sql } from "drizzle-orm";
+import { and, asc, count, eq, getTableColumns, gt, inArray, isNull, ne, sql } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
 import { type Db, type StudyTableName, studyTables, syncCounters, syncMutations } from "@icle/db";
 import {
-  type Mutation,
   type PulledRow,
   type PullResponse,
   type PushResponse,
@@ -15,7 +14,6 @@ import {
 
 const META = new Set(["userId", "updatedAt", "deletedAt", "version"]);
 const PULL_LIMIT = 500;
-const MUTATION_RETENTION_MS = 30 * 86_400_000;
 /** O Cloudflare D1 limita a 100 parâmetros por consulta; mantemos folga para `userId`. */
 const MAX_SQL_IN = 80;
 /** Limites generosos de registros ativos por conta para proteger o D1 compartilhado. */
@@ -190,8 +188,10 @@ export function syncData(db: Db, userId: string) {
     const now = Date.now();
     const applied = await alreadyApplied(mutations.map((m) => m.id));
     const fresh = mutations.filter((m) => !applied.has(m.id));
-    const taken = await foreignIds(fresh);
-    const { activeCount, activeIds } = await loadQuotas(fresh);
+    const [taken, { activeCount, activeIds }] = await Promise.all([
+      foreignIds(fresh),
+      loadQuotas(fresh),
+    ]);
     const accepted: string[] = [];
     const rejected: Rejection[] = [];
     const statements: BatchItem<"sqlite">[] = [];
@@ -315,18 +315,6 @@ export function syncData(db: Db, userId: string) {
         version: hasMore ? page[page.length - 1].version : Math.max(since, versionNow),
       };
     },
-
-    /** Apaga registros de idempotência antigos. */
-    async pruneMutations(now = Date.now()) {
-      await db
-        .delete(syncMutations)
-        .where(
-          and(
-            eq(syncMutations.userId, userId),
-            lt(syncMutations.appliedAt, now - MUTATION_RETENTION_MS),
-          ),
-        );
-    },
   };
 }
 
@@ -346,4 +334,3 @@ function toPulled(table: TableName, row: Record<string, unknown>): PulledRow {
 }
 
 export type SyncData = ReturnType<typeof syncData>;
-export type { Mutation };

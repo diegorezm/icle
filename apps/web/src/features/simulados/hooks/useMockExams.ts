@@ -2,6 +2,7 @@ import {
   bossDefeated,
   celebrationsBetween,
   deleteMockExam,
+  isDateKey,
   levelInfo,
   markCelebrationsSeen,
   mockExamHistory,
@@ -11,7 +12,7 @@ import {
   today,
 } from "@icle/domain";
 import { celebrationStore } from "@global/celebrations/celebrationStore";
-import { useStore } from "@global/store/useStore";
+import { useStoreActions, useStudyData } from "@global/store/useStore";
 import { formatShortDate } from "@global/utils/format";
 import { useMemo, useState } from "react";
 
@@ -19,8 +20,8 @@ type Row = { questions: string; correct: string };
 
 /** Simulados: o chefe da volta, a evolução e o registro de uma prova. */
 export function useMockExams() {
-  const store = useStore();
-  const { data } = store;
+  const data = useStudyData();
+  const { update } = useStoreActions();
   const exam = data.exams.find((e) => e.id === data.activeExamId);
   const [registering, setRegistering] = useState(false);
   const [title, setTitle] = useState("");
@@ -68,11 +69,11 @@ export function useMockExams() {
     if (!subjects.length) return setError("Preencha as questões de pelo menos uma matéria.");
     if (subjects.some((r) => r.correct < 0 || r.correct > r.questions))
       return setError("Acertos devem ficar entre 0 e o número de questões.");
-    if (!date || date > today()) return setError("A data não pode estar no futuro.");
+    if (!isDateKey(date) || date > today()) return setError("Informe uma data válida até hoje.");
     setSubmitting(true);
     try {
       let payload: Parameters<typeof celebrationStore.show>[0] | null = null;
-      store.update((before) => {
+      update((before) => {
         const after = recordMockExam(before, { examId: exam.id, date, title, lap: exam.cycleLaps, subjects });
         const events = celebrationsBetween(before, after);
         const xp = playerXp(after).total;
@@ -118,7 +119,7 @@ export function useMockExams() {
     deleting: view?.mocks.find((m) => m.id === deletingId) ?? null,
     askDelete: setDeletingId,
     confirmDelete: () => {
-      if (deletingId) store.update((d) => deleteMockExam(d, deletingId));
+      if (deletingId) update((d) => deleteMockExam(d, deletingId));
       setDeletingId(null);
     },
   };

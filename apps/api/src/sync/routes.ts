@@ -3,7 +3,7 @@ import { bodyLimit } from "hono/body-limit";
 import { createDb } from "@icle/db";
 import { PushRequestSchema } from "@icle/sync";
 import { syncData } from "../data/sync";
-import { type AppContext, NATIVE_ORIGINS } from "../env";
+import { type AppContext, isAllowedOrigin } from "../env";
 import { rateLimit } from "../http/rateLimit";
 import { requireUser } from "../http/session";
 import { createWsTicket } from "../http/wsTicket";
@@ -27,11 +27,13 @@ export const syncRoutes = new Hono<AppContext>()
       const userId = c.get("userId");
       const data = syncData(createDb(c.env.DB), userId);
       const result = await data.push(parsed.data.mutations);
-      c.executionCtx.waitUntil(
-        c.env.USER_HUB.getByName(userId)
-          .notify(result.version)
-          .catch((error) => console.error("Falha ao avisar aparelhos", error)),
-      );
+      if (result.accepted.length > 0) {
+        c.executionCtx.waitUntil(
+          c.env.USER_HUB.getByName(userId)
+            .notify(result.version)
+            .catch((error) => console.error("Falha ao avisar aparelhos", error)),
+        );
+      }
       return c.json(result);
     },
   )
@@ -51,8 +53,7 @@ export const syncRoutes = new Hono<AppContext>()
     if (c.req.header("upgrade")?.toLowerCase() !== "websocket")
       return c.json({ error: "Esperava um WebSocket." }, 426);
     const origin = c.req.header("origin");
-    const allowed = [c.env.APP_URL, ...c.env.EXTRA_ORIGINS.split(",").filter(Boolean), ...NATIVE_ORIGINS];
-    if (origin && !allowed.includes(origin))
+    if (origin && !isAllowedOrigin(origin, c.env))
       return c.json({ error: "Origem não autorizada." }, 403);
     return c.env.USER_HUB.getByName(c.get("userId")).fetch(c.req.raw);
   });
