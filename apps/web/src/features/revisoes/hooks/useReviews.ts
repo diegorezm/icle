@@ -1,5 +1,5 @@
 import { isReviewDone, setReviewOffsets, subjectsInOrder, today, topicPath, XP } from "@icle/domain";
-import { useStore } from "@global/store/useStore";
+import { useStoreActions, useStudyData } from "@global/store/useStore";
 import { relativeDay } from "@global/utils/format";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -8,9 +8,9 @@ export type ReviewTab = "due" | "upcoming";
 
 /** Revisões vencidas e próximas; "Revisar" abre o Estudar já como revisão. */
 export function useReviews() {
-  const store = useStore();
+  const data = useStudyData();
+  const { update } = useStoreActions();
   const navigate = useNavigate();
-  const { data } = store;
   const [tab, setTab] = useState<ReviewTab>("due");
   const [editing, setEditing] = useState(false);
   const examId = data.activeExamId;
@@ -18,6 +18,8 @@ export function useReviews() {
   const lists = useMemo(() => {
     const date = today();
     const subjects = examId ? subjectsInOrder(data, examId) : [];
+    const subjectById = new Map(subjects.map((s, index) => [s.id, { name: s.name, index }]));
+    const topicById = new Map(data.topics.map((t) => [t.id, t]));
     const pending = data.reviews
       .filter((r) => r.examId === examId && !isReviewDone(r))
       .sort((a, b) => a.dueDate.localeCompare(b.dueDate) || a.stage - b.stage);
@@ -26,15 +28,16 @@ export function useReviews() {
     const rows = pending.flatMap((review) => {
       if (seen.has(review.topicId)) return [];
       seen.add(review.topicId);
-      const topic = data.topics.find((t) => t.id === review.topicId);
+      const topic = topicById.get(review.topicId);
       if (!topic) return [];
+      const subject = subjectById.get(topic.subjectId);
       return [
         {
           id: review.id,
           topicId: topic.id,
-          topic: topicPath(data, topic),
-          subject: subjects.find((s) => s.id === topic.subjectId)?.name ?? "Matéria",
-          subjectIndex: Math.max(0, subjects.findIndex((s) => s.id === topic.subjectId)),
+          topic: topicPath(data, topic, topicById),
+          subject: subject?.name ?? "Matéria",
+          subjectIndex: subject?.index ?? 0,
           dueDate: review.dueDate,
           when: relativeDay(review.dueDate, date),
           late: review.dueDate < date,
@@ -58,7 +61,7 @@ export function useReviews() {
     editing,
     setEditing,
     saveOffsets: (offsets: number[]) => {
-      store.update((d) => setReviewOffsets(d, offsets));
+      update((d) => setReviewOffsets(d, offsets));
       setEditing(false);
     },
     review: (topicId: string) => navigate({ to: "/estudar", search: { assunto: topicId, tipo: "Revisão" } }),

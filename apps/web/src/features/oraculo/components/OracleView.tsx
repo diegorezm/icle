@@ -49,7 +49,7 @@ export function OracleView({ oracle }: { oracle: Oracle }) {
         <ListRow
           key={c.id}
           aside={
-            <Button variant="quiet" onClick={() => void oracle.disconnect(c.id)}>
+            <Button variant="quiet" disabled={oracle.busy === c.id} onClick={() => void oracle.disconnect(c.id)}>
               Desconectar
             </Button>
           }
@@ -100,7 +100,7 @@ export function OracleView({ oracle }: { oracle: Oracle }) {
       <div className="flex flex-col gap-3">
         {oracle.error && <Notice tone="error">{oracle.error}</Notice>}
         <TextAreaField label="Resposta da IA" rows={8} value={oracle.pasted} onChange={(e) => oracle.setPasted(e.target.value)} />
-        <Button onClick={() => void oracle.submitPasted()}>Conferir</Button>
+        <Button disabled={oracle.busy === "paste"} onClick={() => void oracle.submitPasted()}>Conferir</Button>
       </div>
     </BottomSheet>
   );

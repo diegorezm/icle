@@ -23,14 +23,14 @@ export function nextPosition(items: { position: number }[]): number {
 }
 
 /** Nome do assunto com os assuntos-pai, ex.: "Crase › Uso facultativo". */
-export function topicPath(data: AppData, topic: Topic) {
-  const byId = new Map(data.topics.map((item) => [item.id, item]));
+export function topicPath(data: AppData, topic: Topic, byId?: ReadonlyMap<string, Topic>) {
+  const lookup = byId ?? new Map(data.topics.map((item) => [item.id, item]));
   const names = [topic.name];
   const seen = new Set<string>([topic.id]);
   let parentId = topic.parentId;
   for (let depth = 0; parentId && depth < 6 && !seen.has(parentId); depth += 1) {
     seen.add(parentId);
-    const parent = byId.get(parentId);
+    const parent = lookup.get(parentId);
     if (!parent) break;
     names.unshift(parent.name);
     parentId = parent.parentId;

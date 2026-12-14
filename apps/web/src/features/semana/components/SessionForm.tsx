@@ -1,4 +1,4 @@
-import { type SessionChange, type StudySession, today } from "@icle/domain";
+import { isDateKey, type SessionChange, type StudySession, today, validateSession } from "@icle/domain";
 import { Button, Field, Notice, TextAreaField } from "@icle/ui";
 import { type FormEvent, useState } from "react";
 
@@ -26,16 +26,11 @@ export function SessionForm({
     const minutes = Number(form.minutes);
     const questions = form.questions !== "" ? Number(form.questions) : undefined;
     const correct = form.correct !== "" ? Number(form.correct) : undefined;
-    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 24 * 60)
-      return setError("A duração deve ser um número inteiro entre 1 e 1440 minutos.");
-    if (
-      (questions !== undefined && (!Number.isInteger(questions) || questions < 0)) ||
-      (correct !== undefined && (!Number.isInteger(correct) || correct < 0))
-    )
-      return setError("Questões e acertos não podem ser negativos.");
-    if ((correct ?? 0) > (questions ?? 0)) return setError("Acertos não podem superar o número de questões.");
-    if (!form.date || form.date > today()) return setError("Informe uma data válida até hoje.");
-    onSave(session.id, { minutes, date: form.date, questions, correct, note: form.note.trim() || undefined });
+    const note = form.note.trim() || undefined;
+    const problem = validateSession({ ...session, minutes, questions, correct, note });
+    if (problem) return setError(problem);
+    if (!isDateKey(form.date) || form.date > today()) return setError("Informe uma data válida até hoje.");
+    onSave(session.id, { minutes, date: form.date, questions, correct, note });
   };
 
   return (

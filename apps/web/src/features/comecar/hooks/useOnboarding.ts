@@ -1,4 +1,4 @@
-import { EXAM_CATALOG, type StarterSubject, startExam } from "@icle/domain";
+import { EXAM_CATALOG, isDateKey, type StarterSubject, startExam } from "@icle/domain";
 import { useStoreActions } from "@global/store/useStore";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -43,6 +43,7 @@ export function useOnboarding() {
     setError("");
     if (step === 1) {
       if (!name.trim()) return setError("Diga qual é o concurso.");
+      if (examDate && !isDateKey(examDate)) return setError("Use uma data válida.");
       return setStep(2);
     }
     if (step === 2) {

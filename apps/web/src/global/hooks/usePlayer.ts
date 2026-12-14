@@ -3,20 +3,21 @@ import {
   dueReviews,
   examProgress,
   playerProfile,
+  setActiveExam,
   today,
   weeklyStreak,
   weekSummary,
 } from "@icle/domain";
 import { useMemo } from "react";
-import { useStore } from "../store/useStore";
+import { useStoreActions, useStudyData } from "../store/useStore";
 
 /**
  * Dados do jogador e do concurso ativo para o shell (viga, ficha, navegação).
  * Tudo derivado do estado local pelas funções de domínio.
  */
 export function usePlayer(userName?: string | null) {
-  const store = useStore();
-  const data = store.data;
+  const data = useStudyData();
+  const { update } = useStoreActions();
   return useMemo(() => {
     const date = today();
     const exam = data.exams.find((e) => e.id === data.activeExamId) ?? null;
@@ -34,10 +35,9 @@ export function usePlayer(userName?: string | null) {
       questions: data.sessions.reduce((sum, s) => sum + (s.questions ?? 0), 0),
       dueReviews: exam ? dueReviews(data, exam.id, date).length : 0,
       today: date,
-      selectExam: (examId: string) =>
-        store.update((current) => (current.activeExamId === examId ? current : { ...current, activeExamId: examId })),
+      selectExam: (examId: string) => update((current) => setActiveExam(current, examId)),
     };
-  }, [data, userName, store]);
+  }, [data, userName, update]);
 }
 
 export type PlayerView = ReturnType<typeof usePlayer>;

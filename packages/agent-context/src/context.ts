@@ -2,11 +2,10 @@ import { z } from "zod";
 import {
   type AppData,
   cycleState,
+  daysUntil,
   dueReviews,
   examProgress,
-  fromDateKey,
   studiedTopicIds,
-  subjectCoverage,
   subjectsInOrder,
   subjectWeight,
   today,
@@ -134,11 +133,12 @@ export function buildStudyContext(
   if (!exam) throw new Error("Concurso não encontrado.");
   const subjects = subjectsInOrder(data, examId);
   const studied = studiedTopicIds(data);
-  const subjectName = (id: string) =>
-    data.subjects.find((item) => item.id === id)?.name || "Matéria";
+  const subjectById = new Map(data.subjects.map((item) => [item.id, item]));
+  const topicById = new Map(data.topics.map((item) => [item.id, item]));
+  const subjectName = (id: string) => subjectById.get(id)?.name || "Matéria";
   const topicName = (id: string) => {
-    const topic = data.topics.find((item) => item.id === id);
-    return topic ? topicPath(data, topic) : "Assunto";
+    const topic = topicById.get(id);
+    return topic ? topicPath(data, topic, topicById) : "Assunto";
   };
   const allocation = weeklyAllocation(data, examId, date);
   const allocationBySubject = new Map(allocation.map((item) => [item.subjectId, item.minutes]));
@@ -147,6 +147,21 @@ export function buildStudyContext(
   const due = dueReviews(data, examId, date);
   const history = weekHistory(data, examId, weeks, weekStartOf(date), date);
   const examSessions = data.sessions.filter((item) => item.examId === examId);
+  const sessionTotalsBySubject = new Map<string, { minutes: number; questions: number; correct: number }>();
+  for (const item of examSessions) {
+    const entry = sessionTotalsBySubject.get(item.subjectId) ?? { minutes: 0, questions: 0, correct: 0 };
+    entry.minutes += item.minutes;
+    entry.questions += item.questions || 0;
+    entry.correct += item.correct || 0;
+    sessionTotalsBySubject.set(item.subjectId, entry);
+  }
+  const coverageBySubject = new Map<string, { studied: number; total: number }>();
+  for (const topic of data.topics) {
+    const entry = coverageBySubject.get(topic.subjectId) ?? { studied: 0, total: 0 };
+    entry.total += 1;
+    if (studied.has(topic.id)) entry.studied += 1;
+    coverageBySubject.set(topic.subjectId, entry);
+  }
   return {
     version: STUDY_CONTEXT_VERSION,
     generatedAt: date,
@@ -155,35 +170,30 @@ export function buildStudyContext(
       role: exam.role,
       board: exam.board || undefined,
       examDate: exam.examDate || undefined,
-      daysUntilExam: exam.examDate
-        ? Math.round(
-            (fromDateKey(exam.examDate).getTime() - fromDateKey(date).getTime()) /
-              86_400_000,
-          )
-        : null,
+      daysUntilExam: exam.examDate ? daysUntil(exam.examDate, date) : null,
       hoursPerWeek: exam.hoursPerWeek,
       syllabusCoverage: examProgress(data, examId),
     },
     subjects: subjects.map((subject) => {
-      const own = examSessions.filter((item) => item.subjectId === subject.id);
-      const questions = own.reduce((sum, item) => sum + (item.questions || 0), 0);
-      const correct = own.reduce((sum, item) => sum + (item.correct || 0), 0);
-      const coverage = subjectCoverage(data, subject.id);
+      const totals = sessionTotalsBySubject.get(subject.id);
+      const questions = totals?.questions ?? 0;
+      const correct = totals?.correct ?? 0;
+      const coverage = coverageBySubject.get(subject.id) ?? { studied: 0, total: 0 };
       return {
         name: subject.name,
         weight: subjectWeight(subject),
         questions: subject.questions,
         pointsPerQuestion: subject.pointsPerQuestion,
         weeklyTargetMinutes: allocationBySubject.get(subject.id) || 0,
-        coverage: { studied: coverage.studied, total: coverage.total },
-        totalMinutes: own.reduce((sum, item) => sum + item.minutes, 0),
+        coverage,
+        totalMinutes: totals?.minutes ?? 0,
         accuracy: questions ? Math.round((100 * correct) / questions) : null,
         topics: includeTopics
           ? topicsInOrder(data, subject.id).map((topic) => {
               const row = performanceByTopic.get(topic.id);
               return {
                 name: topic.name,
-                path: topicPath(data, topic),
+                path: topicPath(data, topic, topicById),
                 studied: studied.has(topic.id),
                 sessions: row?.sessions || 0,
                 accuracy: row?.accuracy ?? null,
@@ -221,7 +231,7 @@ export function buildStudyContext(
     reviews: {
       due: due.length,
       topics: due.slice(0, 20).map((review) => {
-        const topic = data.topics.find((item) => item.id === review.topicId);
+        const topic = topicById.get(review.topicId);
         return {
           topic: topicName(review.topicId),
           subject: topic ? subjectName(topic.subjectId) : "Matéria",
@@ -230,7 +240,7 @@ export function buildStudyContext(
       }),
     },
     recentSessions: [...examSessions]
-      .sort((a, b) => b.date.localeCompare(a.date))
+      .sort((a, b) => b.date.localeCompare(a.date) || b.id.localeCompare(a.id))
       .slice(0, recentSessions)
       .map((session) => ({
         date: session.date,

@@ -11,8 +11,10 @@ import {
   subjectWeight,
   type Topic,
   uid,
+  updateExam,
+  updateSubject,
 } from "@icle/domain";
-import { nameSchema, positiveSchema } from "./parse";
+import { nameSchema, positiveSchema, sameName } from "./parse";
 
 const minutesSchema = z.number().int().min(10).max(240);
 
@@ -64,9 +66,6 @@ export const ChangeSchema = z.discriminatedUnion("op", [
 export type Change = z.infer<typeof ChangeSchema>;
 
 export type ChangePreview = { title: string; before: string; after: string; reason?: string };
-
-const sameName = (a: string, b: string) =>
-  a.trim().toLocaleLowerCase("pt-BR") === b.trim().toLocaleLowerCase("pt-BR");
 
 function findSubject(data: AppData, examId: string, name: string) {
   const subject = data.subjects.find(
@@ -169,27 +168,10 @@ function applyOne(data: AppData, examId: string, change: Change): AppData {
   switch (change.op) {
     case "setSubjectWeight": {
       const subject = findSubject(data, examId, change.subject);
-      return {
-        ...data,
-        subjects: data.subjects.map((item) =>
-          item.id === subject.id
-            ? {
-                ...item,
-                weight: change.weight,
-                questions: undefined,
-                pointsPerQuestion: undefined,
-              }
-            : item,
-        ),
-      };
+      return updateSubject(data, subject.id, { weight: change.weight });
     }
     case "setHoursPerWeek":
-      return {
-        ...data,
-        exams: data.exams.map((item) =>
-          item.id === examId ? { ...item, hoursPerWeek: change.hours } : item,
-        ),
-      };
+      return updateExam(data, examId, { hoursPerWeek: change.hours });
     case "setCycle": {
       const items: CycleItem[] = change.blocks.map((block, order) => ({
         id: uid(),

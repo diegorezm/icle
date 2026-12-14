@@ -1,5 +1,5 @@
-import { performanceBySubject, subjectsInOrder, today } from "@icle/domain";
-import { useStore } from "@global/store/useStore";
+import { performanceBySubject, today } from "@icle/domain";
+import { useStudyData } from "@global/store/useStore";
 import { formatDuration, relativeDay } from "@global/utils/format";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -13,20 +13,18 @@ const percent = (value: number | null) => (value === null ? "—" : `${Math.roun
 
 /** Desempenho por matéria e por assunto. */
 export function usePerformance() {
-  const store = useStore();
+  const data = useStudyData();
   const navigate = useNavigate();
-  const { data } = store;
   const examId = data.activeExamId;
   const [open, setOpen] = useState<string | null>(null);
 
   const subjects = useMemo(() => {
     if (!examId) return null;
     const date = today();
-    const order = subjectsInOrder(data, examId);
-    return performanceBySubject(data, examId).map((s) => ({
+    return performanceBySubject(data, examId).map((s, index) => ({
       id: s.subjectId,
       name: s.name,
-      index: Math.max(0, order.findIndex((o) => o.id === s.subjectId)),
+      index,
       time: formatDuration(s.minutes),
       sessions: s.sessions,
       questions: s.questions,

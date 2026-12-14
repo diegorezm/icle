@@ -19,7 +19,7 @@ const weekText = (view: PlayerView) =>
 /** Viga de madeira do desktop: até cinco recursos e a placa de data. */
 export function DesktopBeam({ view }: { view: PlayerView }) {
   return (
-    <header className="flex items-center gap-3 border-b-[3px] border-wood-dark bg-wood px-4 py-2 shadow-[0_4px_0_rgb(91_59_51/.25)]">
+    <header className="flex items-center gap-3 border-b-[3px] border-wood-dark bg-wood px-4 py-2 shadow-[0_4px_0_color-mix(in_srgb,var(--color-ink)_25%,transparent)]">
       <Logo />
       <span className="flex-1" />
       <nav aria-label="Recursos" className="flex flex-wrap items-center justify-center gap-3">

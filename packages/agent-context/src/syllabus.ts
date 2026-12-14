@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { type AppData, nextPosition, type Subject, type Topic, uid } from "@icle/domain";
-import { nameSchema, positiveSchema } from "./parse";
+import { nameSchema, normName, positiveSchema } from "./parse";
 
 const topicSchema = z.strictObject({
   name: nameSchema,
@@ -26,15 +26,13 @@ export const SyllabusImportSchema = z.strictObject({
 });
 export type SyllabusImport = z.infer<typeof SyllabusImportSchema>;
 
-const norm = (value: string) => value.trim().toLocaleLowerCase("pt-BR");
-
 export function validateSyllabusImport(
   data: AppData,
   examId: string,
   value: SyllabusImport,
 ): void {
   const exam = data.exams.find((item) => item.id === examId);
-  if (!exam || norm(value.exam) !== norm(exam.name)) {
+  if (!exam || normName(value.exam) !== normName(exam.name)) {
     throw new Error(
       "O nome do concurso na resposta não corresponde ao concurso ativo.",
     );
@@ -48,7 +46,7 @@ export function importSyllabus(
 ): AppData {
   const existing = data.subjects.filter((s) => s.examId === examId);
   const existingById = new Map(existing.map((s) => [s.id, s]));
-  const subjectByName = new Map(existing.map((s) => [norm(s.name), s]));
+  const subjectByName = new Map(existing.map((s) => [normName(s.name), s]));
   let nextSubjectPos = nextPosition(existing);
   const subjects: Subject[] = [];
   const topics: Topic[] = [];
@@ -58,7 +56,7 @@ export function importSyllabus(
   const nextTopicPos = new Map<string, number>();
   const scopeKey = (subjectId: string, parentId?: string) => `${subjectId}:${parentId ?? ""}`;
   const topicKey = (subjectId: string, parentId: string | undefined, name: string) =>
-    `${subjectId}:${parentId ?? ""}:${norm(name)}`;
+    `${subjectId}:${parentId ?? ""}:${normName(name)}`;
 
   for (const t of data.topics) {
     topicIndex.set(topicKey(t.subjectId, t.parentId, t.name), t);
@@ -67,7 +65,7 @@ export function importSyllabus(
   }
 
   for (const item of input.subjects) {
-    const key = norm(item.name);
+    const key = normName(item.name);
     let subject = subjectByName.get(key);
     if (!subject) {
       subject = {

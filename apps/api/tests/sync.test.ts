@@ -252,7 +252,7 @@ describe("sync: avisos em tempo real", () => {
     socket.close();
   });
 
-  it("recusa WebSocket de origem desconhecida", async () => {
+  it("recusa WebSocket de origem desconhecida e aceita alias de PR em preview", async () => {
     const { cookie } = await verifiedUser();
     const response = await app.fetch(
       new Request(`${env.APP_URL}/api/sync/ws`, {
@@ -262,6 +262,30 @@ describe("sync: avisos em tempo real", () => {
       { waitUntil: () => undefined, passThroughOnException: () => undefined, props: {} } as never,
     );
     expect(response.status).toBe(403);
+
+    const { ticket } = (await (await call("/api/sync/ws-ticket", { method: "POST", cookie })).json()) as {
+      ticket: string;
+    };
+    const previewEnv = { ...env, APP_URL: "https://icle-preview.workers.dev" };
+    const prOk = await app.fetch(
+      new Request(`https://pr-42-icle-preview.workers.dev/api/sync/ws?ticket=${encodeURIComponent(ticket)}`, {
+        headers: { upgrade: "websocket", origin: "https://pr-42-icle-preview.workers.dev" },
+      }),
+      previewEnv,
+      { waitUntil: () => undefined, passThroughOnException: () => undefined, props: {} } as never,
+    );
+    expect(prOk.status).toBe(101);
+    prOk.webSocket?.accept();
+    prOk.webSocket?.close();
+
+    const prFake = await app.fetch(
+      new Request(`https://evil-icle-preview.workers.dev/api/sync/ws?ticket=${encodeURIComponent(ticket)}`, {
+        headers: { upgrade: "websocket", origin: "https://evil-icle-preview.workers.dev" },
+      }),
+      previewEnv,
+      { waitUntil: () => undefined, passThroughOnException: () => undefined, props: {} } as never,
+    );
+    expect(prFake.status).toBe(403);
   });
 
   it("autentica WebSocket via ticket efêmero (POST /api/sync/ws-ticket) e recusa ticket adulterado", async () => {

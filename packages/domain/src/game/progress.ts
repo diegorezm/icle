@@ -40,17 +40,6 @@ export function weeklyStreak(data: AppData, examId: string, date = today()) {
   return { weeks: streak, currentWeekMet: currentMet };
 }
 
-/** Dias com estudo na semana de `date` e no total. Só informativo. */
-export function studyDays(data: AppData, examId: string, date = today()) {
-  const days = new Set(data.sessions.filter((s) => s.examId === examId).map((s) => s.date));
-  const start = weekStartOf(date);
-  const end = addDays(start, 6);
-  return {
-    thisWeek: [...days].filter((d) => d >= start && d <= end).length,
-    total: days.size,
-  };
-}
-
 export type SubjectLevel = {
   subjectId: string;
   /** De 1 a 5. */
@@ -68,19 +57,28 @@ export type SubjectLevel = {
 export function subjectLevels(data: AppData, examId: string, date = today()): SubjectLevel[] {
   const studied = studiedTopicIds(data);
   const windowStart = addDays(date, -ACCURACY_WINDOW_DAYS);
+  const topicsBySubject = new Map<string, { studied: number; total: number }>();
+  for (const topic of data.topics) {
+    const entry = topicsBySubject.get(topic.subjectId) ?? { studied: 0, total: 0 };
+    entry.total += 1;
+    if (studied.has(topic.id)) entry.studied += 1;
+    topicsBySubject.set(topic.subjectId, entry);
+  }
+  const qaBySubject = new Map<string, { questions: number; correct: number }>();
+  for (const session of data.sessions) {
+    if (session.examId !== examId || session.date <= windowStart || session.date > date) continue;
+    const entry = qaBySubject.get(session.subjectId) ?? { questions: 0, correct: 0 };
+    entry.questions += session.questions ?? 0;
+    entry.correct += session.correct ?? 0;
+    qaBySubject.set(session.subjectId, entry);
+  }
   return data.subjects
     .filter((s) => s.examId === examId)
     .map((subject) => {
-      const topics = data.topics.filter((t) => t.subjectId === subject.id);
-      const coverage = topics.length
-        ? topics.filter((t) => studied.has(t.id)).length / topics.length
-        : 0;
-      const recent = data.sessions.filter(
-        (s) => s.subjectId === subject.id && s.date > windowStart && s.date <= date,
-      );
-      const questions = recent.reduce((sum, s) => sum + (s.questions ?? 0), 0);
-      const correct = recent.reduce((sum, s) => sum + (s.correct ?? 0), 0);
-      const accuracy = questions ? Math.min(1, correct / questions) : null;
+      const counts = topicsBySubject.get(subject.id);
+      const coverage = counts?.total ? counts.studied / counts.total : 0;
+      const qa = qaBySubject.get(subject.id);
+      const accuracy = qa?.questions ? Math.min(1, qa.correct / qa.questions) : null;
       const score = accuracy === null ? coverage : 0.6 * coverage + 0.4 * accuracy;
       return {
         subjectId: subject.id,

@@ -143,13 +143,20 @@ export function sessionsAffected(
 
 /** Assunto e todos os descendentes (protegido contra ciclos em `parentId`). */
 export function topicTreeIds(data: AppData, topicId: string): string[] {
+  const children = new Map<string, string[]>();
+  for (const t of data.topics) {
+    if (!t.parentId) continue;
+    const list = children.get(t.parentId) ?? [];
+    list.push(t.id);
+    children.set(t.parentId, list);
+  }
   const seen = new Set<string>([topicId]);
   const ids = [topicId];
   for (let i = 0; i < ids.length; i += 1) {
-    for (const t of data.topics) {
-      if (t.parentId === ids[i] && !seen.has(t.id)) {
-        seen.add(t.id);
-        ids.push(t.id);
+    for (const childId of children.get(ids[i]) ?? []) {
+      if (!seen.has(childId)) {
+        seen.add(childId);
+        ids.push(childId);
       }
     }
   }

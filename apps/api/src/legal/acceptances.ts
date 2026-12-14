@@ -41,20 +41,21 @@ export function acceptancesData(db: Db, userId: string) {
       if (items.some((item) => item.version !== currentVersion(item.document).version)) return false;
       const ipHash = await hashIp(meta.ip, meta.secret);
       const acceptedAt = Date.now();
-      for (const item of items) {
-        await db
-          .insert(legalAcceptances)
-          .values({
+      const userAgent = meta.userAgent?.slice(0, 300) ?? null;
+      await db
+        .insert(legalAcceptances)
+        .values(
+          items.map((item) => ({
             id: uid(),
             userId,
             document: item.document,
             version: item.version,
             acceptedAt,
             ipHash,
-            userAgent: meta.userAgent?.slice(0, 300) ?? null,
-          })
-          .onConflictDoNothing();
-      }
+            userAgent,
+          })),
+        )
+        .onConflictDoNothing();
       return true;
     },
 

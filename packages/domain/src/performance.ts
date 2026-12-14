@@ -31,6 +31,7 @@ export function performanceBySubject(data: AppData, examId: string) {
     add(t, session);
     byTopic.set(session.topicId, t);
   }
+  const topicById = new Map(data.topics.map((t) => [t.id, t]));
   return subjectsInOrder(data, examId).map((subject) => {
     const totals = bySubject.get(subject.id) ?? empty();
     return {
@@ -40,7 +41,7 @@ export function performanceBySubject(data: AppData, examId: string) {
       accuracy: accuracy(totals),
       topics: topicsInOrder(data, subject.id).map((topic) => {
         const t = byTopic.get(topic.id) ?? empty();
-        return { topicId: topic.id, name: topicPath(data, topic), ...t, accuracy: accuracy(t) };
+        return { topicId: topic.id, name: topicPath(data, topic, topicById), ...t, accuracy: accuracy(t) };
       }),
     };
   });

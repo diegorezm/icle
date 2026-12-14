@@ -17,7 +17,8 @@ const cell = (value: unknown) => {
 export function sessionsCsv(data: AppData): string {
   const exams = new Map(data.exams.map((e) => [e.id, e.name]));
   const subjects = new Map(data.subjects.map((s) => [s.id, s.name]));
-  const topics = new Map(data.topics.map((t) => [t.id, topicPath(data, t)]));
+  const topicById = new Map(data.topics.map((t) => [t.id, t]));
+  const topics = new Map(data.topics.map((t) => [t.id, topicPath(data, t, topicById)]));
   const header = ["data", "concurso", "materia", "assunto", "tipo", "minutos", "questoes", "acertos", "anotacao"];
   const rows = [...data.sessions]
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id))

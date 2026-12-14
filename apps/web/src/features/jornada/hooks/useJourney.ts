@@ -9,7 +9,7 @@ import {
   subjectsInOrder,
   updateCycleItem,
 } from "@icle/domain";
-import { useStore } from "@global/store/useStore";
+import { useStoreActions, useStudyData } from "@global/store/useStore";
 import { formatDuration } from "@global/utils/format";
 import type { BlockState } from "@icle/ui";
 import { toRoman } from "@icle/ui";
@@ -17,8 +17,8 @@ import { useMemo, useState } from "react";
 
 /** Estado e ações da Jornada: todas as cartas da volta e a edição de cada uma. */
 export function useJourney() {
-  const store = useStore();
-  const { data } = store;
+  const data = useStudyData();
+  const { update } = useStoreActions();
   const exam = data.exams.find((e) => e.id === data.activeExamId);
   const [selected, setSelected] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
@@ -28,7 +28,8 @@ export function useJourney() {
     if (!exam) return null;
     const cycle = cycleState(data, exam.id);
     const subjects = subjectsInOrder(data, exam.id);
-    const indexOf = (id: string) => Math.max(0, subjects.findIndex((s) => s.id === id));
+    const subjectIndexById = new Map(subjects.map((s, i) => [s.id, i]));
+    const subjectNameById = new Map(subjects.map((s) => [s.id, s.name]));
     return {
       lap: cycle.laps + 1,
       position: cycle.position,
@@ -40,8 +41,8 @@ export function useJourney() {
         numeral: toRoman(i + 1),
         index: i,
         state: (i < cycle.position ? "done" : i === cycle.position ? "now" : "next") as BlockState,
-        subject: subjects.find((s) => s.id === item.subjectId)?.name ?? "Matéria",
-        subjectIndex: indexOf(item.subjectId),
+        subject: subjectNameById.get(item.subjectId) ?? "Matéria",
+        subjectIndex: subjectIndexById.get(item.subjectId) ?? 0,
         subjectId: item.subjectId,
         minutes: item.minutes,
       })),
@@ -60,20 +61,20 @@ export function useJourney() {
     regenerating,
     setRegenerating,
     setMinutes: (id: string, minutes: number) =>
-      minutes >= 5 && minutes <= 600 && store.update((d) => updateCycleItem(d, id, { minutes })),
-    move: (id: string, direction: -1 | 1) => store.update((d) => moveCycleItem(d, examId, id, direction)),
-    skipTo: (id: string) => store.update((d) => skipToCycleItem(d, examId, id)),
+      Number.isInteger(minutes) && minutes >= 5 && minutes <= 600 && update((d) => updateCycleItem(d, id, { minutes })),
+    move: (id: string, direction: -1 | 1) => update((d) => moveCycleItem(d, examId, id, direction)),
+    skipTo: (id: string) => update((d) => skipToCycleItem(d, examId, id)),
     remove: (id: string) => {
-      store.update((d) => removeCycleItem(d, examId, id));
+      update((d) => removeCycleItem(d, examId, id));
       setSelected(null);
     },
     add: (subjectId: string, minutes: number) => {
-      if (!subjectId || !(minutes >= 5)) return;
-      store.update((d) => addCycleItem(d, examId, subjectId, minutes));
+      if (!subjectId || !Number.isInteger(minutes) || minutes < 5 || minutes > 600) return;
+      update((d) => addCycleItem(d, examId, subjectId, minutes));
       setAdding(false);
     },
     regenerate: () => {
-      store.update((d) => replaceCycle(d, examId, buildCycle(d, examId)));
+      update((d) => replaceCycle(d, examId, buildCycle(d, examId)));
       setRegenerating(false);
     },
   };

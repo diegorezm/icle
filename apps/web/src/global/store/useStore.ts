@@ -1,3 +1,4 @@
+import type { AppData } from "@icle/domain";
 import type { SyncClient, SyncCollections } from "@icle/sync/client";
 import { useContext, useMemo } from "react";
 import { type Store, StoreContext, useClientData, useClientState } from "./StoreProvider";
@@ -11,8 +12,8 @@ function useClient(): SyncClient {
 /**
  * Estado e ações dos dados de estudo. Altere sempre com funções de domínio:
  * `update((data) => recordSession(data, ...))`. Renderiza a cada mudança em
- * qualquer tabela; para ler só algumas linhas, use `useCollections()` com
- * `useLiveQuery`.
+ * qualquer tabela ou no estado do sync; quando a tela não precisa do estado
+ * do sync, prefira `useStudyData()` + `useStoreActions()`.
  */
 export function useStore(): Store {
   const client = useClient();
@@ -28,6 +29,11 @@ export function useStore(): Store {
     }),
     [state, data, client],
   );
+}
+
+/** Só os dados de estudo (sem renderizar quando muda apenas o estado do sync). */
+export function useStudyData(): AppData {
+  return useClientData(useClient());
 }
 
 /** Ações sem leitura: não renderiza quando os dados mudam. */

@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { type AppData, isDateKey, startExam } from "@icle/domain";
 import type { ChangePreview } from "./changes";
-import { nameSchema, positiveSchema } from "./parse";
+import { nameSchema, positiveSchema, sameName } from "./parse";
 
 /**
  * Um concurso novo (edital) inteiro: matérias, assuntos e meta semanal. Ao
@@ -27,9 +27,6 @@ export const NewExamSchema = z.strictObject({
     .max(60),
 });
 export type NewExam = z.infer<typeof NewExamSchema>;
-
-const sameName = (a: string, b: string) =>
-  a.trim().toLocaleLowerCase("pt-BR") === b.trim().toLocaleLowerCase("pt-BR");
 
 /** Prévia do concurso novo. Lança erro se já existe um concurso com o mesmo nome. */
 export function previewNewExam(data: AppData, exam: NewExam): ChangePreview[] {

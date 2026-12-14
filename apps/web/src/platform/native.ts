@@ -35,9 +35,27 @@ export const nativePlatform: Platform = {
   syncStorage: async (userId) => (await import("./nativeSync")).nativeSyncStorage(userId),
   clearSyncStorage: async (userId) => (await import("./nativeSync")).clearNativeSyncStorage(userId),
   preferences: {
-    get: (key) => storage()?.getItem(key) ?? null,
-    set: (key, value) => storage()?.setItem(key, value),
-    remove: (key) => storage()?.removeItem(key),
+    get: (key) => {
+      try {
+        return storage()?.getItem(key) ?? null;
+      } catch {
+        return null;
+      }
+    },
+    set: (key, value) => {
+      try {
+        storage()?.setItem(key, value);
+      } catch {
+        // Armazenamento indisponível ou cheio.
+      }
+    },
+    remove: (key) => {
+      try {
+        storage()?.removeItem(key);
+      } catch {
+        // Ignora falha ao limpar.
+      }
+    },
   },
   secureStorage: {
     async get(key) {

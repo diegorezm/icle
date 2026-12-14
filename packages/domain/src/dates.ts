@@ -25,4 +25,3 @@ export const daysUntil = (date: string, from = today()) =>
   );
 export const isDateKey = (value: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) && toDateKey(fromDateKey(value)) === value;
-export const weekdays = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];

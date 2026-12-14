@@ -57,3 +57,6 @@ export const nameSchema = z
   .min(1, "O nome não pode ficar vazio.")
   .max(1024);
 export const positiveSchema = z.number().finite().positive().max(100_000);
+
+export const normName = (value: string) => value.trim().toLocaleLowerCase("pt-BR");
+export const sameName = (a: string, b: string) => normName(a) === normName(b);

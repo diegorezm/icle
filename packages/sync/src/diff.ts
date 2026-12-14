@@ -9,18 +9,19 @@ export function sameValue(a: unknown, b: unknown): boolean {
   if (Array.isArray(a) !== Array.isArray(b)) return false;
   if (Array.isArray(a) && Array.isArray(b))
     return a.length === b.length && a.every((item, i) => sameValue(item, b[i]));
-  const keys = (value: object) =>
-    Object.entries(value)
-      .filter(([, v]) => v !== undefined)
-      .map(([k]) => k);
-  const ka = keys(a);
-  const kb = keys(b);
-  return (
-    ka.length === kb.length &&
-    ka.every((key) =>
-      sameValue((a as Record<string, unknown>)[key], (b as Record<string, unknown>)[key]),
-    )
-  );
+  const recA = a as Record<string, unknown>;
+  const recB = b as Record<string, unknown>;
+  let countA = 0;
+  for (const key in recA) {
+    if (!Object.prototype.hasOwnProperty.call(recA, key) || recA[key] === undefined) continue;
+    countA += 1;
+    if (!sameValue(recA[key], recB[key])) return false;
+  }
+  let countB = 0;
+  for (const key in recB) {
+    if (Object.prototype.hasOwnProperty.call(recB, key) && recB[key] !== undefined) countB += 1;
+  }
+  return countA === countB;
 }
 
 /** Remove chaves com `undefined`, para a linha virar JSON limpo. */
@@ -70,7 +71,8 @@ export function diffData(prev: AppData, next: AppData): Mutation[] {
   return [...upserts, ...orderDeletes(deletes)];
 }
 
-const rank = (table: TableName) => TABLES.indexOf(table);
+const TABLE_RANK = Object.fromEntries(TABLES.map((table, i) => [table, i])) as Record<TableName, number>;
+const rank = (table: TableName) => TABLE_RANK[table];
 const orderDeletes = (items: Mutation[]) =>
   [...items].sort((a, b) => rank(b.table) - rank(a.table));
 

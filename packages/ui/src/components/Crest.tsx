@@ -29,7 +29,7 @@ export const subjectBackground = (index: number) => backgrounds[((index % 8) + 8
 export function subjectInitials(name: string): string {
   const words = name
     .normalize("NFD")
-    .replace(/[̀-ͯ]/g, "")
+    .replace(/[\u0300-\u036f]/g, "")
     .split(/[\s.,/-]+/)
     .filter((word) => word.length > 2 || /^[A-Z]/.test(word));
   if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
