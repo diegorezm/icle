@@ -1,5 +1,11 @@
 import { performanceBySubject, today } from "@icle/domain";
-import { useStudyData } from "@global/store/useStore";
+import {
+  sliceAppData,
+  useActiveExamId,
+  useExamSessions,
+  useExamSubjects,
+  useExamTopics,
+} from "@global/store/queries";
 import { formatDuration, relativeDay } from "@global/utils/format";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
@@ -11,15 +17,22 @@ const MIN_QUESTIONS = 5;
 
 const percent = (value: number | null) => (value === null ? "—" : `${Math.round(value * 100)}%`);
 
-/** Desempenho por matéria e por assunto. */
+/** Desempenho por matéria e por assunto (leituras granulares da campanha ativa). */
 export function usePerformance() {
-  const data = useStudyData();
+  const examId = useActiveExamId();
+  const examSubjects = useExamSubjects(examId);
+  const examTopics = useExamTopics(examId);
+  const examSessions = useExamSessions(examId);
   const navigate = useNavigate();
-  const examId = data.activeExamId;
   const [open, setOpen] = useState<string | null>(null);
 
   const subjects = useMemo(() => {
     if (!examId) return null;
+    const data = sliceAppData({
+      subjects: examSubjects,
+      topics: examTopics,
+      sessions: examSessions,
+    });
     const date = today();
     return performanceBySubject(data, examId).map((s, index) => ({
       id: s.subjectId,
@@ -41,7 +54,7 @@ export function usePerformance() {
         last: t.lastStudied ? relativeDay(t.lastStudied, date) : "nunca",
       })),
     }));
-  }, [data, examId]);
+  }, [examId, examSubjects, examTopics, examSessions]);
 
   return {
     subjects,

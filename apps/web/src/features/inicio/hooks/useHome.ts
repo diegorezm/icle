@@ -4,6 +4,7 @@ import {
   dailyContracts,
   dueReviews,
   EXAMPLE_EXAM,
+  examUsesMockExams,
   skipToCycleItem,
   startExam,
   subjectLevels,
@@ -13,7 +14,18 @@ import {
   topicPath,
   weekSummary,
 } from "@icle/domain";
-import { useStoreActions, useStudyData } from "@global/store/useStore";
+import {
+  sliceAppData,
+  useActiveExamId,
+  useExam,
+  useExamCycle,
+  useExamReviews,
+  useExamSessions,
+  useExamSubjects,
+  useExamTopics,
+  useExamWeekTargets,
+} from "@global/store/queries";
+import { useStoreActions } from "@global/store/useStore";
 import { formatDuration, relativeDay } from "@global/utils/format";
 import { type BlockState, toRoman } from "@icle/ui";
 import { useNavigate } from "@tanstack/react-router";
@@ -40,6 +52,7 @@ function journeyCards(
   examId: string,
   order: ReturnType<typeof subjectsInOrder>,
   topicById: ReadonlyMap<string, AppData["topics"][number]>,
+  showBoss: boolean,
 ): JourneyCard[] {
   const { items, position } = cycleState(data, examId);
   if (!items.length) return [];
@@ -74,26 +87,44 @@ function journeyCards(
       xp: item.minutes,
     });
   }
-  cards.push({
-    key: "chefe",
-    state: "boss",
-    numeral: "Chefe",
-    subject: "Simulado da volta",
-    subjectIndex: 0,
-    topic: `ao fim do bloco ${items.length}`,
-  });
+  if (showBoss) {
+    cards.push({
+      key: "chefe",
+      state: "boss",
+      numeral: "Chefe",
+      subject: "Simulado da volta",
+      subjectIndex: 0,
+      topic: `ao fim do bloco ${items.length}`,
+    });
+  }
   return cards;
 }
 
-/** Estado e ações da tela Início. */
+/** Estado e ações da tela Início (leituras granulares da campanha ativa). */
 export function useHome() {
-  const data = useStudyData();
+  const examId = useActiveExamId();
+  const exam = useExam(examId);
+  const examSubjects = useExamSubjects(examId);
+  const examTopics = useExamTopics(examId);
+  const examCycle = useExamCycle(examId);
+  const examReviews = useExamReviews(examId);
+  const examSessions = useExamSessions(examId);
+  const examWeekTargets = useExamWeekTargets(examId);
   const { update } = useStoreActions();
   const navigate = useNavigate();
+
   const view = useMemo(() => {
-    const date = today();
-    const exam = data.exams.find((e) => e.id === data.activeExamId);
     if (!exam) return null;
+    const data = sliceAppData({
+      exam,
+      subjects: examSubjects,
+      topics: examTopics,
+      cycle: examCycle,
+      reviews: examReviews,
+      sessions: examSessions,
+      weekTargets: examWeekTargets,
+    });
+    const date = today();
     const cycle = cycleState(data, exam.id);
     const order = subjectsInOrder(data, exam.id);
     const topicById = new Map(data.topics.map((t) => [t.id, t]));
@@ -107,7 +138,7 @@ export function useHome() {
       lap: cycle.laps + 1,
       position: cycle.items.length ? cycle.position + 1 : 0,
       blocks: cycle.items.length,
-      cards: journeyCards(data, exam.id, order, topicById),
+      cards: journeyCards(data, exam.id, order, topicById, examUsesMockExams(exam)),
       subjects: order.map((subject, index) => {
         const level = levelBySubject.get(subject.id);
         return {
@@ -117,7 +148,7 @@ export function useHome() {
           stars: level?.stars ?? 1,
           caption:
             level?.accuracy === null || level?.accuracy === undefined
-              ? "sem questões"
+              ? `${Math.round((level?.coverage ?? 0) * 100)}% concluído`
               : `${Math.round(level.accuracy * 100)}% de acertos`,
         };
       }),
@@ -143,7 +174,7 @@ export function useHome() {
         })),
       },
     };
-  }, [data]);
+  }, [exam, examSubjects, examTopics, examCycle, examReviews, examSessions, examWeekTargets]);
 
   return {
     view,
