@@ -6,13 +6,13 @@ Como o Icle funciona por dentro e como rodar o projeto. Para as regras de trabal
 
 | Conceito | No app | O que é |
 | --- | --- | --- |
-| Concurso | Campanha | Nome, cargo, banca, data da prova e meta de horas por semana. Vários concursos, um ativo. |
-| Matéria | Atributo | Disciplina do edital. Peso = `questões × pontos por questão`, um peso informado ou 1. |
-| Assunto | — | Item do conteúdo programático, com subassuntos. Fica estudado quando tem uma sessão. |
-| Ciclo | Jornada | Fila de blocos (matéria + minutos). Uma volta soma a meta semanal. Faltou um dia, a jornada espera. |
-| Sessão | — | Registro de estudo: tipo (Teoria, Questões ou Revisão), minutos, questões, acertos e anotação. Pode ser corrigida ou excluída. |
-| Revisão | — | Agendada no primeiro estudo de cada assunto (1, 7 e 30 dias). |
-| Semana | — | De segunda a domingo, comparada com a meta salva no início da semana. |
+| Campanha (`Exam`) | Campanha | Objetivo de estudo: nome, foco/cargo opcional, instituição/banca opcional, data alvo opcional, tipo de estudo, opção de simulados e meta de horas por semana. Várias campanhas, uma ativa. |
+| Matéria (`Subject`) | Atributo | Disciplina ou tema da campanha. Peso = peso direto (prioridade), `questões × pontos por questão` (opcional para provas) ou 1. |
+| Assunto (`Topic`) | — | Item do conteúdo, com subassuntos. Fica estudado quando tem uma sessão. |
+| Ciclo (`CycleItem`) | Jornada | Fila de blocos (matéria + minutos). Uma volta soma a meta semanal. Faltou um dia, a jornada espera. |
+| Sessão (`StudySession`) | — | Registro de estudo: tipo (Teoria, Prática, Questões ou Revisão), minutos, questões/acertos opcionais e anotação. Pode ser corrigida ou excluída. |
+| Revisão (`Review`) | — | Agendada no primeiro estudo de cada assunto (padrão 1, 7 e 30 dias; configurável por presets ou desligável). |
+| Semana (`WeekTarget`) | — | De segunda a domingo, comparada com a meta salva no início da semana. |
 
 O app responde a duas perguntas:
 
@@ -53,7 +53,7 @@ Para ler a lista:
 
 ```bash
 cd apps/api
-bunx wrangler d1 execute DB --remote --env production --command "select email, source, created_at from waitlist order by created_at"
+bunx wrangler d1 execute DB --remote --env production --command "select email, source, study_goal, created_at from waitlist order by created_at"
 ```
 
 Para abrir o cadastro, troque `SIGNUP_MODE` para `open` em `production`, tire o `PUBLIC_WAITLIST=1` do `deploy:production` do site e publique os dois.
