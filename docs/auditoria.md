@@ -52,14 +52,21 @@ Levantamento completo do monorepo realizado em 2026-11-25, cobrindo domínio, sy
 - [ ] **Backup pré-migração em produção** no `.github/workflows/deploy-production.yml` e primeiro `bun run deploy:preview` para ativar URLs `pr-<N>-icle-preview...`.
 
 ### 2. Novas telas e recursos de produto — *exigem desenho aprovado conforme `AGENTS.md`*
-- [ ] **Conta (`/conta`):** editar nome, trocar e-mail, trocar senha logado e importar backup JSON.
-- [ ] **Edital (`/edital`):** filtro de assuntos estudados/pendentes e importação em lote.
-- [ ] **Histórico (`/semana`):** busca nas anotações, filtro por matéria/tipo e visão contínua.
-- [ ] **Simulados (`/simulados`):** edição de simulado, fator de correção (Cebraspe) e nota ponderada/discursiva.
-- [ ] **Cronômetro (`/estudar`):** modo Pomodoro/pausas, som opcional de fim de bloco e atalhos de teclado.
-- [ ] **Guilda:** decidir entre implementar ou ocultar/sinalizar melhor enquanto estiver em construção.
+- [x] **Conta (`/conta`):** editar nome, trocar senha logado e importar backup JSON (troca de e-mail fica para quando houver envio real de e-mail).
+- [x] **Matérias (`/materias`, redirect de `/edital`):** filtro de assuntos estudados/pendentes, peso em destaque e cálculo por questões recolhível (importação em lote manual continua opcional via Oráculo).
+- [x] **Histórico (`/semana`):** busca nas anotações/assuntos e filtro por matéria/tipo.
+- [x] **Cronômetro (`/estudar`):** modo `"Prática"`, Pomodoro opcional (`25/5`, `50/10`), som suave de fim de bloco e atalhos de teclado (`Espaço`, `R`).
+- [x] **Guilda:** oculta da navegação principal enquanto estiver em construção.
+- [ ] **Simulados (`/simulados`):** edição de simulado, fator de correção (Cebraspe) e nota ponderada/discursiva (opcional por campanha já implementado).
 - [ ] **Toasts de feedback:** toasts leves para confirmações de salvamento (`onBlur`, copiar no `OracleView` mobile).
 
-### 3. Melhorias pontuais só se/quando houver escala real
+### 3. Melhorias técnicas recentes (transição para estudos gerais)
+- [x] **Leituras granulares com `useLiveQuery`:** migradas em Início (`useHome`), Semana (`useWeek`) e Desempenho (`usePerformance`) via `apps/web/src/global/store/queries.ts`.
+- [x] **Formulários sincronizados:** `ExamForm` e `SubjectPanel` refletem atualizações externas (sync/Oráculo) sem `useEffect`.
+- [x] **Consolidações internas:** pré-agregação única de métricas em `packages/domain/src/game/achievements.ts` e helper compartilhado `apps/api/src/data/rows.ts` entre `sync.ts` e `proposals.ts`.
+- [x] **Otimização de bundle (`apps/web`):** separação de `packages/sync/src/meta.ts` removeu o Zod do `@icle/sync/client`, reduzindo o chunk `useStore` de 239,9 kB (69,7 kB gz) para 139,0 kB (41,3 kB gz) (-41% gzip), mantendo `sqlite-core-adapter` (39,5 kB gz) carregado sob demanda em `browserSync`.
+
+### 4. Melhorias pontuais só se/quando houver escala real ou monetização
 - [ ] Avaliar PK composta `(user_id, id)` + `UUID_PATTERN` em `packages/sync/src/tables.ts` e streaming/compactação em `GET /api/export`.
 - [ ] Ampliar E2E (`e2e/`) apenas para fluxos críticos quando novas telas entrarem (sem inflar testes unitários desnecessários).
+- [ ] **Monetização (quando validar demanda e retenção):** modelar `plan` / `entitlements` centralizados na API (sem espalhar checagem de plano no domínio puro) e escolher provedor de pagamento (Stripe / AbacatePay / Pix + Google Play Billing).
