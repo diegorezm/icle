@@ -135,6 +135,7 @@ export const subjects = sqliteTable(
     weight: real("weight"),
     questions: integer("questions"),
     pointsPerQuestion: real("points_per_question"),
+    note: text("note"),
   },
   (t) => [index("subjects_user_version_idx").on(t.userId, t.version)],
 );
@@ -147,6 +148,7 @@ export const topics = sqliteTable(
     parentId: text("parent_id"),
     name: text("name").notNull(),
     position: integer("position").notNull(),
+    note: text("note"),
   },
   (t) => [index("topics_user_version_idx").on(t.userId, t.version)],
 );

@@ -48,10 +48,12 @@ export type Subject = {
   name: string;
   /** Ordem no edital, crescente. */
   position: number;
-  /** Total de pontos ou proporção, quando o edital não detalha questões. */
+  /** Total de pontos ou proporção, quando a prova não detalha questões. */
   weight?: number;
   questions?: number;
   pointsPerQuestion?: number;
+  /** Roteiro, livro, curso ou link principal de estudo desta matéria (opcional). */
+  note?: string;
 };
 
 /**
@@ -65,6 +67,8 @@ export type Topic = {
   name: string;
   /** Ordem entre os irmãos (mesmo `parentId`), crescente. */
   position: number;
+  /** O que estudar exatamente neste assunto, capítulos ou links (opcional). */
+  note?: string;
 };
 
 export type StudySession = {

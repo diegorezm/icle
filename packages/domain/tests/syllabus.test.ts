@@ -286,4 +286,50 @@ describe("catálogo de modelos prontos", () => {
     expect(inFinalStretch("2026-12-30", "2026-11-10")).toBe(false);
     expect(inFinalStretch("2026-11-01", "2026-11-10")).toBe(false);
   });
+
+  it("salva roteiro/material em matéria e assunto e sugere ação concreta para o bloco", async () => {
+    const { addDays, suggestStudyAction, updateTopicNote } = await import("../src");
+    let data = startExam(emptyData(), {
+      name: "Backend TS",
+      kind: "general",
+      hoursPerWeek: 10,
+      subjects: [
+        {
+          name: "TypeScript",
+          note: "Handbook oficial https://www.typescriptlang.org/docs/",
+          topics: [{ name: "Generics", note: "Ler capítulo de inferência e resolver 3 exercícios" }],
+        },
+      ],
+    });
+    const examId = data.activeExamId!;
+    const subject = data.subjects[0];
+    const topic = data.topics[0];
+    expect(subject.note).toContain("typescriptlang.org");
+    expect(topic.note).toContain("inferência");
+
+    data = updateSubject(data, subject.id, { note: "  Novo material  " });
+    expect(data.subjects[0].note).toBe("Novo material");
+    data = updateTopicNote(data, topic.id, "  Focar em conditional types  ");
+    expect(data.topics[0].note).toBe("Focar em conditional types");
+
+    // Nunca estudado -> Teoria
+    const first = suggestStudyAction(data, examId, subject.id, topic.id, "2026-11-10");
+    expect(first.type).toBe("Teoria");
+    expect(first.lastTopicSession).toBeUndefined();
+
+    // Após primeiro estudo, no mesmo dia -> Prática (campanha general)
+    const studied = recordSession(
+      data,
+      { examId, subjectId: subject.id, topicId: topic.id, type: "Teoria", minutes: 40, note: "Parei na aula 2" },
+      "2026-11-10",
+    );
+    const sameDay = suggestStudyAction(studied, examId, subject.id, topic.id, "2026-11-10");
+    expect(sameDay.type).toBe("Prática");
+    expect(sameDay.lastTopicSession?.note).toBe("Parei na aula 2");
+
+    // No dia seguinte (revisão 1d vencida) -> Revisão
+    const nextDay = suggestStudyAction(studied, examId, subject.id, topic.id, addDays("2026-11-10", 1));
+    expect(nextDay.type).toBe("Revisão");
+    expect(nextDay.dueReview).toBe(true);
+  });
 });

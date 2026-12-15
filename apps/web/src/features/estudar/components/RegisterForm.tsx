@@ -66,8 +66,8 @@ export function RegisterForm({ study }: { study: Study }) {
         </details>
       )}
       <TextAreaField
-        label="Anotação"
-        placeholder="opcional"
+        label="Onde parei / próximo passo"
+        placeholder="Ex.: Parei na aula 4 — próximo passo: fazer exercícios 10 a 20 (opcional)"
         value={form.note}
         onChange={(e) => study.setField("note", e.target.value)}
       />

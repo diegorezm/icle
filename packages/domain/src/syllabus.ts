@@ -40,8 +40,8 @@ export function addSubject(data: AppData, examId: string, name: string): AppData
   return { ...data, subjects: [...data.subjects, subject], topics: [...data.topics, topic] };
 }
 
-/** Peso da matéria: questões × pontos, ou um peso direto (um apaga o outro). */
-export type SubjectChange = Partial<Pick<Subject, "name" | "weight" | "questions" | "pointsPerQuestion">>;
+/** Peso ou roteiro da matéria: questões × pontos, ou um peso direto (um apaga o outro). */
+export type SubjectChange = Partial<Pick<Subject, "name" | "weight" | "questions" | "pointsPerQuestion" | "note">>;
 
 export function updateSubject(data: AppData, subjectId: string, change: SubjectChange): AppData {
   const pos = (v: number | undefined) => (v !== undefined && Number.isFinite(v) && v > 0 ? Math.min(100_000, v) : undefined);
@@ -53,6 +53,10 @@ export function updateSubject(data: AppData, subjectId: string, change: SubjectC
       if ("weight" in change) next.weight = pos(change.weight);
       if ("questions" in change) next.questions = change.questions !== undefined ? pos(Math.round(change.questions)) : undefined;
       if ("pointsPerQuestion" in change) next.pointsPerQuestion = pos(change.pointsPerQuestion);
+      if ("note" in change) {
+        const clean = change.note?.trim().slice(0, 1000);
+        next.note = clean || undefined;
+      }
       if (next.weight !== undefined && "weight" in change) {
         next.questions = undefined;
         next.pointsPerQuestion = undefined;
@@ -66,9 +70,16 @@ export function updateSubject(data: AppData, subjectId: string, change: SubjectC
 }
 
 /** Acrescenta um assunto no fim da lista dos irmãos (ou de um assunto-pai). */
-export function addTopic(data: AppData, subjectId: string, name: string, parentId?: string): AppData {
+export function addTopic(
+  data: AppData,
+  subjectId: string,
+  name: string,
+  parentId?: string,
+  note?: string,
+): AppData {
   const clean = name.trim();
   if (!clean) return data;
+  const cleanNote = note?.trim().slice(0, 1000);
   const siblings = data.topics.filter((t) => t.subjectId === subjectId && t.parentId === parentId);
   const topic: Topic = {
     id: uid(),
@@ -76,6 +87,7 @@ export function addTopic(data: AppData, subjectId: string, name: string, parentI
     name: clean,
     position: nextPosition(siblings),
     ...(parentId ? { parentId } : {}),
+    ...(cleanNote ? { note: cleanNote } : {}),
   };
   return { ...data, topics: [...data.topics, topic] };
 }
@@ -84,6 +96,15 @@ export function renameTopic(data: AppData, topicId: string, name: string): AppDa
   const clean = name.trim();
   if (!clean) return data;
   return { ...data, topics: data.topics.map((t) => (t.id === topicId ? { ...t, name: clean } : t)) };
+}
+
+/** Atualiza o roteiro/material de um assunto (string vazia limpa). */
+export function updateTopicNote(data: AppData, topicId: string, note: string): AppData {
+  const clean = note.trim().slice(0, 1000) || undefined;
+  return {
+    ...data,
+    topics: data.topics.map((t) => (t.id === topicId ? { ...t, note: clean } : t)),
+  };
 }
 
 /** Troca de lugar com o irmão de cima (-1) ou de baixo (+1). */

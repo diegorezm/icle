@@ -203,4 +203,54 @@ describe("propostas", () => {
     expect(prompt).not.toContain("Concurso ```inject```");
     expect(prompt).toContain("\\u0060\\u0060\\u0060inject\\u0060\\u0060\\u0060");
   });
+
+  it("propõe roteiro na matéria, cria assuntos novos e edita roteiro de assunto na mesma proposta", async () => {
+    const { buildStudyContext } = await import("../src");
+    const data = createSeed();
+    const examId = data.activeExamId!;
+    const payload = {
+      kind: "changes" as const,
+      changes: [
+        {
+          op: "setSubjectNote" as const,
+          subject: "Português",
+          note: "Curso completo https://exemplo.com/portugues",
+        },
+        {
+          op: "addTopics" as const,
+          subject: "Português",
+          topics: [
+            { name: "Sintaxe", note: "Aula 3 — fazer lista 1" },
+            "Pontuação",
+          ],
+        },
+        {
+          op: "setTopicNote" as const,
+          subject: "Português",
+          topic: "Pontuação",
+          note: "Revisar vírgula antes de 'e'",
+        },
+      ],
+    };
+
+    const preview = previewProposal(data, examId, payload);
+    expect(preview.map((p) => p.title)).toEqual([
+      "Roteiro de Português",
+      "Assuntos em Português",
+      "Roteiro: Português · Pontuação",
+    ]);
+
+    const next = applyProposal(data, examId, payload);
+    const pt = next.subjects.find((s) => s.name === "Português")!;
+    expect(pt.note).toBe("Curso completo https://exemplo.com/portugues");
+    const sintaxe = next.topics.find((t) => t.subjectId === pt.id && t.name === "Sintaxe")!;
+    const pontuacao = next.topics.find((t) => t.subjectId === pt.id && t.name === "Pontuação")!;
+    expect(sintaxe.note).toBe("Aula 3 — fazer lista 1");
+    expect(pontuacao.note).toBe("Revisar vírgula antes de 'e'");
+
+    const context = buildStudyContext(next, examId);
+    const ctxPt = context.subjects.find((s) => s.name === "Português")!;
+    expect(ctxPt.note).toBe("Curso completo https://exemplo.com/portugues");
+    expect(ctxPt.topics?.find((t) => t.name === "Sintaxe")?.note).toBe("Aula 3 — fazer lista 1");
+  });
 });

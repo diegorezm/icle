@@ -23,7 +23,16 @@ export const NewExamSchema = z.strictObject({
         questions: z.number().int().positive().max(1000).optional(),
         pointsPerQuestion: positiveSchema.optional(),
         weight: positiveSchema.optional(),
-        topics: z.array(nameSchema).max(200).optional(),
+        note: z.string().trim().max(1000).optional(),
+        topics: z
+          .array(
+            z.union([
+              nameSchema,
+              z.strictObject({ name: nameSchema, note: z.string().trim().max(1000).optional() }),
+            ]),
+          )
+          .max(200)
+          .optional(),
       }),
     )
     .min(1)

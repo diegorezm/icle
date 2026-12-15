@@ -58,6 +58,7 @@ export function useExamTopics(examId: string | null): Topic[] {
             subjectId: t.subjectId,
             parentId: t.parentId,
             name: t.name,
+            note: t.note,
             position: t.position,
           }))
       : null,

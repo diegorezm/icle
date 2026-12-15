@@ -3,6 +3,8 @@ import { today } from "./dates";
 import { uid } from "./ids";
 import type { AppData, StudyKind, Subject, Topic } from "./types";
 
+export type StarterTopic = string | { name: string; note?: string };
+
 export type StarterSubject = {
   name: string;
   /** Questões e pontos por questão, quando a prova informa (viram o peso). */
@@ -10,8 +12,10 @@ export type StarterSubject = {
   pointsPerQuestion?: number;
   /** Peso direto (prioridade), quando não há contagem de questões. */
   weight?: number;
+  /** Roteiro ou material principal da matéria (opcional). */
+  note?: string;
   /** Assuntos iniciais, em ordem. Sem eles a matéria ganha um assunto genérico. */
-  topics?: string[];
+  topics?: StarterTopic[];
 };
 
 export type StartExamInput = {
@@ -53,11 +57,24 @@ export function startExam(data: AppData, input: StartExamInput): AppData {
         : starter.weight
           ? { weight: starter.weight }
           : {}),
+      ...(starter.note?.trim() ? { note: starter.note.trim().slice(0, 1000) } : {}),
     };
     subjects.push(subject);
-    const names = (starter.topics || []).map((t) => t.trim()).filter(Boolean);
-    (names.length ? names : [GENERAL_TOPIC]).forEach((topic, position) =>
-      topics.push({ id: uid(), subjectId: subject.id, name: topic, position }),
+    const items = (starter.topics || [])
+      .map((t) =>
+        typeof t === "string"
+          ? { name: t.trim(), note: undefined }
+          : { name: t.name.trim(), note: t.note?.trim() ? t.note.trim().slice(0, 1000) : undefined },
+      )
+      .filter((t) => t.name);
+    (items.length ? items : [{ name: GENERAL_TOPIC, note: undefined }]).forEach((topic, position) =>
+      topics.push({
+        id: uid(),
+        subjectId: subject.id,
+        name: topic.name,
+        position,
+        ...(topic.note ? { note: topic.note } : {}),
+      }),
     );
   }
   const next: AppData = {

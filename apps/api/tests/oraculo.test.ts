@@ -209,6 +209,33 @@ describe("Oráculo por MCP", () => {
     expect(rows.some((r) => r.table === "subjects" && r.row.name === "Ética")).toBe(false);
   });
 
+  it("propõe roteiros e assuntos novos via propor_alteracoes sem alterar o banco", async () => {
+    const student = await studentWithExam();
+    const token = await connect(student.cookie);
+    const result = await mcp(token, "tools/call", {
+      name: "propor_alteracoes",
+      arguments: {
+        motivo: "Organizar roteiro de Português.",
+        alteracoes: [
+          { op: "setSubjectNote", subject: "Português", note: "Apostila https://exemplo.com/pt" },
+          { op: "addTopics", subject: "Português", topics: [{ name: "Concordância", note: "Cap. 5" }] },
+          { op: "setTopicNote", subject: "Português", topic: "Crase", note: "Fazer 15 questões" },
+        ],
+      },
+    });
+    expect(result.body.result.isError).toBeFalsy();
+
+    const inbox = (await (await call("/api/proposals", { cookie: student.cookie })).json()) as {
+      proposals: { reason: string; payload: { kind: string; changes: { op: string }[] } }[];
+    };
+    expect(inbox.proposals).toHaveLength(1);
+    expect(inbox.proposals[0].payload.changes.map((c) => c.op)).toEqual([
+      "setSubjectNote",
+      "addTopics",
+      "setTopicNote",
+    ]);
+  });
+
   it("propõe campanha nova mesmo sem campanha ativa, só na caixa do próprio estudante", async () => {
     const ana = await verifiedUser();
     const bia = await studentWithExam();
