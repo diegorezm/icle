@@ -3,8 +3,10 @@ import { GENERAL_TOPIC } from "./onboarding";
 import { nextPosition, subjectsInOrder } from "./topics";
 import type { AppData, Exam, Subject, Topic } from "./types";
 
-/** Campos editáveis do concurso. */
-export type ExamChange = Partial<Pick<Exam, "name" | "role" | "board" | "examDate" | "hoursPerWeek">>;
+/** Campos editáveis da campanha. */
+export type ExamChange = Partial<
+  Pick<Exam, "name" | "role" | "board" | "examDate" | "hoursPerWeek" | "kind" | "mockExamsEnabled">
+>;
 
 export function updateExam(data: AppData, examId: string, change: ExamChange): AppData {
   const safe: ExamChange = { ...change };
@@ -119,8 +121,20 @@ export function moveSubject(data: AppData, subjectId: string, direction: -1 | 1)
   };
 }
 
-/** Intervalos das revisões, em dias, crescentes e sem repetição. */
+/** Presets prontos para os intervalos de revisão espaçada. */
+export const REVIEW_OFFSET_PRESETS = [
+  { id: "padrao", label: "Padrão (1, 7, 30 dias)", offsets: [1, 7, 30] },
+  { id: "intensivo", label: "Intensivo (1, 3, 7, 15 dias)", offsets: [1, 3, 7, 15] },
+  { id: "leve", label: "Leve (3, 14, 30 dias)", offsets: [3, 14, 30] },
+  { id: "desligado", label: "Desligado", offsets: [] },
+] as const;
+
+/**
+ * Intervalos das revisões, em dias, crescentes e sem repetição.
+ * Passar `[]` desliga o agendamento automático de revisões.
+ */
 export function setReviewOffsets(data: AppData, offsets: number[]): AppData {
+  if (offsets.length === 0) return { ...data, reviewOffsets: [] };
   const clean = [...new Set(offsets.map((n) => Math.round(n)).filter((n) => n >= 1 && n <= 365))]
     .sort((a, b) => a - b)
     .slice(0, 6);

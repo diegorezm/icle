@@ -94,10 +94,23 @@ describe("edição do edital", () => {
     expect(subjectsInOrder(moved, examId).map((s) => s.name)).toEqual(["Informática", "Português"]);
   });
 
-  it("intervalos de revisão ficam limpos e crescentes", () => {
+  it("intervalos de revisão ficam limpos, crescentes e permitem desligar", () => {
     expect(setReviewOffsets(emptyData(), [30, 7, 7, 0, 1]).reviewOffsets).toEqual([1, 7, 30]);
     const data = emptyData();
     expect(setReviewOffsets(data, [0, -2])).toBe(data);
+    const disabled = setReviewOffsets(data, []);
+    expect(disabled.reviewOffsets).toEqual([]);
+  });
+
+  it("simulados seguem o padrão do tipo da campanha e aceitam ajuste manual", async () => {
+    const { examUsesMockExams } = await import("../src");
+    expect(examUsesMockExams({})).toBe(true);
+    expect(examUsesMockExams({ kind: "exam" })).toBe(true);
+    expect(examUsesMockExams({ kind: "certification" })).toBe(true);
+    expect(examUsesMockExams({ kind: "general" })).toBe(false);
+    expect(examUsesMockExams({ kind: "course" })).toBe(false);
+    expect(examUsesMockExams({ kind: "general", mockExamsEnabled: true })).toBe(true);
+    expect(examUsesMockExams({ kind: "exam", mockExamsEnabled: false })).toBe(false);
   });
 
   it("conta as sessões que uma exclusão leva junto", () => {
@@ -148,20 +161,28 @@ describe("cronômetro", () => {
   });
 });
 
-describe("catálogo de editais", () => {
-  it("cada concurso tem matérias com questões e assuntos, e começa com pesos", async () => {
-    const { EXAM_CATALOG } = await import("../src");
-    expect(EXAM_CATALOG.length).toBeGreaterThanOrEqual(12);
+describe("catálogo de modelos prontos", () => {
+  it("cada modelo tem matérias com peso ou questões e assuntos, cobrindo todas as categorias", async () => {
+    const { CATALOG_CATEGORIES, EXAM_CATALOG } = await import("../src");
+    expect(EXAM_CATALOG.length).toBeGreaterThanOrEqual(18);
     expect(new Set(EXAM_CATALOG.map((e) => e.id)).size).toBe(EXAM_CATALOG.length);
+    for (const category of CATALOG_CATEGORIES) {
+      expect(EXAM_CATALOG.some((e) => e.category === category)).toBe(true);
+    }
     for (const exam of EXAM_CATALOG)
       for (const subject of exam.subjects) {
-        expect(subject.questions).toBeGreaterThan(0);
+        expect((subject.questions ?? 0) + (subject.weight ?? 0)).toBeGreaterThan(0);
         expect(subject.topics?.length).toBeGreaterThan(0);
       }
     const inss = EXAM_CATALOG.find((e) => e.id === "inss-tecnico")!;
     const data = startExam(emptyData(), { ...inss, hoursPerWeek: 20 });
     expect(data.exams[0].board).toBe("Cebraspe");
+    expect(data.exams[0].kind).toBe("exam");
     expect(subjectWeight(data.subjects.find((s) => s.name === "Direito Previdenciário")!)).toBe(30);
+    const web = EXAM_CATALOG.find((e) => e.id === "dev-web-fullstack")!;
+    const webData = startExam(emptyData(), { ...web, hoursPerWeek: 10 });
+    expect(webData.exams[0].kind).toBe("general");
+    expect(subjectWeight(webData.subjects.find((s) => s.name === "JavaScript e TypeScript")!)).toBe(4);
   });
 
   it("topicTreeIds termina mesmo se houver ciclo em parentId e CSV neutraliza fórmulas", async () => {

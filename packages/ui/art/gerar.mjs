@@ -172,7 +172,7 @@ const rows = Object.entries(skins)
 const hats =
   `<h2>Chapéus <small>camada separada, encaixa em qualquer skin e pose</small></h2><div class="row">` +
   Object.values(chapeus).map((c) => cell(axolote(skins.rosa, "parado") + c.svg, c.nome, c.nota)).join("") +
-  cell(axolote(skins.rosa, "parado"), "Sem chapéu", "patente Estagiário") +
+  cell(axolote(skins.rosa, "parado"), "Sem chapéu", "patente Aprendiz") +
   `</div>`;
 const boss =
   `<h2>Chefe do simulado</h2><div class="row">` +
