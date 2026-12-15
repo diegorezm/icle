@@ -4,7 +4,7 @@ import {
   type PushResponse,
   type SyncNotice,
   type Transport,
-} from "@icle/sync";
+} from "@icle/sync/client";
 import { apiFetch, apiUrl, sessionToken } from "../http";
 import { notifyConsentRequired } from "../legal/legal";
 import { queryClient } from "../query";

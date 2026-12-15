@@ -27,7 +27,7 @@ export function PerformanceView({ perf }: { perf: Performance }) {
       <Sheet title="Desempenho" headingLevel="h1" className="mx-auto max-w-xl">
         <div className="flex flex-col items-center gap-3 text-center">
           <Mascot pose="dormindo" className="w-32" />
-          <p>Monte seu concurso para ver o desempenho.</p>
+          <p>Monte sua campanha para ver o desempenho.</p>
           <Link to="/comecar" className={buttonClass()}>
             Começar
           </Link>

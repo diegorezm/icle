@@ -20,7 +20,7 @@ export function HomeView({ home }: { home: ReturnType<typeof useHome> }) {
       <Sheet title="Bem-vindo à guilda" ribbonSize="lg" headingLevel="h1" className="mx-auto max-w-xl pt-10">
         <div className="flex flex-col items-center gap-3 text-center">
           <Mascot pose="dormindo" idle className="w-40" />
-          <p>Sua jornada começa com um edital. Leva um minuto.</p>
+          <p>Sua jornada começa com uma campanha de estudo. Leva menos de um minuto.</p>
           <Link to="/comecar" className={buttonClass()}>
             Começar
           </Link>
