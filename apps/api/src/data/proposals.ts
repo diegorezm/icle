@@ -43,6 +43,24 @@ export class ProposalError extends Error {}
 
 /** Caixa de propostas do usuário da sessão (ou da conexão MCP). */
 export function proposalsData(db: Db, userId: string) {
+  const normalizeAuthor = (author: string) => author.slice(0, 80) || "IA";
+
+  const validateForUser = async (input: ProposalInput, examIdOverride?: string) => {
+    if (proposalSize(input) > MAX_PROPOSAL_BYTES)
+      throw new ProposalError("A proposta é grande demais. Divida em partes menores.");
+    const data = await loadAppData(db, userId);
+    const examId = examIdOverride ?? data.activeExamId ?? "";
+    // Uma campanha nova não depende da ativa; o resto precisa de uma campanha ativa.
+    if (input.payload.kind !== "exam" && !data.exams.some((e) => e.id === examId))
+      throw new ProposalError("O estudante ainda não tem uma campanha de estudo ativa.");
+    try {
+      previewProposal(data, examId, input.payload);
+    } catch (error) {
+      throw new ProposalError(error instanceof Error ? error.message : "Proposta inválida.");
+    }
+    return { examId };
+  };
+
   return {
     async pending(now = Date.now()): Promise<Proposal[]> {
       const rows = await db
@@ -51,6 +69,24 @@ export function proposalsData(db: Db, userId: string) {
         .where(and(eq(proposals.userId, userId), eq(proposals.status, "pendente"), gt(proposals.expiresAt, now)))
         .orderBy(desc(proposals.createdAt))
         .limit(50);
+      return rows.map(({ userId: _user, ...row }) => row as Proposal);
+    },
+
+    async pendingByAuthor(source: Proposal["source"], author: string, now = Date.now()): Promise<Proposal[]> {
+      const rows = await db
+        .select()
+        .from(proposals)
+        .where(
+          and(
+            eq(proposals.userId, userId),
+            eq(proposals.source, source),
+            eq(proposals.author, normalizeAuthor(author)),
+            eq(proposals.status, "pendente"),
+            gt(proposals.expiresAt, now),
+          ),
+        )
+        .orderBy(desc(proposals.createdAt))
+        .limit(20);
       return rows.map(({ userId: _user, ...row }) => row as Proposal);
     },
 
@@ -63,28 +99,17 @@ export function proposalsData(db: Db, userId: string) {
       meta: { source: Proposal["source"]; author: string; examId?: string },
       now = Date.now(),
     ): Promise<Proposal> {
-      if (proposalSize(input) > MAX_PROPOSAL_BYTES)
-        throw new ProposalError("A proposta é grande demais. Divida em partes menores.");
       const [{ total }] = await db
         .select({ total: count() })
         .from(proposals)
         .where(and(eq(proposals.userId, userId), eq(proposals.status, "pendente"), gt(proposals.expiresAt, now)));
       if (total >= 50)
         throw new ProposalError("A caixa de propostas está cheia (limite de 50). Aplique ou descarte algumas antes.");
-      const data = await loadAppData(db, userId);
-      const examId = meta.examId ?? data.activeExamId ?? "";
-      // Uma campanha nova não depende da ativa; o resto precisa de uma campanha ativa.
-      if (input.payload.kind !== "exam" && !data.exams.some((e) => e.id === examId))
-        throw new ProposalError("O estudante ainda não tem uma campanha de estudo ativa.");
-      try {
-        previewProposal(data, examId, input.payload);
-      } catch (error) {
-        throw new ProposalError(error instanceof Error ? error.message : "Proposta inválida.");
-      }
+      const { examId } = await validateForUser(input, meta.examId);
       const proposal: Proposal = {
         id: uid(),
         source: meta.source,
-        author: meta.author.slice(0, 80) || "IA",
+        author: normalizeAuthor(meta.author),
         examId,
         reason: input.reason,
         payload: input.payload,
@@ -94,6 +119,46 @@ export function proposalsData(db: Db, userId: string) {
       };
       await db.insert(proposals).values({ ...proposal, userId });
       return proposal;
+    },
+
+    /**
+     * Atualiza uma proposta ainda pendente do mesmo autor/origem em vez de criar outra.
+     * Revalida tamanho e referências nos dados atuais e renova a validade de 7 dias.
+     */
+    async update(
+      id: string,
+      input: ProposalInput,
+      meta: { source: Proposal["source"]; author: string; examId?: string },
+      now = Date.now(),
+    ): Promise<Proposal> {
+      const { examId } = await validateForUser(input, meta.examId);
+      const author = normalizeAuthor(meta.author);
+      const [updated] = await db
+        .update(proposals)
+        .set({
+          examId,
+          reason: input.reason,
+          payload: input.payload,
+          createdAt: now,
+          expiresAt: proposalExpiry(now),
+        })
+        .where(
+          and(
+            eq(proposals.id, id),
+            eq(proposals.userId, userId),
+            eq(proposals.source, meta.source),
+            eq(proposals.author, author),
+            eq(proposals.status, "pendente"),
+            gt(proposals.expiresAt, now),
+          ),
+        )
+        .returning();
+      if (!updated)
+        throw new ProposalError(
+          "Proposta pendente não encontrada para este cliente (pode já ter sido aplicada, descartada ou expirada). Envie sem propostaId para criar uma nova.",
+        );
+      const { userId: _user, ...proposal } = updated;
+      return proposal as Proposal;
     },
 
     async setStatus(id: string, status: "aplicada" | "descartada", now = Date.now()) {

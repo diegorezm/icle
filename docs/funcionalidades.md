@@ -89,7 +89,7 @@ Pacote puro (sem React, DOM ou I/O):
 
 Toda resposta de IA é validada por Zod e aplicada apenas após confirmação na prévia:
 - **Contexto e Tarefas (`packages/agent-context`)**: `buildStudyContext` (incluindo roteiros/materiais de matérias e assuntos), `syllabusTask` (aceita edital, ementa, roadmap ou syllabus, com `role` e `note` opcionais), `weeklyReviewTask` (mentor de estudos cíclicos com suporte a `setSubjectNote`, `addTopics` e `setTopicNote`) e `NewExamSchema` (nova campanha com `kind`, `mockExamsEnabled` e `note` por matéria/assunto).
-- **Servidor MCP e OAuth (`apps/api/src/mcp/`)**: tools `contexto_de_estudo`, `propor_alteracoes`, `propor_plano` e alias compatível `propor_concurso`, com fluxo OAuth completo em `/conectar-ia`.
+- **Servidor MCP e OAuth (`apps/api/src/mcp/`)**: tools `contexto_de_estudo`, `listar_propostas`, `propor_alteracoes`, `propor_plano` e alias compatível `propor_concurso` (com `propostaId` opcional para atualizar proposta pendente própria sem duplicar), com fluxo OAuth completo em `/conectar-ia`.
 
 ---
 
