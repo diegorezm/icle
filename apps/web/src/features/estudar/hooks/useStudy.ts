@@ -16,6 +16,7 @@ import {
   resumeTimer,
   sessionXp,
   startTimer,
+  STUDY_TYPES,
   type StudyType,
   subjectsInOrder,
   suggestNextTopic,
@@ -26,13 +27,14 @@ import {
 } from "@icle/domain";
 import { celebrationStore } from "@global/celebrations/celebrationStore";
 import { useStoreActions, useStudyData } from "@global/store/useStore";
+import { playChime, POMODORO_PRESETS, type PomodoroMode, timerPrefs, useTimerPrefs } from "@global/timer/timerPrefs";
 import { timerStore, useNow, useTimerState } from "@global/timer/timerStore";
 import { useNavigate } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export type StudySearch = { bloco?: string; assunto?: string; tipo?: string };
 
-const TYPES: StudyType[] = ["Teoria", "Questões", "Revisão"];
+const TYPES: StudyType[] = [...STUDY_TYPES];
 const asType = (value?: string): StudyType | undefined =>
   TYPES.find((t) => t.toLowerCase() === value?.toLowerCase());
 
@@ -46,7 +48,6 @@ type Choice = {
 
 /** Ponto de partida pedido pela URL: um bloco, um assunto (revisão) ou estudo livre. */
 function initialChoice(data: AppData, examId: string, search: StudySearch): Choice {
-  // Sem nada na URL, o padrão é o próximo bloco da jornada.
   const blockId = search.bloco ?? (search.assunto ? undefined : cycleState(data, examId).next?.id);
   const block = blockId ? getCycleItems(data, examId).find((i) => i.id === blockId) : undefined;
   if (block)
@@ -68,15 +69,17 @@ function initialChoice(data: AppData, examId: string, search: StudySearch): Choi
   };
 }
 
-/** Estado e ações da tela Estudar: cronômetro, escolha do assunto e registro. */
+/** Estado e ações da tela Estudar: cronômetro, Pomodoro opcional, atalhos e registro. */
 export function useStudy(search: StudySearch) {
   const data = useStudyData();
   const { update } = useStoreActions();
   const navigate = useNavigate();
   const exam = data.exams.find((e) => e.id === data.activeExamId);
   const timer = useTimerState();
-  // Pausado, o tempo não depende do relógio; correndo, `now` bate a cada segundo.
-  const now = useNow(Boolean(timer?.runningSince));
+  const prefs = useTimerPrefs();
+  const [breakEndsAt, setBreakEndsAt] = useState<number | null>(null);
+  const now = useNow(Boolean(timer?.runningSince) || breakEndsAt !== null);
+
   const [choiceState, setChoiceState] = useState<{ examId: string; choice: Choice } | null>(() =>
     exam ? { examId: exam.id, choice: initialChoice(data, exam.id, search) } : null,
   );
@@ -90,8 +93,11 @@ export function useStudy(search: StudySearch) {
     [exam, choiceState, data, search],
   );
 
-  // Com cronômetro ativo, ele manda no concurso/matéria/assunto em estudo.
-  const active = timer ?? (choice && exam ? { ...choice, examId: exam.id } : null);
+  // Com cronômetro ativo, ele manda na campanha/matéria/assunto em estudo.
+  const active = useMemo(
+    () => timer ?? (choice && exam ? { ...choice, examId: exam.id } : null),
+    [timer, choice, exam],
+  );
   const activeExamId = active?.examId ?? exam?.id ?? "";
   const activeSubjectId = active?.subjectId;
   const activeTopicId = active?.topicId;
@@ -128,14 +134,84 @@ export function useStudy(search: StudySearch) {
     else if (exam && choice) setChoiceState({ examId: exam.id, choice: { ...choice, ...patch } });
   };
 
+  const elapsed = timer ? elapsedMs(timer, now) : 0;
   const minutesValue = Number(form.minutes) || (timer ? elapsedMinutes(timer, now) : (active?.plannedMinutes ?? 0));
   const preview = useMemo(
     () => sessionXp({ minutes: minutesValue, correct: Number(form.correct) || 0 }),
     [minutesValue, form.correct],
   );
 
-  const openRegister = () => {
+  // Pomodoro: calcula o tempo até a próxima pausa e toca som ao fim do intervalo.
+  const preset = POMODORO_PRESETS[prefs.pomodoro];
+  const workMs = preset.workMinutes * 60_000;
+  const pomodoroBlockIndex = workMs > 0 && timer ? Math.floor(elapsed / workMs) : 0;
+  const lastBlockRef = useRef(0);
+  useEffect(() => {
+    if (!timer || !workMs) {
+      lastBlockRef.current = 0;
+      return;
+    }
+    if (pomodoroBlockIndex > lastBlockRef.current) {
+      lastBlockRef.current = pomodoroBlockIndex;
+      if (prefs.sound) playChime();
+    }
+  }, [timer, workMs, pomodoroBlockIndex, prefs.sound]);
+
+  const breakRemainingMs = breakEndsAt !== null && now > 0 ? Math.max(0, breakEndsAt - now) : 0;
+  const breakNotifiedRef = useRef(false);
+  useEffect(() => {
+    if (breakEndsAt === null) {
+      breakNotifiedRef.current = false;
+      return;
+    }
+    if (breakRemainingMs === 0 && !breakNotifiedRef.current) {
+      breakNotifiedRef.current = true;
+      if (prefs.sound) playChime();
+    }
+  }, [breakEndsAt, breakRemainingMs, prefs.sound]);
+
+  const pomodoroStatus = useMemo(() => {
+    if (breakEndsAt !== null) {
+      return {
+        onBreak: true,
+        breakDone: breakRemainingMs === 0,
+        label: breakRemainingMs === 0 ? "Pausa concluída" : `Pausa · ${formatClock(breakRemainingMs)}`,
+      };
+    }
+    if (!workMs || !timer) return null;
+    const untilBreak = workMs - (elapsed % workMs);
+    return {
+      onBreak: false,
+      breakDone: false,
+      suggestBreak: pomodoroBlockIndex > 0 && elapsed % workMs < 60_000,
+      label: `Próxima pausa em ${formatClock(untilBreak)}`,
+    };
+  }, [breakEndsAt, breakRemainingMs, workMs, timer, elapsed, pomodoroBlockIndex]);
+
+  const start = useCallback(() => {
+    if (!active || !activeExamId) return;
+    setBreakEndsAt(null);
+    timerStore.set(startTimer({ ...active, examId: activeExamId, subjectName: subject?.name }, Date.now()));
+  }, [active, activeExamId, subject?.name]);
+
+  const pause = useCallback(() => {
+    if (timer) timerStore.set(pauseTimer(timer, Date.now()));
+  }, [timer]);
+
+  const resume = useCallback(() => {
+    setBreakEndsAt(null);
+    if (timer) timerStore.set(resumeTimer(timer, Date.now()));
+  }, [timer]);
+
+  const startBreak = () => {
+    if (!preset.breakMinutes) return;
+    if (timer?.runningSince) timerStore.set(pauseTimer(timer, Date.now()));
+    setBreakEndsAt(Date.now() + preset.breakMinutes * 60_000);
+  };
+
+  const openRegister = useCallback(() => {
     setError("");
+    setBreakEndsAt(null);
     setForm((f) => ({
       ...f,
       date: today(),
@@ -143,7 +219,28 @@ export function useStudy(search: StudySearch) {
     }));
     if (timer?.runningSince) timerStore.set(pauseTimer(timer, Date.now()));
     setRegistering(true);
-  };
+  }, [timer, minutesValue]);
+
+  // Atalhos de teclado: Espaço (iniciar/pausar/continuar) e R (registrar).
+  useEffect(() => {
+    if (registering || !exam || !subjects.length) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(target.tagName)) return;
+      if (event.code === "Space") {
+        event.preventDefault();
+        if (!timer) start();
+        else if (timer.runningSince) pause();
+        else resume();
+      } else if (event.key === "r" || event.key === "R") {
+        event.preventDefault();
+        openRegister();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [registering, exam, subjects.length, timer, start, pause, resume, openRegister]);
 
   const register = async () => {
     if (submitting || !active || !activeExamId) return;
@@ -185,6 +282,7 @@ export function useStudy(search: StudySearch) {
         return markCelebrationsSeen(after, events.map((e) => e.id));
       });
       timerStore.set(null);
+      setBreakEndsAt(null);
       setRegistering(false);
       if (payload) celebrationStore.show(payload);
       await navigate({ to: "/" });
@@ -203,11 +301,21 @@ export function useStudy(search: StudySearch) {
     topic,
     active,
     blockNumeral,
-    clock: timer ? formatClock(elapsedMs(timer, now)) : "00:00",
+    clock: timer ? formatClock(elapsed) : "00:00",
     running: Boolean(timer?.runningSince),
     started: Boolean(timer),
     plannedMinutes: active?.plannedMinutes,
     types: TYPES,
+    prefs,
+    setPomodoro: (pomodoro: PomodoroMode) => {
+      setBreakEndsAt(null);
+      timerPrefs.set({ pomodoro });
+    },
+    toggleSound: () => timerPrefs.set({ sound: !prefs.sound }),
+    pomodoroStatus,
+    startBreak,
+    endBreak: () => setBreakEndsAt(null),
+    breakMinutes: preset.breakMinutes,
     changeType: (type: StudyType) => change({ type }),
     changeTopic: (topicId: string) => change({ topicId }),
     changeSubject: (subjectId: string) =>
@@ -218,18 +326,15 @@ export function useStudy(search: StudySearch) {
         cycleItemId: undefined,
         plannedMinutes: undefined,
       }),
-    goFree: () =>
-      change({ cycleItemId: undefined, plannedMinutes: undefined }),
-    start: () =>
-      active &&
-      activeExamId &&
-      timerStore.set(startTimer({ ...active, examId: activeExamId, subjectName: subject?.name }, Date.now())),
-    pause: () => timer && timerStore.set(pauseTimer(timer, Date.now())),
-    resume: () => timer && timerStore.set(resumeTimer(timer, Date.now())),
+    goFree: () => change({ cycleItemId: undefined, plannedMinutes: undefined }),
+    start,
+    pause,
+    resume,
     confirmingDiscard,
     setConfirmingDiscard,
     discard: () => {
       setConfirmingDiscard(false);
+      setBreakEndsAt(null);
       timerStore.set(null);
     },
     form,

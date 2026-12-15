@@ -1,4 +1,18 @@
-import { BottomSheet, Button, buttonClass, Crest, IconButton, ListRow, Mascot, Sheet, Tag, XpBar } from "@icle/ui";
+import {
+  BottomSheet,
+  Button,
+  buttonClass,
+  Chip,
+  Crest,
+  Field,
+  IconButton,
+  ListRow,
+  Mascot,
+  SelectField,
+  Sheet,
+  Tag,
+  XpBar,
+} from "@icle/ui";
 import { useLayout } from "@global/hooks/useLayout";
 import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
@@ -15,7 +29,7 @@ export function WeekView({ week }: { week: WeekScreen }) {
       <Sheet title="Semana" headingLevel="h1" className="mx-auto max-w-xl">
         <div className="flex flex-col items-center gap-3 text-center">
           <Mascot pose="dormindo" className="w-32" />
-          <p>Monte seu concurso para acompanhar a semana.</p>
+          <p>Monte sua campanha para acompanhar a semana.</p>
           <Link to="/comecar" className={buttonClass()}>
             Começar
           </Link>
@@ -72,6 +86,51 @@ export function WeekView({ week }: { week: WeekScreen }) {
 
   const sessions = (
     <Sheet title="Sessões" tone="gold" ribbonSize="sm" className="pt-[26px]">
+      {view.totalSessions > 0 && (
+        <div className="mb-3 flex flex-col gap-2 border-b-[1.5px] border-dashed border-rule pb-3">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Field
+              label="Buscar nas sessões"
+              type="search"
+              placeholder="Assunto ou anotação..."
+              value={week.search}
+              onChange={(e) => week.setSearch(e.target.value)}
+            />
+            <SelectField
+              label="Matéria"
+              value={week.subjectFilter}
+              onChange={(e) => week.setSubjectFilter(e.target.value)}
+              options={[
+                { value: "", label: "Todas as matérias" },
+                ...view.allSubjects.map((s) => ({ value: s.id, label: s.name })),
+              ]}
+            />
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtrar por tipo">
+            <Chip pressed={week.typeFilter === ""} onClick={() => week.setTypeFilter("")}>
+              Todos
+            </Chip>
+            {week.types.map((type) => (
+              <Chip
+                key={type}
+                pressed={week.typeFilter === type}
+                onClick={() => week.setTypeFilter(week.typeFilter === type ? "" : type)}
+              >
+                {type}
+              </Chip>
+            ))}
+            {week.hasFilters && (
+              <button
+                type="button"
+                onClick={week.clearFilters}
+                className="ml-auto min-h-9 px-2 text-xs font-bold text-teal-strong underline"
+              >
+                Limpar filtros
+              </button>
+            )}
+          </div>
+        </div>
+      )}
       {view.sessions.length ? (
         view.sessions.map((s) => (
           <ListRow
@@ -86,18 +145,21 @@ export function WeekView({ week }: { week: WeekScreen }) {
           >
             <span className="flex gap-2">
               <span className="w-8 text-xs text-ink-muted">{s.weekday}</span>
-              <span>
+              <span className="min-w-0">
                 <b className="font-extrabold">{s.subject}</b> · {s.topic}
                 <span className="block text-xs text-ink-muted">
                   {s.type}
                   {s.questions ? ` · ${s.correct ?? 0}/${s.questions} acertos` : ""}
                 </span>
+                {s.note && <span className="mt-0.5 block text-xs text-ink-muted italic">{s.note}</span>}
               </span>
             </span>
           </ListRow>
         ))
       ) : (
-        <p className="text-sm text-ink-muted">Nenhuma sessão nesta semana.</p>
+        <p className="text-sm text-ink-muted">
+          {week.hasFilters ? "Nenhuma sessão corresponde a esse filtro." : "Nenhuma sessão nesta semana."}
+        </p>
       )}
     </Sheet>
   );
