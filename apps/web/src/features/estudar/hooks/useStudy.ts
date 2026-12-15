@@ -1,6 +1,7 @@
 import {
   addTopic,
   type AppData,
+  buildPomolotlUrl,
   celebrationsBetween,
   cycleState,
   dailyContracts,
@@ -31,15 +32,40 @@ import {
   validateSession,
 } from "@icle/domain";
 import { celebrationStore } from "@global/celebrations/celebrationStore";
+import { apiFetch } from "@global/http";
+import { queryClient } from "@global/query";
 import { useStoreActions, useStudyData } from "@global/store/useStore";
+import { PENDING_TIMER_QUERY_KEY } from "@global/timer/usePendingCompletions";
 import { playChime, POMODORO_PRESETS, type PomodoroMode, timerPrefs, useTimerPrefs } from "@global/timer/timerPrefs";
 import { timerStore, useNow, useTimerState } from "@global/timer/timerStore";
 import { relativeDay } from "@global/utils/format";
 import { extractSafeLinks } from "@global/utils/links";
+import { platform } from "@platform/index";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-export type StudySearch = { bloco?: string; assunto?: string; tipo?: string };
+export type StudySearch = {
+  bloco?: string;
+  assunto?: string;
+  tipo?: string;
+  minutos?: string;
+  data?: string;
+  pendentes?: string;
+};
+
+function parsePositiveMinutes(value?: string): string {
+  if (!value) return "";
+  const num = Number(value);
+  return Number.isInteger(num) && num >= 1 && num <= 480 ? String(num) : "";
+}
+
+function parsePendingIds(value?: string): string[] {
+  if (!value) return [];
+  return value
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
 
 const TYPES: StudyType[] = [...STUDY_TYPES];
 const asType = (value?: string): StudyType | undefined =>
@@ -115,9 +141,18 @@ export function useStudy(search: StudySearch) {
   const activeTopicId = active?.topicId;
   const activeCycleItemId = active?.cycleItemId;
 
-  const [form, setForm] = useState({ minutes: "", date: today(), questions: "", correct: "", note: "" });
+  const initialMinutes = parsePositiveMinutes(search.minutos);
+  const initialDate = search.data && isDateKey(search.data) ? search.data : today();
+  const pendingIds = useMemo(() => parsePendingIds(search.pendentes), [search.pendentes]);
+  const [form, setForm] = useState({
+    minutes: initialMinutes,
+    date: initialDate,
+    questions: "",
+    correct: "",
+    note: "",
+  });
   const [error, setError] = useState("");
-  const [registering, setRegistering] = useState(false);
+  const [registering, setRegistering] = useState(Boolean(initialMinutes));
   const [submitting, setSubmitting] = useState(false);
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
 
@@ -330,6 +365,14 @@ export function useStudy(search: StudySearch) {
       timerStore.set(null);
       setBreakEndsAt(null);
       setRegistering(false);
+      if (pendingIds.length > 0) {
+        await apiFetch("/api/timer/pending/status", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ ids: pendingIds, status: "aplicada" }),
+        }).catch(() => undefined);
+        void queryClient.invalidateQueries({ queryKey: PENDING_TIMER_QUERY_KEY });
+      }
       if (payload) celebrationStore.show(payload);
       await navigate({ to: "/" });
     } finally {
@@ -352,6 +395,17 @@ export function useStudy(search: StudySearch) {
     running: Boolean(timer?.runningSince),
     started: Boolean(timer),
     plannedMinutes: active?.plannedMinutes,
+    pomolotlUrl:
+      platform.externalTimerLinks && active && exam && subject
+        ? buildPomolotlUrl({
+            subjectName: subject.name,
+            topicName: topic || null,
+            examId: activeExamId,
+            subjectId: active.subjectId,
+            topicId: active.topicId || null,
+            cycleItemId: active.cycleItemId ?? null,
+          })
+        : null,
     types: TYPES,
     prefs,
     setPomodoro: (pomodoro: PomodoroMode) => {

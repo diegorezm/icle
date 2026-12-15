@@ -38,11 +38,20 @@ export class UserHub extends DurableObject<Env> {
 
   /** Avisa os aparelhos conectados que há versão nova para puxar. */
   async notify(version: number): Promise<number> {
-    const notice: SyncNotice = { type: "version", version };
+    return this.broadcast({ type: "version", version });
+  }
+
+  /** Avisa os aparelhos conectados que chegou uma conclusão de timer externo. */
+  async notifyTimer(): Promise<number> {
+    return this.broadcast({ type: "timer" });
+  }
+
+  private broadcast(notice: SyncNotice): number {
     const sockets = this.ctx.getWebSockets();
+    const payload = JSON.stringify(notice);
     for (const socket of sockets) {
       try {
-        socket.send(JSON.stringify(notice));
+        socket.send(payload);
       } catch {
         // Conexão já fechada; o aparelho faz pull ao reconectar.
       }

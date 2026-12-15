@@ -1,5 +1,5 @@
 import { POMODORO_PRESETS, type PomodoroMode } from "@global/timer/timerPrefs";
-import { Button, Chip, Crest, Field, Icon, Notice, SelectField, Sheet, toRoman } from "@icle/ui";
+import { Button, buttonClass, Chip, Crest, Field, Icon, Notice, SelectField, Sheet, toRoman } from "@icle/ui";
 import { type FormEvent, useState } from "react";
 import type { Study } from "../hooks/useStudy";
 import { StudyGuideCard } from "./StudyGuideCard";
@@ -101,6 +101,11 @@ export function TimerSheet({ study }: { study: Study }) {
           <Button variant={study.started ? "primary" : "quiet"} onClick={study.openRegister}>
             Registrar
           </Button>
+          {study.pomolotlUrl && (
+            <a href={study.pomolotlUrl} className={buttonClass("quiet")}>
+              Abrir no Pomolotl
+            </a>
+          )}
         </div>
 
         <div className="grid w-full grid-cols-2 gap-1.5 sm:grid-cols-4" role="group" aria-label="Tipo de estudo">

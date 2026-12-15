@@ -16,6 +16,7 @@ import { acceptancesData } from "./legal/acceptances";
 import { legalRoutes } from "./legal/routes";
 import { pushRoutes } from "./push/routes";
 import { syncRoutes } from "./sync/routes";
+import { timerRoutes } from "./http/timerRoutes";
 
 const app = new Hono<AppContext>().basePath("/api");
 
@@ -87,6 +88,7 @@ const routes = app
   .route("/proposals", proposalRoutes)
   .route("/export", exportRoutes)
   .route("/push", pushRoutes)
+  .route("/timer", timerRoutes)
   .route("/oraculo/conexoes", connectionRoutes)
   .route("/lista-de-espera", waitlistRoutes)
   .route("/legal", legalRoutes)

@@ -18,6 +18,7 @@ const blockEndApi = (init: RequestInit) =>
 
 export const webPlatform: Platform = {
   native: false,
+  externalTimerLinks: true,
   syncStorage: async (userId) => (await import("./browserSync")).browserSyncStorage(userId),
   clearSyncStorage: async (userId) => (await import("./browserSync")).clearBrowserSyncStorage(userId),
   preferences: {

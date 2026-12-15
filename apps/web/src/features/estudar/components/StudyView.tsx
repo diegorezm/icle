@@ -1,3 +1,4 @@
+import { PendingCompletionsCard } from "@global/timer/PendingCompletionsCard";
 import { BottomSheet, buttonClass, Mascot, Sheet } from "@icle/ui";
 import { useLayout } from "@global/hooks/useLayout";
 import { Link } from "@tanstack/react-router";
@@ -26,27 +27,31 @@ export function StudyView({ study }: { study: Study }) {
 
   if (mobile)
     return (
-      <>
+      <div className="flex flex-col gap-[22px]">
+        <PendingCompletionsCard />
         <TimerSheet study={study} />
         <BottomSheet open={study.registering} onOpenChange={study.setRegistering} title="Registro">
           <RegisterForm study={study} />
         </BottomSheet>
-      </>
+      </div>
     );
 
   return (
-    <div className="grid items-start gap-[18px] lg:grid-cols-2">
-      <TimerSheet study={study} />
-      <Sheet title="Registro" tone="gold" ribbonSize="sm" className="pt-[26px]">
-        {study.registering ? (
-          <RegisterForm study={study} />
-        ) : (
-          <div className="flex flex-col gap-3 text-sm text-ink-muted">
-            <p>Ao terminar, toque em Registrar. Os minutos do cronômetro já vêm preenchidos.</p>
-            <p>Estudou sem o cronômetro? Registre direto: dá para escolher outra data também.</p>
-          </div>
-        )}
-      </Sheet>
+    <div className="flex flex-col gap-[18px]">
+      <PendingCompletionsCard />
+      <div className="grid items-start gap-[18px] lg:grid-cols-2">
+        <TimerSheet study={study} />
+        <Sheet title="Registro" tone="gold" ribbonSize="sm" className="pt-[26px]">
+          {study.registering ? (
+            <RegisterForm study={study} />
+          ) : (
+            <div className="flex flex-col gap-3 text-sm text-ink-muted">
+              <p>Ao terminar, toque em Registrar. Os minutos do cronômetro já vêm preenchidos.</p>
+              <p>Estudou sem o cronômetro? Registre direto: dá para escolher outra data também.</p>
+            </div>
+          )}
+        </Sheet>
+      </div>
     </div>
   );
 }

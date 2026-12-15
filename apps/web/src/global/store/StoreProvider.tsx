@@ -36,7 +36,7 @@ export function StoreProvider({ userId, children }: { userId: string; children: 
         // O aviso da própria alteração volta pelo socket; se o cursor já chegou lá, não busca de novo.
         const live = listenForChanges(
           (notice) => {
-            if (notice.version > instance.cursor()) sync();
+            if (notice.type === "version" && notice.version > instance.cursor()) sync();
           },
           () => sync(),
         );

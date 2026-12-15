@@ -85,6 +85,13 @@
       "when": 1797303442387,
       "tag": "0011_roteiro_e_material",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "6",
+      "when": 1797341319597,
+      "tag": "0012_integracao_timer_externo",
+      "breakpoints": true
     }
   ]
 }

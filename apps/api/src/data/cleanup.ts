@@ -1,15 +1,27 @@
 import { and, eq, isNotNull, lt, or } from "drizzle-orm";
 import type { BatchItem } from "drizzle-orm/batch";
-import { type Db, proposals, session, type StudyTableName, studyTables, syncMutations, verification } from "@icle/db";
+import {
+  type Db,
+  proposals,
+  session,
+  type StudyTableName,
+  studyTables,
+  syncMutations,
+  timerCompletions,
+  timerTokens,
+  verification,
+} from "@icle/db";
 
 const MUTATION_RETENTION_MS = 30 * 86_400_000;
 const PROPOSAL_ARCHIVE_MS = 30 * 86_400_000;
+const TIMER_RETENTION_MS = 30 * 86_400_000;
 const TOMBSTONE_RETENTION_MS = 180 * 86_400_000;
 
 /**
  * Limpeza diária de registros expirados (executada no cron do Worker):
  * sessões e verificações vencidas, histórico antigo de idempotência do sync,
- * propostas expiradas e tombstones com mais de 180 dias.
+ * propostas e conclusões de timer expiradas, tokens revogados antigos e
+ * tombstones com mais de 180 dias.
  */
 export async function runHousekeeping(db: Db, now = Date.now()): Promise<void> {
   const cutoffDate = new Date(now);
@@ -32,6 +44,17 @@ export async function runHousekeeping(db: Db, now = Date.now()): Promise<void> {
           lt(proposals.expiresAt, now - PROPOSAL_ARCHIVE_MS),
         ),
       ),
+    db
+      .delete(timerCompletions)
+      .where(
+        or(
+          and(eq(timerCompletions.status, "pendente"), lt(timerCompletions.expiresAt, now)),
+          lt(timerCompletions.expiresAt, now - TIMER_RETENTION_MS),
+        ),
+      ),
+    db
+      .delete(timerTokens)
+      .where(and(isNotNull(timerTokens.revokedAt), lt(timerTokens.revokedAt, now - TIMER_RETENTION_MS))),
     ...tombstoneDeletes,
   ] as [BatchItem<"sqlite">, ...BatchItem<"sqlite">[]]);
 }
