@@ -1,13 +1,24 @@
 import type { SkinId } from "./game/constants";
 
-export type StudyType = "Teoria" | "Questões" | "Revisão";
+export const STUDY_TYPES = ["Teoria", "Prática", "Questões", "Revisão"] as const;
+export type StudyType = (typeof STUDY_TYPES)[number];
+
+export const STUDY_KINDS = ["general", "exam", "course", "certification"] as const;
+export type StudyKind = (typeof STUDY_KINDS)[number];
 
 export type Exam = {
   id: string;
   name: string;
+  /** Objetivo, foco ou cargo (opcional; string vazia quando omitido). */
   role: string;
+  /** Instituição, banca ou plataforma (opcional). */
   board?: string;
+  /** Data alvo ou da prova, AAAA-MM-DD (opcional). */
   examDate?: string;
+  /** Tipo de campanha, usado para ajustar padrões de UI (simulados, questões). */
+  kind?: StudyKind;
+  /** Ativa ou oculta simulados ("Chefe da volta") nesta campanha. */
+  mockExamsEnabled?: boolean;
   hoursPerWeek: number;
   createdAt: string;
   /** Índice do próximo bloco do ciclo. */
@@ -20,6 +31,16 @@ export type Exam = {
    */
   lastCycleSessionId?: string;
 };
+
+/**
+ * Indica se simulados ("Chefe da volta") estão ativos na campanha.
+ * Ativo por padrão em provas/concursos/vestibular/certificações e campanhas legadas;
+ * desativado por padrão em estudos livres (`general`) e cursos (`course`), salvo opção explícita.
+ */
+export function examUsesMockExams(exam: Pick<Exam, "kind" | "mockExamsEnabled">): boolean {
+  if (exam.mockExamsEnabled !== undefined) return exam.mockExamsEnabled;
+  return exam.kind === undefined || exam.kind === "exam" || exam.kind === "certification";
+}
 
 export type Subject = {
   id: string;

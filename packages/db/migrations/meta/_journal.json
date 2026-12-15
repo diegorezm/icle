@@ -71,6 +71,13 @@
       "when": 1795617058663,
       "tag": "0009_indices_e_constraints",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "6",
+      "when": 1797298118828,
+      "tag": "0010_transicao_estudos_gerais",
+      "breakpoints": true
     }
   ]
 }

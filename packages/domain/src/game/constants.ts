@@ -31,16 +31,16 @@ export const LIMITS = {
  */
 export const LEVEL_STEP = 50;
 
-/** Patentes: nomes de carreira pública a partir de cada nível. */
+/** Patentes: trilha clássica de estudo/RPG a partir de cada nível. */
 export const RANKS = [
-  { from: 1, name: "Estagiário" },
-  { from: 5, name: "Técnico" },
-  { from: 10, name: "Analista" },
-  { from: 20, name: "Auditor" },
-  { from: 30, name: "Procurador" },
-  { from: 45, name: "Juiz" },
-  { from: 60, name: "Desembargador" },
-  { from: 80, name: "Ministro" },
+  { from: 1, name: "Aprendiz" },
+  { from: 5, name: "Explorador" },
+  { from: 10, name: "Estudioso" },
+  { from: 20, name: "Erudito" },
+  { from: 30, name: "Mestre" },
+  { from: 45, name: "Sábio" },
+  { from: 60, name: "Grão-Mestre" },
+  { from: 80, name: "Lenda" },
 ] as const;
 
 /** O chapéu acompanha a patente. */

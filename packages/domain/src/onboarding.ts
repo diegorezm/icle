@@ -1,14 +1,14 @@
 import { buildCycle } from "./cycle";
 import { today } from "./dates";
 import { uid } from "./ids";
-import type { AppData, Subject, Topic } from "./types";
+import type { AppData, StudyKind, Subject, Topic } from "./types";
 
 export type StarterSubject = {
   name: string;
-  /** Questões e pontos por questão, quando o edital informa (viram o peso). */
+  /** Questões e pontos por questão, quando a prova informa (viram o peso). */
   questions?: number;
   pointsPerQuestion?: number;
-  /** Peso direto, quando o edital não detalha questões. */
+  /** Peso direto (prioridade), quando não há contagem de questões. */
   weight?: number;
   /** Assuntos iniciais, em ordem. Sem eles a matéria ganha um assunto genérico. */
   topics?: string[];
@@ -18,8 +18,10 @@ export type StartExamInput = {
   name: string;
   role?: string;
   board?: string;
-  /** Data da prova em AAAA-MM-DD, quando já é conhecida. */
+  /** Data alvo ou da prova em AAAA-MM-DD, quando já é conhecida. */
   examDate?: string;
+  kind?: StudyKind;
+  mockExamsEnabled?: boolean;
   hoursPerWeek: number;
   subjects: StarterSubject[];
 };
@@ -27,8 +29,8 @@ export type StartExamInput = {
 export const GENERAL_TOPIC = "Conteúdo geral";
 
 /**
- * Cria o primeiro concurso com matérias, assuntos e um ciclo pronto, deixando-o
- * ativo. Toda matéria recebe ao menos um assunto para que a primeira sessão já
+ * Cria uma campanha de estudo com matérias, assuntos e um ciclo pronto, deixando-a
+ * ativa. Toda matéria recebe ao menos um assunto para que a primeira sessão já
  * possa ser registrada. Nomes de matéria repetidos ou vazios são ignorados.
  */
 export function startExam(data: AppData, input: StartExamInput): AppData {
@@ -68,6 +70,8 @@ export function startExam(data: AppData, input: StartExamInput): AppData {
         role: input.role?.trim() || "",
         ...(input.board?.trim() ? { board: input.board.trim() } : {}),
         ...(input.examDate ? { examDate: input.examDate } : {}),
+        ...(input.kind ? { kind: input.kind } : {}),
+        ...(input.mockExamsEnabled !== undefined ? { mockExamsEnabled: input.mockExamsEnabled } : {}),
         hoursPerWeek: input.hoursPerWeek,
         createdAt: today(),
         cyclePosition: 0,
@@ -81,16 +85,16 @@ export function startExam(data: AppData, input: StartExamInput): AppData {
   return { ...next, cycle: [...next.cycle, ...buildCycle(next, examId)] };
 }
 
-/** Concurso de exemplo, para conhecer o app antes de montar o próprio edital. */
+/** Campanha de exemplo, para conhecer o app antes de montar o próprio plano. */
 export const EXAMPLE_EXAM: StartExamInput = {
-  name: "Concurso de exemplo",
-  role: "Técnico",
-  hoursPerWeek: 20,
+  name: "Campanha de exemplo",
+  role: "Rotina geral",
+  kind: "general",
+  hoursPerWeek: 12,
   subjects: [
-    { name: "Português", topics: ["Interpretação de textos", "Crase", "Concordância", "Pontuação"] },
-    { name: "Raciocínio Lógico", topics: ["Proposições", "Porcentagem", "Probabilidade"] },
-    { name: "Direito Constitucional", topics: ["Direitos fundamentais", "Organização do Estado"] },
-    { name: "Direito Administrativo", topics: ["Atos administrativos", "Licitações", "Agentes públicos"] },
-    { name: "Informática", topics: ["Segurança da informação", "Redes", "Planilhas"] },
+    { name: "Português", weight: 2, topics: ["Interpretação de textos", "Coesão", "Concordância", "Pontuação"] },
+    { name: "Inglês", weight: 2, topics: ["Leitura técnica", "Escuta ativa", "Vocabulário"] },
+    { name: "Programação", weight: 3, topics: ["Estruturas de dados", "APIs REST", "Testes automatizados"] },
+    { name: "Matemática e Lógica", weight: 2, topics: ["Porcentagem", "Probabilidade", "Estatística básica"] },
   ],
 };

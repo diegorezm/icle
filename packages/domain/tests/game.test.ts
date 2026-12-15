@@ -125,10 +125,14 @@ describe("nível, patente e cosméticos", () => {
   });
 
   it("troca patente e chapéu por faixa de nível", () => {
-    expect(levelInfo(0)).toMatchObject({ rank: "Estagiário", hat: "capelo" });
-    expect(levelInfo(xpForLevel(10))).toMatchObject({ rank: "Analista", hat: "capelo" });
-    expect(levelInfo(xpForLevel(20))).toMatchObject({ rank: "Auditor", hat: "mago" });
-    expect(levelInfo(xpForLevel(45))).toMatchObject({ rank: "Juiz", hat: "coroa" });
+    expect(levelInfo(0)).toMatchObject({ rank: "Aprendiz", hat: "capelo" });
+    expect(levelInfo(xpForLevel(5))).toMatchObject({ rank: "Explorador", hat: "capelo" });
+    expect(levelInfo(xpForLevel(10))).toMatchObject({ rank: "Estudioso", hat: "capelo" });
+    expect(levelInfo(xpForLevel(20))).toMatchObject({ rank: "Erudito", hat: "mago" });
+    expect(levelInfo(xpForLevel(30))).toMatchObject({ rank: "Mestre", hat: "mago" });
+    expect(levelInfo(xpForLevel(45))).toMatchObject({ rank: "Sábio", hat: "coroa" });
+    expect(levelInfo(xpForLevel(60))).toMatchObject({ rank: "Grão-Mestre", hat: "coroa" });
+    expect(levelInfo(xpForLevel(80))).toMatchObject({ rank: "Lenda", hat: "coroa" });
   });
 
   it("só deixa escolher skin liberada", () => {
@@ -194,6 +198,26 @@ describe("contratos do dia", () => {
     const { data, examId } = setup();
     const earlier = study(data, examId, addDays(DAY, -1));
     expect(dailyContracts(earlier, examId, DAY).every((c) => c.progress === 0)).toBe(true);
+  });
+
+  it("campanha de estudo livre sem questões gera contrato universal de prática", () => {
+    const data = startExam(emptyData(), {
+      name: "Dev Web",
+      kind: "general",
+      hoursPerWeek: 10,
+      subjects: [
+        { name: "TypeScript", weight: 3, topics: ["Tipos", "Generics"] },
+        { name: "SQL", weight: 2, topics: ["Joins"] },
+      ],
+    });
+    const examId = data.activeExamId!;
+    const contracts = dailyContracts(data, examId, DAY);
+    expect(contracts.map((c) => c.kind)).toEqual(["block", "newTopic", "practice"]);
+    const practice = contracts.find((c) => c.kind === "practice")!;
+    expect(practice.done).toBe(false);
+    const done = study(data, examId, DAY, { type: "Prática", minutes: 40 });
+    expect(dailyContracts(done, examId, DAY).find((c) => c.kind === "practice")?.done).toBe(true);
+    expect(done.reviews).toHaveLength(3);
   });
 });
 

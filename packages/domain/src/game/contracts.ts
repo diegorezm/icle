@@ -2,10 +2,10 @@ import { addDays, today } from "../dates";
 import { ACCURACY_WINDOW_DAYS } from "../allocation";
 import { cycleState, getCycleItems } from "../cycle";
 import { subjectsInOrder } from "../topics";
-import type { AppData } from "../types";
+import { type AppData, examUsesMockExams } from "../types";
 import { CONTRACTS, XP } from "./constants";
 
-export type ContractKind = "block" | "reviews" | "newTopic" | "questions";
+export type ContractKind = "block" | "reviews" | "newTopic" | "questions" | "practice";
 
 export type Contract = {
   /** Estável no dia: `AAAA-MM-DD:tipo`. */
@@ -26,7 +26,8 @@ export type Contract = {
  * com o estado de antes do dia para não mudarem enquanto ele estuda:
  * 1. concluir um bloco da jornada;
  * 2. fazer as revisões que já estavam vencidas, ou estudar um assunto novo;
- * 3. resolver questões na matéria mais fraca.
+ * 3. resolver questões na matéria mais fraca (em campanhas de prova ou com
+ *    histórico de questões), ou praticar/avançar a matéria de menor cobertura.
  */
 export function dailyContracts(data: AppData, examId: string, date = today()): Contract[] {
   const exam = data.exams.find((e) => e.id === examId);
@@ -86,22 +87,41 @@ export function dailyContracts(data: AppData, examId: string, date = today()): C
     });
   }
 
-  // 3. Questões na matéria mais fraca.
+  // 3. Questões (quando faz sentido para a campanha) ou prática/avanço na matéria mais atrasada.
   const weakest = weakestSubject(data, examId, date);
   if (weakest) {
-    const answered = todays
-      .filter((s) => s.subjectId === weakest.id)
-      .reduce((sum, s) => sum + (s.questions ?? 0), 0);
-    contracts.push({
-      id: id("questions"),
-      kind: "questions",
-      subjectId: weakest.id,
-      title: `${CONTRACTS.questions} questões de ${weakest.name}`,
-      target: CONTRACTS.questions,
-      progress: Math.min(CONTRACTS.questions, answered),
-      done: answered >= CONTRACTS.questions,
-      rewardXp: Math.round(CONTRACTS.questions * 0.7) * XP.perCorrect,
-    });
+    const windowStart = addDays(date, -ACCURACY_WINDOW_DAYS);
+    const hasQuestionHistory = before.some(
+      (s) => s.date > windowStart && (s.questions ?? 0) > 0,
+    );
+    const usesQuestions = examUsesMockExams(exam) || hasQuestionHistory;
+    if (usesQuestions) {
+      const answered = todays
+        .filter((s) => s.subjectId === weakest.id)
+        .reduce((sum, s) => sum + (s.questions ?? 0), 0);
+      contracts.push({
+        id: id("questions"),
+        kind: "questions",
+        subjectId: weakest.id,
+        title: `${CONTRACTS.questions} questões de ${weakest.name}`,
+        target: CONTRACTS.questions,
+        progress: Math.min(CONTRACTS.questions, answered),
+        done: answered >= CONTRACTS.questions,
+        rewardXp: Math.round(CONTRACTS.questions * 0.7) * XP.perCorrect,
+      });
+    } else {
+      const practiced = todays.filter((s) => s.subjectId === weakest.id).length;
+      contracts.push({
+        id: id("practice"),
+        kind: "practice",
+        subjectId: weakest.id,
+        title: `Praticar ou avançar em ${weakest.name}`,
+        target: 1,
+        progress: Math.min(1, practiced),
+        done: practiced >= 1,
+        rewardXp: 30 * XP.perMinute,
+      });
+    }
   }
   return contracts;
 }

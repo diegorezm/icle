@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import type { SkinId, StudyType } from "@icle/domain";
+import type { SkinId, StudyKind, StudyType } from "@icle/domain";
 
 const now = sql`(cast(unixepoch('subsecond') * 1000 as integer))`;
 const timestamp = (name: string) => integer(name, { mode: "timestamp_ms" });
@@ -114,6 +114,8 @@ export const exams = sqliteTable(
     role: text("role").notNull(),
     board: text("board"),
     examDate: text("exam_date"),
+    kind: text("kind").$type<StudyKind>(),
+    mockExamsEnabled: integer("mock_exams_enabled", { mode: "boolean" }),
     hoursPerWeek: real("hours_per_week").notNull(),
     createdAt: text("created_at").notNull(),
     cyclePosition: integer("cycle_position").notNull().default(0),
@@ -328,6 +330,7 @@ export const pushSubscriptions = sqliteTable(
 export const waitlist = sqliteTable("waitlist", {
   email: text("email").primaryKey(),
   source: text("source").notNull(),
+  studyGoal: text("study_goal"),
   createdAt: integer("created_at").notNull(),
 });
 
