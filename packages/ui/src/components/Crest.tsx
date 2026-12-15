@@ -57,7 +57,7 @@ export function Crest({
       viewBox="0 0 46 52"
       width={size}
       height={(size * 52) / 46}
-      className={clsx(subjectFill(index), className)}
+      className={clsx("flex-none", subjectFill(index), className)}
       role="img"
       aria-label={`Brasão de ${name}`}
     >

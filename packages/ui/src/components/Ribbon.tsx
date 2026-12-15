@@ -23,10 +23,10 @@ export function Ribbon({
   children: ReactNode;
 }) {
   return (
-    <span className="ink-outline inline-block">
+    <span className="ink-outline inline-block max-w-full">
       <span
         className={clsx(
-          "font-title inline-block pt-px pb-1 leading-tight",
+          "font-title block max-w-full truncate pt-px pb-1 leading-tight",
           size === "sm" && "px-7 text-[21px]",
           size === "md" && "px-8 text-display-md",
           size === "lg" && "px-10 text-[27px]",
