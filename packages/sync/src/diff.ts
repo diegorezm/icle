@@ -1,6 +1,5 @@
 import { type AppData, uid } from "@icle/domain";
-import type { Mutation } from "./protocol";
-import { collectionOf, type Row, SETTINGS_ID, settingsRow, TABLES, type TableName } from "./tables";
+import { collectionOf, type Mutation, type Row, SETTINGS_ID, settingsRow, TABLES, type TableName } from "./meta";
 
 /** Igualdade estrutural de valores JSON, ignorando chaves com `undefined`. */
 export function sameValue(a: unknown, b: unknown): boolean {
