@@ -26,7 +26,9 @@ export function DesktopBeam({ view }: { view: PlayerView }) {
         <Resource icon="coin" value={<CountUp value={view.player.xp} format={formatNumber} />} unit="XP" />
         <Resource icon="flame" value={view.streak} unit={view.streak === 1 ? "semana na meta" : "semanas na meta"} />
         <Resource icon="glass" value={<CountUp value={view.week?.minutes ?? 0} format={formatDuration} />} unit={weekText(view)} />
-        <Resource icon="quill" value={<CountUp value={view.questions} format={formatNumber} />} unit="questões" />
+        {(view.questions > 0 || view.usesMockExams) && (
+          <Resource icon="quill" value={<CountUp value={view.questions} format={formatNumber} />} unit="questões" />
+        )}
         <Resource icon="scroll" value={view.dueReviews} unit={view.dueReviews === 1 ? "revisão" : "revisões"} />
       </nav>
       <span className="flex-1" />
@@ -36,9 +38,11 @@ export function DesktopBeam({ view }: { view: PlayerView }) {
           view.daysToExam === null
             ? undefined
             : view.daysToExam > 0
-              ? `prova em ${view.daysToExam} ${view.daysToExam === 1 ? "dia" : "dias"}`
+              ? `${view.usesMockExams ? "prova" : "meta"} em ${view.daysToExam} ${view.daysToExam === 1 ? "dia" : "dias"}`
               : view.daysToExam === 0
-                ? "a prova é hoje"
+                ? view.usesMockExams
+                  ? "a prova é hoje"
+                  : "a meta é hoje"
                 : undefined
         }
       />

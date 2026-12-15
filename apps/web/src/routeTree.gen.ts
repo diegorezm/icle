@@ -27,6 +27,7 @@ import { Route as AppEditalRouteImport } from './routes/_app/edital'
 import { Route as AppEstudarRouteImport } from './routes/_app/estudar'
 import { Route as AppGuildaRouteImport } from './routes/_app/guilda'
 import { Route as AppJornadaRouteImport } from './routes/_app/jornada'
+import { Route as AppMateriasRouteImport } from './routes/_app/materias'
 import { Route as AppOraculoRouteImport } from './routes/_app/oraculo'
 import { Route as AppRevisoesRouteImport } from './routes/_app/revisoes'
 import { Route as AppSemanaRouteImport } from './routes/_app/semana'
@@ -121,6 +122,11 @@ const AppJornadaRoute = AppJornadaRouteImport.update({
   path: '/jornada',
   getParentRoute: () => AppRoute,
 } as any)
+const AppMateriasRoute = AppMateriasRouteImport.update({
+  id: '/materias',
+  path: '/materias',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppOraculoRoute = AppOraculoRouteImport.update({
   id: '/oraculo',
   path: '/oraculo',
@@ -160,6 +166,7 @@ export interface FileRoutesByFullPath {
   '/estudar': typeof AppEstudarRoute
   '/guilda': typeof AppGuildaRoute
   '/jornada': typeof AppJornadaRoute
+  '/materias': typeof AppMateriasRoute
   '/oraculo': typeof AppOraculoRoute
   '/revisoes': typeof AppRevisoesRoute
   '/semana': typeof AppSemanaRoute
@@ -182,6 +189,7 @@ export interface FileRoutesByTo {
   '/estudar': typeof AppEstudarRoute
   '/guilda': typeof AppGuildaRoute
   '/jornada': typeof AppJornadaRoute
+  '/materias': typeof AppMateriasRoute
   '/oraculo': typeof AppOraculoRoute
   '/revisoes': typeof AppRevisoesRoute
   '/semana': typeof AppSemanaRoute
@@ -207,6 +215,7 @@ export interface FileRoutesById {
   '/_app/estudar': typeof AppEstudarRoute
   '/_app/guilda': typeof AppGuildaRoute
   '/_app/jornada': typeof AppJornadaRoute
+  '/_app/materias': typeof AppMateriasRoute
   '/_app/oraculo': typeof AppOraculoRoute
   '/_app/revisoes': typeof AppRevisoesRoute
   '/_app/semana': typeof AppSemanaRoute
@@ -233,6 +242,7 @@ export interface FileRouteTypes {
     | '/estudar'
     | '/guilda'
     | '/jornada'
+    | '/materias'
     | '/oraculo'
     | '/revisoes'
     | '/semana'
@@ -255,6 +265,7 @@ export interface FileRouteTypes {
     | '/estudar'
     | '/guilda'
     | '/jornada'
+    | '/materias'
     | '/oraculo'
     | '/revisoes'
     | '/semana'
@@ -279,6 +290,7 @@ export interface FileRouteTypes {
     | '/_app/estudar'
     | '/_app/guilda'
     | '/_app/jornada'
+    | '/_app/materias'
     | '/_app/oraculo'
     | '/_app/revisoes'
     | '/_app/semana'
@@ -426,6 +438,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppJornadaRouteImport
       parentRoute: typeof AppRoute
     }
+    '/_app/materias': {
+      id: '/_app/materias'
+      path: '/materias'
+      fullPath: '/materias'
+      preLoaderRoute: typeof AppMateriasRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/oraculo': {
       id: '/_app/oraculo'
       path: '/oraculo'
@@ -466,6 +485,7 @@ interface AppRouteChildren {
   AppEstudarRoute: typeof AppEstudarRoute
   AppGuildaRoute: typeof AppGuildaRoute
   AppJornadaRoute: typeof AppJornadaRoute
+  AppMateriasRoute: typeof AppMateriasRoute
   AppOraculoRoute: typeof AppOraculoRoute
   AppRevisoesRoute: typeof AppRevisoesRoute
   AppSemanaRoute: typeof AppSemanaRoute
@@ -482,6 +502,7 @@ const AppRouteChildren: AppRouteChildren = {
   AppEstudarRoute: AppEstudarRoute,
   AppGuildaRoute: AppGuildaRoute,
   AppJornadaRoute: AppJornadaRoute,
+  AppMateriasRoute: AppMateriasRoute,
   AppOraculoRoute: AppOraculoRoute,
   AppRevisoesRoute: AppRevisoesRoute,
   AppSemanaRoute: AppSemanaRoute,

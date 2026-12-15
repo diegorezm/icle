@@ -13,7 +13,7 @@ export function JourneyView({ journey }: { journey: Journey }) {
       <Sheet title="Jornada" headingLevel="h1" className="mx-auto max-w-xl">
         <div className="flex flex-col items-center gap-3 text-center">
           <Mascot pose="dormindo" className="w-36" />
-          <p>Sem concurso, sem jornada. Vamos montar o seu?</p>
+          <p>Sem campanha, sem jornada. Vamos montar a sua?</p>
           <Link to="/comecar" className={buttonClass()}>
             Começar
           </Link>

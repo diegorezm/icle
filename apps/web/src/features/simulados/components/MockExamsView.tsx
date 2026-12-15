@@ -16,10 +16,22 @@ export function MockExamsView({ mocks }: { mocks: MockExams }) {
       <Sheet title="Simulados" headingLevel="h1" className="mx-auto max-w-xl">
         <div className="flex flex-col items-center gap-3 text-center">
           <Mascot pose="dormindo" className="w-32" />
-          <p>Monte seu concurso para registrar simulados.</p>
+          <p>Monte sua campanha para registrar simulados.</p>
           <Link to="/comecar" className={buttonClass()}>
             Começar
           </Link>
+        </div>
+      </Sheet>
+    );
+  if (!view.usesMockExams)
+    return (
+      <Sheet title="Simulados" headingLevel="h1" className="mx-auto max-w-xl">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <Mascot pose="parado" className="w-32" />
+          <p className="text-sm text-ink-muted">
+            Os simulados estão ocultos para esta campanha de estudo. Se quiser medir sua evolução com provas completas, dá para ativar quando quiser.
+          </p>
+          <Button onClick={mocks.enableMockExams}>Ativar simulados nesta campanha</Button>
         </div>
       </Sheet>
     );

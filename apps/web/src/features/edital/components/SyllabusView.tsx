@@ -18,10 +18,10 @@ export function SyllabusView({ syllabus }: { syllabus: Syllabus }) {
   const [open, setOpen] = useState(false);
   if (!view)
     return (
-      <Sheet title="Edital" headingLevel="h1" className="mx-auto max-w-xl">
+      <Sheet title="Matérias" headingLevel="h1" className="mx-auto max-w-xl">
         <div className="flex flex-col items-center gap-3 text-center">
           <Mascot pose="dormindo" className="w-36" />
-          <p>Nenhum concurso ainda.</p>
+          <p>Nenhuma campanha ainda.</p>
           <Link to="/comecar" className={buttonClass()}>
             Começar
           </Link>

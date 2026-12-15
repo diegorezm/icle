@@ -68,7 +68,7 @@ export function AppShell({ userName, children }: { userName?: string | null; chi
         {skipLink}
         <MobileBeam view={view} onOpenProfile={() => setProfile(true)} />
         <main id="conteudo" className="px-2.5 pt-7 pb-28">{page}</main>
-        <TabBar dueReviews={view.dueReviews} />
+        <TabBar dueReviews={view.dueReviews} showMockExams={view.usesMockExams} />
         <Companions />
         <BottomSheet open={profile} onOpenChange={setProfile} title="Sua ficha">
           <PlayerCard view={view} />
@@ -86,7 +86,7 @@ export function AppShell({ userName, children }: { userName?: string | null; chi
             <PlayerCard view={view} />
           </Sheet>
           <Sheet className="pt-3">
-            <SideNav dueReviews={view.dueReviews} />
+            <SideNav dueReviews={view.dueReviews} showMockExams={view.usesMockExams} />
           </Sheet>
         </aside>
         <main id="conteudo" className="min-w-0">{page}</main>

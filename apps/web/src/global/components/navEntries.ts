@@ -7,10 +7,9 @@ export type NavPath =
   | "/revisoes"
   | "/semana"
   | "/simulados"
-  | "/edital"
+  | "/materias"
   | "/desempenho"
   | "/conquistas"
-  | "/guilda"
   | "/oraculo"
   | "/conta";
 
@@ -20,21 +19,21 @@ export type NavEntry = {
   icon: IconName;
   /** Placa da barra inferior no celular. */
   tab?: boolean;
-  soon?: boolean;
+  /** Exibida só quando a campanha ativa usa simulados. */
+  requiresMockExams?: boolean;
 };
 
-/** Todas as páginas do app, na ordem da navegação lateral. */
+/** Páginas principais do app, na ordem da navegação lateral. */
 export const NAV: NavEntry[] = [
   { to: "/", label: "Início", icon: "castle", tab: true },
   { to: "/jornada", label: "Jornada", icon: "map", tab: true },
   { to: "/estudar", label: "Estudar", icon: "sword", tab: true },
   { to: "/revisoes", label: "Revisões", icon: "scroll", tab: true },
   { to: "/semana", label: "Semana", icon: "glass" },
-  { to: "/simulados", label: "Simulados", icon: "skull" },
-  { to: "/edital", label: "Edital", icon: "book" },
+  { to: "/simulados", label: "Simulados", icon: "skull", requiresMockExams: true },
+  { to: "/materias", label: "Matérias", icon: "book" },
   { to: "/desempenho", label: "Desempenho", icon: "chart" },
   { to: "/conquistas", label: "Conquistas", icon: "cup" },
-  { to: "/guilda", label: "Guilda", icon: "people", soon: true },
   { to: "/oraculo", label: "Oráculo", icon: "orb" },
 ];
 
