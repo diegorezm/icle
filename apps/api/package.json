@@ -11,6 +11,7 @@
     "types": "wrangler types",
     "test": "vitest run",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:seed:local": "bun scripts/seed-local.ts",
     "db:migrate:preview": "wrangler d1 migrations apply DB --remote --env preview",
     "deploy:preview": "wrangler d1 migrations apply DB --remote --env preview && wrangler deploy --env preview"
   },
