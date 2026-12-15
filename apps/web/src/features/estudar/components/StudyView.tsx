@@ -16,7 +16,7 @@ export function StudyView({ study }: { study: Study }) {
       <Sheet title="Estudar" headingLevel="h1" className="mx-auto max-w-xl">
         <div className="flex flex-col items-center gap-3 text-center">
           <Mascot pose="dormindo" className="w-36" />
-          <p>Para estudar, primeiro monte seu concurso.</p>
+          <p>Para estudar, primeiro monte sua campanha de estudo.</p>
           <Link to="/comecar" className={buttonClass()}>
             Começar
           </Link>

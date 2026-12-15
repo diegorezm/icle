@@ -24,6 +24,14 @@ export function WaitlistView({ form }: { form: ReturnType<typeof useWaitlist> })
               value={form.email}
               onChange={(e) => form.setEmail(e.target.value)}
             />
+            <Field
+              label="O que você está estudando?"
+              hint="Opcional."
+              placeholder="Ex.: Concurso, ENEM, faculdade, programação, inglês..."
+              maxLength={120}
+              value={form.studyGoal}
+              onChange={(e) => form.setStudyGoal(e.target.value)}
+            />
             {form.turnstileSiteKey && (
               <Turnstile siteKey={form.turnstileSiteKey} onToken={form.setCaptchaToken} />
             )}

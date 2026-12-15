@@ -1,6 +1,7 @@
 import { elapsedMs, formatClock, shouldNotifyEnd } from "@icle/domain";
 import { platform } from "@platform/index";
 import { useEffect } from "react";
+import { playChime, timerPrefs } from "./timerPrefs";
 import { timerStore, useNow, useTimerState } from "./timerStore";
 
 const TITLE = "Icle";
@@ -22,6 +23,7 @@ export function TimerTicker() {
     document.title = timer.runningSince ? `${clock} · ${TITLE}` : `Pausado ${clock} · ${TITLE}`;
     if (shouldNotifyEnd(timer, now || Date.now())) {
       timerStore.set({ ...timer, notified: true });
+      if (timerPrefs.get().sound) playChime();
       void platform.notifications.show(
         "Bloco concluído",
         "O tempo planejado acabou. Registre o estudo quando quiser.",

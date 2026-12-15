@@ -5,7 +5,7 @@ import type { usePrivacy } from "../hooks/usePrivacy";
 import { FormShell } from "./FormShell";
 import { PrivacySheet } from "./PrivacySheet";
 
-/** Conta: dados, estado do sync, sair, exportar e excluir (LGPD e lojas). */
+/** Conta: dados, nome, senha, backup, avisos, privacidade e exclusão (LGPD e lojas). */
 export function AccountView({
   form,
   notifications,
@@ -19,47 +19,138 @@ export function AccountView({
   return (
     <div className="mx-auto flex max-w-md flex-col gap-[26px]">
       <Sheet title="Sua conta" headingLevel="h1">
-        <FormShell onSubmit={form.deleteAccount} error={form.error}>
-          <p>
-            <strong>{form.user.name}</strong>
-          </p>
-          <p className="text-sm text-ink-muted">
-            {form.user.email} · {form.syncStatus}
-          </p>
-          <Button variant="gold" disabled={form.pending} onClick={form.signOut}>
-            Sair
-          </Button>
-          {form.confirmingDelete ? (
-            <>
-              <p className="font-bold">
-                Excluir a conta apaga todos os seus dados, sem volta. Confirme com sua senha.
-              </p>
+        <div className="flex flex-col gap-3">
+          {form.error && <Notice tone="error">{form.error}</Notice>}
+          {form.nameNotice && <Notice>{form.nameNotice}</Notice>}
+          {form.passwordNotice && <Notice>{form.passwordNotice}</Notice>}
+
+          <div>
+            <p>
+              <strong>{form.user.name}</strong>
+            </p>
+            <p className="text-sm text-ink-muted">
+              {form.user.email} · {form.syncStatus}
+            </p>
+          </div>
+
+          {form.editingName ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void form.saveName();
+              }}
+              className="flex flex-col gap-2 rounded-control border-2 border-rule bg-paper-sunken p-3"
+              noValidate
+            >
               <Field
-                label="Senha"
-                type="password"
-                autoComplete="current-password"
-                value={form.password}
-                onChange={(e) => form.setPassword(e.target.value)}
+                label="Novo nome"
+                autoComplete="name"
+                value={form.nameDraft}
+                onChange={(e) => form.setNameDraft(e.target.value)}
+                autoFocus
               />
               <div className="flex gap-2">
-                <Button
-                  variant="quiet"
-                  className="flex-1"
-                  onClick={() => form.setConfirmingDelete(false)}
-                >
+                <Button variant="quiet" className="flex-1" onClick={() => form.setEditingName(false)}>
                   Cancelar
                 </Button>
                 <Button type="submit" className="flex-1" disabled={form.pending}>
-                  Excluir
+                  Salvar
                 </Button>
               </div>
-            </>
-          ) : (
-            <Button variant="quiet" onClick={() => form.setConfirmingDelete(true)}>
-              Excluir conta
+            </form>
+          ) : null}
+
+          {form.changingPassword ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault();
+                void form.savePassword();
+              }}
+              className="flex flex-col gap-2 rounded-control border-2 border-rule bg-paper-sunken p-3"
+              noValidate
+            >
+              <Field
+                label="Senha atual"
+                type="password"
+                autoComplete="current-password"
+                value={form.currentPassword}
+                onChange={(e) => form.setCurrentPassword(e.target.value)}
+              />
+              <Field
+                label="Nova senha"
+                type="password"
+                autoComplete="new-password"
+                hint="Pelo menos 8 caracteres."
+                value={form.newPassword}
+                onChange={(e) => form.setNewPassword(e.target.value)}
+              />
+              <div className="flex gap-2">
+                <Button variant="quiet" className="flex-1" onClick={() => form.setChangingPassword(false)}>
+                  Cancelar
+                </Button>
+                <Button type="submit" className="flex-1" disabled={form.pending}>
+                  Alterar senha
+                </Button>
+              </div>
+            </form>
+          ) : null}
+
+          <div className="flex flex-wrap gap-2">
+            {!form.editingName && (
+              <Button variant="quiet" disabled={form.pending} onClick={form.openEditName}>
+                Editar nome
+              </Button>
+            )}
+            {!form.changingPassword && (
+              <Button
+                variant="quiet"
+                disabled={form.pending}
+                onClick={() => {
+                  form.setError("");
+                  form.setChangingPassword(true);
+                }}
+              >
+                Trocar senha
+              </Button>
+            )}
+            <Button variant="gold" disabled={form.pending} onClick={form.signOut}>
+              Sair
             </Button>
-          )}
-        </FormShell>
+          </div>
+
+          <FormShell onSubmit={form.deleteAccount} error="">
+            {form.confirmingDelete ? (
+              <>
+                <p className="font-bold">
+                  Excluir a conta apaga todos os seus dados, sem volta. Confirme com sua senha.
+                </p>
+                <Field
+                  label="Senha"
+                  type="password"
+                  autoComplete="current-password"
+                  value={form.password}
+                  onChange={(e) => form.setPassword(e.target.value)}
+                />
+                <div className="flex gap-2">
+                  <Button
+                    variant="quiet"
+                    className="flex-1"
+                    onClick={() => form.setConfirmingDelete(false)}
+                  >
+                    Cancelar
+                  </Button>
+                  <Button type="submit" className="flex-1" disabled={form.pending}>
+                    Excluir
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <Button variant="quiet" className="text-rose-strong" onClick={() => form.setConfirmingDelete(true)}>
+                Excluir conta
+              </Button>
+            )}
+          </FormShell>
+        </div>
       </Sheet>
       {notifications.available && (
         <Sheet title="Avisos" tone="gold" ribbonSize="sm" className="pt-[26px]">
@@ -82,7 +173,7 @@ export function AccountView({
           )}
         </Sheet>
       )}
-      <PrivacySheet privacy={privacy} />
+      <PrivacySheet privacy={privacy} account={form} />
       <p className="text-center text-sm text-ink-muted">
         O código do Icle é aberto (FSL-1.1).{" "}
         <a href="https://github.com/diegorezm/icle" className="font-bold text-teal-strong underline">

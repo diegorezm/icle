@@ -1,3 +1,4 @@
+import { REVIEW_OFFSET_PRESETS } from "@icle/domain";
 import { BottomSheet, Button, buttonClass, Chip, Crest, Field, ListRow, Mascot, Notice, Sheet, Tag } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
@@ -52,8 +53,10 @@ export function ReviewsView({ reviews }: { reviews: Reviews }) {
             {reviews.tab === "due"
               ? "Nenhuma revisão vencida. Pergaminhos em dia."
               : reviews.hasExam
-                ? "As revisões aparecem depois do primeiro estudo de cada assunto."
-                : "Monte seu concurso para começar."}
+                ? reviews.offsets.length
+                  ? "As revisões aparecem depois do primeiro estudo de cada assunto."
+                  : "As revisões automáticas estão desligadas."
+                : "Monte sua campanha para começar."}
           </p>
           {!reviews.hasExam && (
             <Link to="/comecar" className={buttonClass()}>
@@ -64,7 +67,9 @@ export function ReviewsView({ reviews }: { reviews: Reviews }) {
       )}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] border-dashed border-rule pt-3">
         <span className="text-sm text-ink-muted">
-          Intervalos depois do primeiro estudo: {reviews.offsets.map((d) => `${d} ${d === 1 ? "dia" : "dias"}`).join(", ")}
+          {reviews.offsets.length
+            ? `Intervalos depois do primeiro estudo: ${reviews.offsets.map((d) => `${d} ${d === 1 ? "dia" : "dias"}`).join(", ")}`
+            : "Revisões automáticas: desligadas"}
         </span>
         <Button variant="quiet" onClick={() => reviews.setEditing(true)}>
           Mudar
@@ -75,11 +80,22 @@ export function ReviewsView({ reviews }: { reviews: Reviews }) {
   );
 }
 
+const sameOffsets = (a: readonly number[], b: readonly number[]) =>
+  a.length === b.length && a.every((v, i) => v === b[i]);
+
 function OffsetsSheet({ reviews }: { reviews: Reviews }) {
-  const [values, setValues] = useState<string[]>([]);
+  const [values, setValues] = useState<string[] | null>(null);
   const [error, setError] = useState("");
-  const current = values.length ? values : reviews.offsets.map(String);
+  const current = values ?? reviews.offsets.map(String);
+  const currentNums = current.map((v) => Number(v.trim()));
+
   const save = () => {
+    if (current.length === 0) {
+      setError("");
+      reviews.saveOffsets([]);
+      setValues(null);
+      return;
+    }
     const parsed = current.map((v) => Number(v.trim()));
     if (parsed.some((n) => !Number.isInteger(n) || n < 1 || n > 365)) {
       setError("Use dias inteiros entre 1 e 365.");
@@ -87,35 +103,57 @@ function OffsetsSheet({ reviews }: { reviews: Reviews }) {
     }
     setError("");
     reviews.saveOffsets(parsed);
+    setValues(null);
   };
+
   return (
     <BottomSheet
       open={reviews.editing}
       onOpenChange={(open) => {
         reviews.setEditing(open);
         if (!open) {
-          setValues([]);
+          setValues(null);
           setError("");
         }
       }}
-      title="Intervalos"
-      description="Dias depois do primeiro estudo de um assunto. Valem para os próximos assuntos estudados."
+      title="Intervalos de revisão"
+      description="Escolha um ritmo pronto ou personalize os dias depois do primeiro estudo. Vale para os próximos assuntos."
     >
       <div className="flex flex-col gap-3">
         {error && <Notice tone="error">{error}</Notice>}
-        <div className="grid grid-cols-3 gap-2">
-          {current.map((value, i) => (
-            <Field
-              key={i}
-              label={`${i + 1}ª revisão`}
-              type="number"
-              min={1}
-              max={365}
-              value={value}
-              onChange={(e) => setValues(current.map((v, j) => (j === i ? e.target.value : v)))}
-            />
+        <div className="flex flex-wrap gap-1.5" role="group" aria-label="Modelos de intervalos">
+          {REVIEW_OFFSET_PRESETS.map((preset) => (
+            <Chip
+              key={preset.id}
+              pressed={sameOffsets(currentNums, preset.offsets)}
+              onClick={() => {
+                setError("");
+                setValues(preset.offsets.map(String));
+              }}
+            >
+              {preset.label}
+            </Chip>
           ))}
         </div>
+        {current.length > 0 ? (
+          <div className="grid grid-cols-3 gap-2">
+            {current.map((value, i) => (
+              <Field
+                key={i}
+                label={`${i + 1}ª revisão`}
+                type="number"
+                min={1}
+                max={365}
+                value={value}
+                onChange={(e) => setValues(current.map((v, j) => (j === i ? e.target.value : v)))}
+              />
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-ink-muted">
+            Com as revisões desligadas, novos assuntos não agendam revisões automáticas.
+          </p>
+        )}
         <Button onClick={save}>Salvar</Button>
       </div>
     </BottomSheet>
