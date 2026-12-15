@@ -26,7 +26,7 @@ export function ConsentView({ consent }: { consent: ReturnType<typeof useConsent
             <ListRow>
               <span className="flex gap-2">
                 <Tag>ler</Tag>
-                <span className="text-sm">Ver seu concurso, matérias, jornada, semanas e revisões. Nada de e-mail ou dados da conta.</span>
+                <span className="text-sm">Ver sua campanha, matérias, roteiros, jornada, semanas e revisões. Nada de e-mail ou dados da conta.</span>
               </span>
             </ListRow>
           )}
@@ -34,7 +34,7 @@ export function ConsentView({ consent }: { consent: ReturnType<typeof useConsent
             <ListRow>
               <span className="flex gap-2">
                 <Tag>propor</Tag>
-                <span className="text-sm">Sugerir mudanças de peso, meta e jornada. Elas caem na caixa do Oráculo e só valem se você aplicar.</span>
+                <span className="text-sm">Sugerir mudanças de peso, meta, jornada, roteiros e planos. Elas caem na caixa do Oráculo e só valem se você aplicar.</span>
               </span>
             </ListRow>
           )}

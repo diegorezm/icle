@@ -55,6 +55,7 @@ function getProvider(appUrl: string) {
       // por um documento de metadados numa URL (CIMD).
       clientIdMetadataDocumentEnabled: true,
       scopesSupported: [...SCOPES],
+      requiredScopes: [...SCOPES],
       resourceMetadata: {
         resource: `${appUrl}/mcp`,
         authorization_servers: [appUrl],
