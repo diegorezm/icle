@@ -9,7 +9,7 @@ export const contextoDeEstudo = defineTool({
   name: "contexto_de_estudo",
   title: "Contexto de estudo",
   description:
-    "Retrato do estudo do concurso ativo: matérias com peso, cobertura e aproveitamento, jornada (ciclo), últimas semanas contra a meta, revisões vencidas e sessões recentes. Use antes de propor alterações.",
+    "Retrato do estudo da campanha ativa: matérias com peso, cobertura e aproveitamento (quando houver questões), jornada (ciclo), últimas semanas contra a meta, revisões vencidas e sessões recentes. Use antes de propor alterações.",
   inputSchema: z.object({
     semanas: z.number().int().min(1).max(12).optional().describe("Quantas semanas de histórico (padrão 4)."),
     incluirAssuntos: z.boolean().optional().describe("Incluir a lista de assuntos de cada matéria (padrão sim)."),
@@ -17,7 +17,7 @@ export const contextoDeEstudo = defineTool({
   async run(args, { env, props }) {
     const data = await loadAppData(createDb(env.DB), props.userId);
     if (!data.activeExamId || !data.exams.some((e) => e.id === data.activeExamId))
-      return text("O estudante ainda não montou um concurso no app. Use propor_concurso para sugerir o edital.");
+      return text("O estudante ainda não montou uma campanha de estudo no app. Use propor_plano para sugerir o plano inicial.");
     const context = buildStudyContext(data, data.activeExamId, {
       weeks: args.semanas,
       includeTopics: args.incluirAssuntos ?? true,

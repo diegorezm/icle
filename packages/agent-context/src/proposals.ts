@@ -74,7 +74,7 @@ export function proposalSize(input: unknown): number {
 export function previewProposal(data: AppData, examId: string, payload: ProposalPayload): ChangePreview[] {
   if (payload.kind === "changes") return previewChanges(data, examId, payload.changes);
   if (payload.kind === "exam") return previewNewExam(data, payload.exam);
-  if (!data.exams.some((e) => e.id === examId)) throw new Error("Concurso não encontrado.");
+  if (!data.exams.some((e) => e.id === examId)) throw new Error("Campanha não encontrada.");
   validateSyllabusImport(data, examId, payload.syllabus);
   const existing = new Map(
     subjectsInOrder(data, examId).map((s) => [normName(s.name), s]),
@@ -86,7 +86,7 @@ export function previewProposal(data: AppData, examId: string, payload: Proposal
     return {
       title: current ? `Atualizar ${subject.name}` : `Nova matéria: ${subject.name}`,
       before: current ? `${currentTopics} assuntos` : "não existe",
-      after: `${topics} assuntos no edital${subject.questions ? ` · ${subject.questions} questões` : ""}`,
+      after: `${topics} assuntos no plano${subject.questions ? ` · ${subject.questions} questões` : ""}`,
     };
   });
 }
@@ -95,7 +95,7 @@ export function previewProposal(data: AppData, examId: string, payload: Proposal
 export function applyProposal(data: AppData, examId: string, payload: ProposalPayload): AppData {
   if (payload.kind === "changes") return applyChanges(data, examId, payload.changes);
   if (payload.kind === "exam") return applyNewExam(data, payload.exam);
-  if (!data.exams.some((e) => e.id === examId)) throw new Error("Concurso não encontrado.");
+  if (!data.exams.some((e) => e.id === examId)) throw new Error("Campanha não encontrada.");
   validateSyllabusImport(data, examId, payload.syllabus);
   return importSyllabus(data, examId, payload.syllabus);
 }

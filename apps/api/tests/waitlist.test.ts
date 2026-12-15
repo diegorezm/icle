@@ -42,11 +42,18 @@ describe("lista de espera", () => {
 
   it("guarda o e-mail uma vez só e responde igual para repetido", async () => {
     const email = uniqueEmail();
-    const first = await call("/api/lista-de-espera", { body: { email: email.toUpperCase() }, ip: "192.0.2.20" });
+    const first = await call("/api/lista-de-espera", {
+      body: { email: email.toUpperCase(), studyGoal: "Programação e Inglês" },
+      ip: "192.0.2.20",
+    });
     const again = await call("/api/lista-de-espera", { body: { email, source: "app" }, ip: "192.0.2.20" });
     expect(first.status).toBe(200);
     expect(await again.json()).toEqual(await first.clone().json());
     expect(await count(email)).toBe(1);
+    const saved = await env.DB.prepare("select study_goal as studyGoal from waitlist where email = ?")
+      .bind(email)
+      .first<{ studyGoal: string | null }>();
+    expect(saved?.studyGoal).toBe("Programação e Inglês");
   });
 
   it("recusa e-mail inválido", async () => {

@@ -46,7 +46,7 @@ describe("propostas", () => {
     };
     const preview = previewProposal(data, examId, payload);
     expect(preview.map((p) => p.title)).toEqual(["Atualizar Português", "Nova matéria: Legislação de Trânsito"]);
-    expect(preview[1].after).toBe("2 assuntos no edital · 20 questões");
+    expect(preview[1].after).toBe("2 assuntos no plano · 20 questões");
     const applied = applyProposal(data, examId, payload);
     const created = applied.subjects.find((s) => s.name === "Legislação de Trânsito")!;
     expect(created).toBeTruthy();
@@ -153,7 +153,7 @@ describe("propostas", () => {
     };
     expect(ProposalInputSchema.safeParse({ reason: "Edital novo.", payload }).success).toBe(true);
     expect(previewProposal(emptyData(), "", payload).map((p) => p.title)).toEqual([
-      "Novo concurso: INSS",
+      "Nova campanha: INSS",
       "Nova matéria: Português",
       "Nova matéria: Direito Previdenciário",
     ]);
@@ -172,7 +172,7 @@ describe("propostas", () => {
         kind: "exam",
         exam: { name: data.exams[0].name.toUpperCase(), hoursPerWeek: 10, subjects: [{ name: "Português" }] },
       }),
-    ).toThrow(/Já existe um concurso/);
+    ).toThrow(/Já existe uma campanha/);
     const bad = ProposalInputSchema.safeParse({
       reason: "x",
       payload: { kind: "exam", exam: { name: "X", examDate: "2027-02-30", hoursPerWeek: 10, subjects: [{ name: "A" }] } },

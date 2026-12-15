@@ -6,13 +6,11 @@ import {
   type PullResponse,
   type PushResponse,
   type Rejection,
-  type Row,
   rowSchemas,
-  SETTINGS_ID,
   type TableName,
 } from "@icle/sync";
+import { SYNC_META_COLUMNS, toProtocolRow } from "./rows";
 
-const META = new Set(["userId", "updatedAt", "deletedAt", "version"]);
 const PULL_LIMIT = 500;
 /** O Cloudflare D1 limita a 100 parâmetros por consulta; mantemos folga para `userId`. */
 const MAX_SQL_IN = 80;
@@ -155,7 +153,7 @@ export function syncData(db: Db, userId: string) {
     const table = studyTables[name];
     const values: Record<string, unknown> = {};
     for (const key of Object.keys(getTableColumns(table)))
-      if (!META.has(key)) values[key] = row[key] ?? null;
+      if (!SYNC_META_COLUMNS.has(key)) values[key] = row[key] ?? null;
     values.id = dbId(name, String(row.id));
     const { id: _id, ...changes } = values;
     return db
@@ -320,14 +318,9 @@ export function syncData(db: Db, userId: string) {
 
 /** Linha do banco no formato do protocolo: sem campos de controle e sem nulos. */
 function toPulled(table: TableName, row: Record<string, unknown>): PulledRow {
-  const clean: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(row))
-    if (!META.has(key) && value !== null) clean[key] = value;
-  if (table === "userSettings") clean.id = SETTINGS_ID;
-  if (table === "userSettings" && !("activeExamId" in clean)) clean.activeExamId = null;
   return {
     table,
-    row: clean as Row,
+    row: toProtocolRow(table, row),
     deleted: row.deletedAt !== null,
     version: row.version as number,
   };

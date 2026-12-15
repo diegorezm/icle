@@ -6,6 +6,7 @@ import {
   dueReviews,
   examProgress,
   studiedTopicIds,
+  STUDY_KINDS,
   subjectsInOrder,
   subjectWeight,
   today,
@@ -37,9 +38,10 @@ export const StudyContextSchema = z.object({
     role: z.string(),
     board: z.string().optional(),
     examDate: z.string().optional(),
+    kind: z.enum(STUDY_KINDS).optional(),
     daysUntilExam: z.number().nullable(),
     hoursPerWeek: z.number().describe("Meta de horas de estudo por semana."),
-    syllabusCoverage: z.number().describe("Percentual de assuntos do edital já estudados."),
+    syllabusCoverage: z.number().describe("Percentual de assuntos da campanha já estudados."),
   }),
   subjects: z.array(
     z.object({
@@ -130,7 +132,7 @@ export function buildStudyContext(
   }: StudyContextOptions = {},
 ): StudyContext {
   const exam = data.exams.find((item) => item.id === examId);
-  if (!exam) throw new Error("Concurso não encontrado.");
+  if (!exam) throw new Error("Campanha não encontrada.");
   const subjects = subjectsInOrder(data, examId);
   const studied = studiedTopicIds(data);
   const subjectById = new Map(data.subjects.map((item) => [item.id, item]));
@@ -170,6 +172,7 @@ export function buildStudyContext(
       role: exam.role,
       board: exam.board || undefined,
       examDate: exam.examDate || undefined,
+      kind: exam.kind,
       daysUntilExam: exam.examDate ? daysUntil(exam.examDate, date) : null,
       hoursPerWeek: exam.hoursPerWeek,
       syllabusCoverage: examProgress(data, examId),
