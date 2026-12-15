@@ -90,12 +90,18 @@ export function listenForChanges(
       const reconnecting = hasConnectedOnce && attempts > 0;
       hasConnectedOnce = true;
       attempts = 0;
-      if (reconnecting) onReconnect?.();
+      if (reconnecting) {
+        onReconnect?.();
+        void queryClient.invalidateQueries({ queryKey: ["timer", "pending"] });
+      }
     };
     socket.onmessage = (event) => {
       try {
         const notice = JSON.parse(String(event.data)) as SyncNotice;
         if (notice.type === "version") onNotice(notice);
+        else if (notice.type === "timer") {
+          void queryClient.invalidateQueries({ queryKey: ["timer", "pending"] });
+        }
       } catch {
         // Mensagem que não é aviso (ex.: "pong").
       }

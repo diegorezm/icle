@@ -1,3 +1,4 @@
+import { PendingCompletionsCard } from "@global/timer/PendingCompletionsCard";
 import { buttonClass, Mascot, Sheet, textLinkClass } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
 import { useLayout } from "@global/hooks/useLayout";
@@ -33,6 +34,7 @@ export function HomeView({ home }: { home: ReturnType<typeof useHome> }) {
 
   const center = (
     <>
+      <PendingCompletionsCard />
       <JourneySheet view={view} mobile={mobile} onStart={home.start} onSkip={home.skipTo} />
       <SubjectsSheet view={view} />
     </>
@@ -49,6 +51,7 @@ export function HomeView({ home }: { home: ReturnType<typeof useHome> }) {
   if (mobile)
     return (
       <div className="flex flex-col gap-[26px]">
+        <PendingCompletionsCard />
         <JourneySheet view={view} mobile onStart={home.start} onSkip={home.skipTo} />
         <ContractsSheet view={view} />
         <ReviewsSheet view={view} onReview={home.review} />

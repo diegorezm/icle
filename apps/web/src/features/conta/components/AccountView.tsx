@@ -2,18 +2,22 @@ import { Button, Field, Notice, Sheet } from "@icle/ui";
 import type { useAccount } from "../hooks/useAccount";
 import type { useNotifications } from "../hooks/useNotifications";
 import type { usePrivacy } from "../hooks/usePrivacy";
+import type { useTimerTokens } from "../hooks/useTimerTokens";
 import { FormShell } from "./FormShell";
 import { PrivacySheet } from "./PrivacySheet";
+import { TimerIntegrationCard } from "./TimerIntegrationCard";
 
-/** Conta: dados, nome, senha, avisos, privacidade e exclusão (LGPD e lojas). */
+/** Conta: dados, nome, senha, avisos, timer externo, privacidade e exclusão (LGPD e lojas). */
 export function AccountView({
   form,
   notifications,
   privacy,
+  timerTokens,
 }: {
   form: ReturnType<typeof useAccount>;
   notifications: ReturnType<typeof useNotifications>;
   privacy: ReturnType<typeof usePrivacy>;
+  timerTokens: ReturnType<typeof useTimerTokens>;
 }) {
   if (!form.user) return null;
   return (
@@ -173,6 +177,7 @@ export function AccountView({
           )}
         </Sheet>
       )}
+      <TimerIntegrationCard timerTokens={timerTokens} />
       <PrivacySheet privacy={privacy} />
       <p className="text-center text-sm text-ink-muted">
         O código do Icle é aberto (FSL-1.1).{" "}
