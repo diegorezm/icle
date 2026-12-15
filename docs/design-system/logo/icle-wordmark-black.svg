@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 337 176" width="337" height="176" role="img" aria-labelledby="title">
+  <title id="title">Icle wordmark</title>
+  <g id="wordmark">
+    <path fill="#161616" fill-rule="evenodd" d="M 25 24 H 63 A 3 3 0 0 1 66 27 V 37 A 3 3 0 0 1 63 40 H 56 V 136 H 63 A 3 3 0 0 1 66 139 V 149 A 3 3 0 0 1 63 152 H 25 A 3 3 0 0 1 22 149 V 139 A 3 3 0 0 1 25 136 H 32 V 40 H 25 A 3 3 0 0 1 22 37 V 27 A 3 3 0 0 1 25 24 Z"/>
+    <path fill="#161616" fill-rule="evenodd" d="M 154.53 71.35 A 46 49 0 1 0 154.53 140.65 L 139.17 125.29 A 23 29 0 1 1 139.17 86.71 Z"/>
+    <path fill="#161616" fill-rule="evenodd" d="M 170.53 24 H 194.53 V 125 A 8 8 0 0 0 202.53 133 H 212.53 V 152 H 196.53 A 26 26 0 0 1 170.53 126 Z"/>
+    <path fill="#161616" fill-rule="evenodd" d="M 301.05 140.65 A 46 49 0 1 1 312.61 120 H 248.38 A 23 29 0 0 0 285.7 125.29 Z M 245.58 104 H 291.47 A 23 29 0 0 0 245.58 104 Z"/>
+  </g>
+</svg>
