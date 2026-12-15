@@ -1,5 +1,5 @@
 ---
-import { APP, primaryAction } from "../content/links";
+import { primaryAction, waitlistApi } from "../content/links";
 ---
 
 <div class="waitlist-panel">
@@ -17,9 +17,9 @@ import { APP, primaryAction } from "../content/links";
     <form
       class="form"
       id="lista-form"
-      action={`${APP}/api/lista-de-espera`}
+      action={`${waitlistApi}/api/lista-de-espera`}
       method="post"
-      data-api={APP}
+      data-api={waitlistApi}
       novalidate
     >
       <div class="field">
@@ -36,6 +36,25 @@ import { APP, primaryAction } from "../content/links";
         <p class="field__error" id="lista-email-err" hidden>
           Escreva um endereço de e-mail válido com @.
         </p>
+      </div>
+      <div class="field">
+        <label for="lista-goal">O que você está estudando? <span class="muted">(opcional)</span></label>
+        <input
+          id="lista-goal"
+          name="studyGoal"
+          type="text"
+          maxlength="120"
+          list="lista-goal-options"
+          placeholder="Ex.: Concurso, ENEM, faculdade, programação, inglês..."
+        />
+        <datalist id="lista-goal-options">
+          <option value="Concursos públicos"></option>
+          <option value="ENEM / Vestibular"></option>
+          <option value="Faculdade"></option>
+          <option value="Programação e Tech"></option>
+          <option value="Idiomas"></option>
+          <option value="Certificações"></option>
+        </datalist>
       </div>
       <div id="lista-captcha"></div>
       <div class="btn-row">
@@ -61,6 +80,7 @@ import { APP, primaryAction } from "../content/links";
   if (form) {
     const status = document.getElementById("lista-status")!;
     const emailInput = document.getElementById("lista-email") as HTMLInputElement;
+    const goalInput = document.getElementById("lista-goal") as HTMLInputElement | null;
     const emailErr = document.getElementById("lista-email-err")!;
     const api = form.dataset.api!;
     let token = "";
@@ -121,14 +141,16 @@ import { APP, primaryAction } from "../content/links";
       button.disabled = true;
       say("Enviando...");
       try {
+        const studyGoal = goalInput?.value.trim() || undefined;
         const response = await fetch(`${api}/api/lista-de-espera`, {
           method: "POST",
           headers: { "content-type": "application/json", ...(token ? { "x-captcha-response": token } : {}) },
-          body: JSON.stringify({ email, source: "site" }),
+          body: JSON.stringify({ email, source: "site", ...(studyGoal ? { studyGoal } : {}) }),
         });
         const body = (await response.json().catch(() => ({}))) as { error?: string };
         if (!response.ok) throw new Error(body.error ?? "Não foi possível salvar agora. Tente de novo.");
         emailInput.value = "";
+        if (goalInput) goalInput.value = "";
         say("Seu e-mail entrou na lista. Avisamos quando as vagas abrirem.");
       } catch (error) {
         say((error as Error).message, true);
