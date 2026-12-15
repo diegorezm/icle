@@ -52,7 +52,7 @@ Levantamento completo do monorepo realizado em 2026-11-25, cobrindo domínio, sy
 - [ ] **Backup pré-migração em produção** no `.github/workflows/deploy-production.yml` e primeiro `bun run deploy:preview` para ativar URLs `pr-<N>-icle-preview...`.
 
 ### 2. Novas telas e recursos de produto — *exigem desenho aprovado conforme `AGENTS.md`*
-- [x] **Conta (`/conta`):** editar nome, trocar senha logado e importar backup JSON (troca de e-mail fica para quando houver envio real de e-mail).
+- [x] **Conta (`/conta`):** editar nome e trocar senha logado (troca de e-mail fica para quando houver envio real de e-mail; importação de backup JSON descartada por ser desnecessária com sync em nuvem).
 - [x] **Matérias (`/materias`, redirect de `/edital`):** filtro de assuntos estudados/pendentes, peso em destaque e cálculo por questões recolhível (importação em lote manual continua opcional via Oráculo).
 - [x] **Histórico (`/semana`):** busca nas anotações/assuntos e filtro por matéria/tipo.
 - [x] **Cronômetro (`/estudar`):** modo `"Prática"`, Pomodoro opcional (`25/5`, `50/10`), som suave de fim de bloco e atalhos de teclado (`Espaço`, `R`).

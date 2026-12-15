@@ -4,12 +4,11 @@ import {
   createSeed,
   deleteSession,
   emptyData,
-  exportJson,
   recordSession,
   removeExam,
   startExam,
 } from "@icle/domain";
-import { dataFromRows, diffData, OfflineError, orderBatch, parseBackupJson, rowSchemas, TABLES } from "../src";
+import { dataFromRows, diffData, OfflineError, orderBatch, rowSchemas, TABLES } from "../src";
 import { memoryStorage, SyncClient } from "../src/clientEntry";
 import { fakeServer } from "./fakeServer";
 
@@ -338,11 +337,5 @@ describe("cliente de sync", () => {
     for (const m of mutations) {
       if (m.op === "upsert") expect(rowSchemas[m.table].safeParse(m.row).success).toBe(true);
     }
-    const backup = exportJson(studied);
-    const restored = parseBackupJson(backup);
-    expect(restored.exams).toEqual(studied.exams);
-    expect(restored.sessions).toEqual(studied.sessions);
-    expect(restored.reviews).toEqual(studied.reviews);
-    expect(() => parseBackupJson({ formato: "outro" })).toThrow(/Arquivo inválido/);
   });
 });

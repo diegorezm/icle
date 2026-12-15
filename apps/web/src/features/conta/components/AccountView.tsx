@@ -5,7 +5,7 @@ import type { usePrivacy } from "../hooks/usePrivacy";
 import { FormShell } from "./FormShell";
 import { PrivacySheet } from "./PrivacySheet";
 
-/** Conta: dados, nome, senha, backup, avisos, privacidade e exclusão (LGPD e lojas). */
+/** Conta: dados, nome, senha, avisos, privacidade e exclusão (LGPD e lojas). */
 export function AccountView({
   form,
   notifications,
@@ -173,7 +173,7 @@ export function AccountView({
           )}
         </Sheet>
       )}
-      <PrivacySheet privacy={privacy} account={form} />
+      <PrivacySheet privacy={privacy} />
       <p className="text-center text-sm text-ink-muted">
         O código do Icle é aberto (FSL-1.1).{" "}
         <a href="https://github.com/diegorezm/icle" className="font-bold text-teal-strong underline">
