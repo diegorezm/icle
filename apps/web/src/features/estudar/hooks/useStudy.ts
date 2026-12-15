@@ -395,17 +395,19 @@ export function useStudy(search: StudySearch) {
     running: Boolean(timer?.runningSince),
     started: Boolean(timer),
     plannedMinutes: active?.plannedMinutes,
-    pomolotlUrl:
-      platform.externalTimerLinks && active && exam && subject
-        ? buildPomolotlUrl({
-            subjectName: subject.name,
-            topicName: topic || null,
-            examId: activeExamId,
-            subjectId: active.subjectId,
-            topicId: active.topicId || null,
-            cycleItemId: active.cycleItemId ?? null,
-          })
-        : null,
+    canOpenPomolotl: Boolean(platform.externalTimerLinks && active && exam && subject),
+    openInPomolotl: () => {
+      if (!platform.externalTimerLinks || !active || !exam || !subject) return;
+      const url = buildPomolotlUrl({
+        subjectName: subject.name,
+        topicName: topic || null,
+        examId: activeExamId,
+        subjectId: active.subjectId,
+        topicId: active.topicId || null,
+        cycleItemId: active.cycleItemId ?? null,
+      });
+      platform.openExternalProtocol(url);
+    },
     types: TYPES,
     prefs,
     setPomodoro: (pomodoro: PomodoroMode) => {
