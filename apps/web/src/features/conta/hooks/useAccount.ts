@@ -2,10 +2,8 @@ import { authClient, authErrorMessage, signOut as endSession, useSession } from 
 import { clearCachedSessionUser } from "@global/guards";
 import { saveSessionToken } from "@global/http";
 import { queryClient } from "@global/query";
-import { syncLabel, useStoreActions, useSyncState } from "@global/store/useStore";
+import { syncLabel, useSyncState } from "@global/store/useStore";
 import { timerStore } from "@global/timer/timerStore";
-import { type AppData } from "@icle/domain";
-import { parseBackupJson } from "@icle/sync";
 import { platform } from "@platform/index";
 import { useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
@@ -15,7 +13,6 @@ export function useAccount() {
   const navigate = useNavigate();
   const session = useSession();
   const sync = useSyncState();
-  const { update } = useStoreActions();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [password, setPassword] = useState("");
 
@@ -29,11 +26,6 @@ export function useAccount() {
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [passwordNotice, setPasswordNotice] = useState("");
-
-  // Importar backup JSON
-  const [pendingBackup, setPendingBackup] = useState<{ data: AppData; exams: number; sessions: number } | null>(null);
-  const [backupNotice, setBackupNotice] = useState("");
-  const [backupError, setBackupError] = useState("");
 
   const form = useSubmit();
 
@@ -77,32 +69,6 @@ export function useAccount() {
       setPasswordNotice("Senha alterada.");
     });
 
-  const readBackupFile = async (file: File | null) => {
-    setBackupError("");
-    setBackupNotice("");
-    if (!file) return;
-    try {
-      const text = await file.text();
-      const parsed = parseBackupJson(JSON.parse(text));
-      setPendingBackup({
-        data: parsed,
-        exams: parsed.exams.length,
-        sessions: parsed.sessions.length,
-      });
-    } catch (error) {
-      setPendingBackup(null);
-      setBackupError(error instanceof Error ? error.message : "Não foi possível ler o arquivo de backup.");
-    }
-  };
-
-  const confirmImportBackup = () => {
-    if (!pendingBackup) return;
-    timerStore.set(null);
-    update(() => pendingBackup.data);
-    setPendingBackup(null);
-    setBackupNotice("Backup importado. Seus dados estão sendo sincronizados.");
-  };
-
   const deleteAccount = () =>
     form.run(async () => {
       const userId = session.data?.user.id;
@@ -135,12 +101,6 @@ export function useAccount() {
     setNewPassword,
     passwordNotice,
     savePassword,
-    pendingBackup,
-    cancelImportBackup: () => setPendingBackup(null),
-    readBackupFile,
-    confirmImportBackup,
-    backupNotice,
-    backupError,
     confirmingDelete,
     setConfirmingDelete,
     password,

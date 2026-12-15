@@ -56,7 +56,7 @@ Todas exigem sessão (`requireSession`), abrem o banco local (`StoreProvider`), 
 - `/desempenho` (`desempenho`): **Desempenho** — horas, sessões e aproveitamento por matéria e assunto (leituras granulares via `useLiveQuery`).
 - `/conquistas` (`conquistas`): **Conquistas** — XP, nível, patentes, medalhas e seleção de skin do mascote.
 - `/oraculo` (`oraculo`): **Oráculo** — prompts estruturados (revisar semana e importar plano/ementa/roadmap/syllabus/edital), conexões MCP/OAuth e caixa de propostas com prévia antes → depois.
-- `/conta` (`conta`): **Conta** — perfil, editar nome, trocar senha, notificações/avisos, exportar dados (JSON/CSV), importar backup JSON validado, preferências de cookies e exclusão de conta.
+- `/conta` (`conta`): **Conta** — perfil, editar nome, trocar senha, notificações/avisos, exportar dados (LGPD: JSON/CSV), preferências de cookies e exclusão de conta.
 - `/guilda`: rota reservada em construção (oculta da navegação principal).
 
 ### Recursos transversais (`src/global/` e `src/platform/`)
@@ -96,6 +96,6 @@ Toda resposta de IA é validada por Zod e aplicada apenas após confirmação na
 ## 5. Backend, Sync, Mobile e Site
 
 - **API (`apps/api`, `packages/db`, `packages/sync`)**: Hono no Cloudflare Workers + D1 (Drizzle, migrações até `0010_transicao_estudos_gerais.sql`) + Durable Object `UserHub` (WebSocket sync), Better Auth (cookie + Bearer), rate limiting, quotas D1, Web Push, LGPD export, waitlist com `study_goal` e helper compartilhado de mapeamento D1 (`apps/api/src/data/rows.ts`).
-- **Sync (`packages/sync`)**: tipos/metadados separados de Zod (`meta.ts`) para manter `@icle/sync/client` leve, e validador `parseBackupJson` (`backup.ts`) para restauração segura de backups JSON.
+- **Sync (`packages/sync`)**: tipos/metadados separados de Zod (`meta.ts`) para manter `@icle/sync/client` leve.
 - **Mobile (`apps/mobile`)**: casca Capacitor Android com armazenamento seguro, SQLite nativo, notificações locais e serviço foreground `StudyTimer`.
 - **Site Institucional (`apps/site`)**: Astro no estilo **Guilda de Pergaminho**, posicionado para estudos gerais (concursos, ENEM, faculdade, código, idiomas e certificações), com formulário de lista de espera coletando e-mail e objetivo opcional (`studyGoal`).
