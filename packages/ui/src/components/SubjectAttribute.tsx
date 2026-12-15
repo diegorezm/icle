@@ -24,7 +24,7 @@ export function SubjectAttribute({
       >
         <Crest name={name} index={index} size={38} />
       </div>
-      <span className="font-title block truncate border-2 border-t-0 border-ink bg-paper-raised px-1 pb-0.5 text-lg">
+      <span className="block truncate border-2 border-t-0 border-ink bg-paper-raised px-1.5 py-1 text-sm font-extrabold leading-tight">
         {name}
       </span>
       <Stars value={stars} className="mt-1" />

@@ -25,12 +25,12 @@ export function Resource({
     <span
       className={clsx(
         "flex items-center gap-1.5 rounded-control border-2 border-ink bg-paper whitespace-nowrap text-ink",
-        compact ? "px-1.5 pb-px text-[11px]" : "px-2.5 pb-0.5 pl-2 text-sm",
+        compact ? "px-1.5 py-0.5 text-[11px]" : "px-2.5 py-1 pl-2 text-sm",
         className,
       )}
     >
       <Icon name={icon} className={clsx(compact ? "size-3.5" : "size-[17px]", iconFill[icon])} />
-      <b className={clsx("font-title leading-[1.1]", compact ? "text-lg" : "text-[21px]")}>{value}</b>
+      <b className={clsx("font-extrabold tabular-nums leading-[1.1]", compact ? "text-sm" : "text-base")}>{value}</b>
       {unit}
     </span>
   );
