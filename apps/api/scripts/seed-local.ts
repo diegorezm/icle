@@ -51,11 +51,71 @@ function buildDemoData(now: string): AppData {
     hoursPerWeek: 12,
     subjects: [
       {
+        name: "Rotinas Administrativas",
+        weight: 4,
+        questions: 20,
+        pointsPerQuestion: 0.5,
+        note: "30% da prova (20q). Priorize Redação Oficial, Gestão de Documentos, Estrutura Organizacional e Lei 14.133/2021. Documentação base: https://www.planalto.gov.br/ccivil_03/_ato2019-2022/2021/lei/l14133.htm",
+        topics: [
+          {
+            name: "Atendimento ao público interno e externo",
+            note: "[DIRETO QUESTÕES] Tema intuitivo (postura, empatia, escuta ativa, canais de atendimento). Faça baterias de questões de Assistente Administrativo e anote apenas conceitos que errar.",
+          },
+          {
+            name: "Relacionamento interpessoal e comunicação organizacional",
+            note: "[TEORIA CURTA + QUESTÕES] Comunicação organizacional cobra termos fixos (emissor, canal, ruído, feedback, barreiras, fluxos descendente/ascendente/lateral/diagonal).",
+          },
+          {
+            name: "Redação oficial e administrativa",
+            note: "[TEORIA CURTA + QUESTÕES] ALTA PRIORIDADE (cai na objetiva e na prática). Regras fechadas do Manual da Presidência: atributos, Padrão Ofício, fechos, pronomes de tratamento e espécies (ata, ofício, portaria, decreto).",
+          },
+          {
+            name: "Elaboração, organização e encaminhamento de documentos e e-mails",
+            note: "[DIRETO QUESTÕES] Aplicação prática de Redação Oficial e etiqueta de e-mail corporativo (assunto, CC/CCO, anexos, encaminhamento). Resolva direto questões da banca.",
+          },
+          {
+            name: "Rotinas administrativas e organização do trabalho",
+            note: "[DIRETO QUESTÕES] Bem genérico e intuitivo (agenda, prioridades, reuniões, rotina de escritório). Faça baterias curtas de questões.",
+          },
+          {
+            name: "Estrutura organizacional, hierarquia, competências e fluxos",
+            note: "[TEORIA CURTA + QUESTÕES] ALTA PRIORIDADE. Cobra classificações exatas: estrutura linear, funcional, linha-staff, matricial, departamentalização, organograma e amplitude de controle.",
+          },
+          {
+            name: "Gestão de documentos: registro, arquivamento, tramitação e protocolo",
+            note: "[TEORIA CURTA + QUESTÕES] ALTA PRIORIDADE. Arquivologia e Protocolo têm regras técnicas: 3 idades, tabela de temporalidade, métodos de arquivamento e regras de alfabetação.",
+          },
+          {
+            name: "Cadastro, atualização, controle e conferência de informações",
+            note: "[DIRETO QUESTÕES] Operacional e simples (validação, duplicidade, integridade, atualização cadastral e sigilo de dados).",
+          },
+          {
+            name: "Planilhas, formulários, relatórios, cronogramas e controles",
+            note: "[DIRETO QUESTÕES] Uso básico de planilhas, formulários, listagens e cronogramas no dia a dia administrativo.",
+          },
+          {
+            name: "Noções de compras: DFD, ETP, termo de referência e requisições",
+            note: "[TEORIA CURTA + QUESTÕES] ALTA PRIORIDADE. Termos técnicos da Lei 14.133/2021 (fase preparatória): diferença entre DFD, Estudo Técnico Preliminar (art. 18) e Termo de Referência (art. 6º).",
+          },
+          {
+            name: "Suporte administrativo, material, patrimonial e logístico",
+            note: "[TEORIA CURTA + QUESTÕES] Classificação ABC/XYZ, estoque mínimo, ponto de pedido, inventário, tombamento, almoxarifado e PEPS/UEPS.",
+          },
+          {
+            name: "Controle e acompanhamento de processos, demandas e prazos",
+            note: "[DIRETO QUESTÕES] Priorização, controle de prazos, pendências e fluxo de demandas. Resolva questões focadas em gargalos e SLAs internos.",
+          },
+        ],
+      },
+      {
         name: "TypeScript e Node",
         weight: 4,
-        note: "Documentação oficial: https://www.typescriptlang.org/docs/handbook/intro.html",
+        note: "Documentação oficial: https://www.typescriptlang.org/docs/handbook/intro.html — foco em tipos utilitários, narrowing, inferência condicional e arquitetura modular.",
         topics: [
-          { name: "Tipos genéricos e inferência", note: "Ler capítulo de Generics e fazer 3 exercícios de inferência condicional." },
+          {
+            name: "Tipos genéricos e inferência",
+            note: "[TEORIA CURTA + PRÁTICA] Ler capítulo de Generics e fazer 3 exercícios de inferência condicional com infer e mapped types. Se já dominar o básico, vá direto para desafios práticos.",
+          },
           "Event Loop e Streams",
           "Tratamento de erros",
           "ESM e monorepos",
