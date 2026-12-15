@@ -29,7 +29,7 @@ export function Sheet({
       )}
     >
       {title && (
-        <Heading className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap">
+        <Heading className="absolute -top-4 left-1/2 max-w-[calc(100%-24px)] -translate-x-1/2 whitespace-nowrap">
           <Ribbon tone={tone} size={ribbonSize}>
             {title}
           </Ribbon>

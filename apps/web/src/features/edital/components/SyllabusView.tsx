@@ -34,23 +34,33 @@ export function SyllabusView({ syllabus }: { syllabus: Syllabus }) {
       {view.subjects.map((subject) => {
         const active = view.current?.id === subject.id && !mobile;
         return (
-          <div key={subject.id} className={clsx("mb-1 flex items-center rounded-control border-2", active ? "border-ink bg-paper-raised" : "border-transparent")}>
+          <div
+            key={subject.id}
+            className={clsx(
+              "mb-1 flex min-w-0 items-center rounded-control border-2",
+              active ? "border-ink bg-paper-raised" : "border-transparent",
+            )}
+          >
             <button
               type="button"
               onClick={() => {
                 syllabus.select(subject.id);
                 setOpen(true);
               }}
-              className="flex min-h-11 flex-1 items-center gap-2 px-1.5 py-1 text-left"
+              className="flex min-h-11 min-w-0 flex-1 items-center gap-2 px-2 py-1.5 text-left"
             >
               <Crest name={subject.name} index={subject.index} size={26} showInitials={false} />
               <span className="min-w-0 flex-1">
-                <span className={clsx("block truncate", active && "font-extrabold")}>{subject.name}</span>
-                <XpBar value={subject.coverage / 100} label={`${subject.coverage}% estudado`} className="mt-0.5 h-3" />
+                <span className={clsx("line-clamp-2 leading-tight", active && "font-extrabold")} title={subject.name}>
+                  {subject.name}
+                </span>
+                <span className="mt-1 flex items-center gap-2">
+                  <XpBar value={subject.coverage / 100} label={`${subject.coverage}% estudado`} className="h-2.5 min-w-0 flex-1" />
+                  <span className="shrink-0 text-xs text-ink-muted">peso {subject.weight}</span>
+                </span>
               </span>
-              <span className="text-xs text-ink-muted">peso {subject.weight}</span>
             </button>
-            <span className="flex items-center">
+            <span className="flex flex-none items-center">
               <IconButton
                 icon="caret"
                 className="rotate-180"
@@ -121,7 +131,7 @@ export function SyllabusView({ syllabus }: { syllabus: Syllabus }) {
           </BottomSheet>
         </>
       ) : (
-        <div className="grid grid-cols-[280px_minmax(0,1fr)] items-start gap-[18px]">
+        <div className="grid grid-cols-[320px_minmax(0,1fr)] items-start gap-[18px]">
           <Sheet title="Matérias" tone="gold" ribbonSize="sm" className="pt-[26px]">
             {list}
           </Sheet>
