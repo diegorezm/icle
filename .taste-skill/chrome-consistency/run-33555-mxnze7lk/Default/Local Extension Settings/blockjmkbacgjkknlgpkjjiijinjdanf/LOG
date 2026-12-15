@@ -1,0 +1,8 @@
+2026/12/14-21:46:39.039 832c Creating DB /home/diego/projects/icle/.taste-skill/chrome-consistency/run-33555-mxnze7lk/Default/Local Extension Settings/blockjmkbacgjkknlgpkjjiijinjdanf since it was missing.
+2026/12/14-21:46:39.043 832c Reusing MANIFEST /home/diego/projects/icle/.taste-skill/chrome-consistency/run-33555-mxnze7lk/Default/Local Extension Settings/blockjmkbacgjkknlgpkjjiijinjdanf/MANIFEST-000001
+2026/12/14-21:46:40.139 832d Level-0 table #5: started
+2026/12/14-21:46:40.148 832d Level-0 table #5: 4908213 bytes OK
+2026/12/14-21:46:40.150 832d Delete type=0 #3
+2026/12/14-21:46:43.576 832d Level-0 table #7: started
+2026/12/14-21:46:43.589 832d Level-0 table #7: 4177056 bytes OK
+2026/12/14-21:46:43.592 832d Delete type=0 #4

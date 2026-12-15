@@ -1,0 +1,331 @@
+{
+ "start": "2026-12-15T00:38:56.937Z",
+ "round": 3,
+ "idle": 0,
+ "errors": 0,
+ "status": "open",
+ "history": [
+  {
+   "at": "2026-12-15T01:01:43.837Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 19,
+   "round": 1,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-15T01:06:40.926Z",
+   "mode": "manual",
+   "status": "fail",
+   "fails": 9,
+   "round": 2,
+   "reused": false,
+   "stopHookActive": false
+  },
+  {
+   "at": "2026-12-15T01:11:12.386Z",
+   "mode": "manual",
+   "status": "open",
+   "fails": 1,
+   "round": 3,
+   "reused": false,
+   "stopHookActive": false
+  }
+ ],
+ "max": 3,
+ "marker": {
+  "page": "apps/site/dist/index.html",
+  "url": null,
+  "root": "apps/site/dist",
+  "kind": "software",
+  "category": "ciclo de estudos",
+  "primary": "Entrar na lista",
+  "rounds": 3,
+  "start": "2026-12-15T00:38:56.937Z",
+  "by": "gate.mjs --start"
+ },
+ "manual": true,
+ "roundKey": "4bb4ff651f256223:da39a3ee",
+ "roundFree": false,
+ "idleFree": false,
+ "blockKey": null,
+ "fp": "4bb4ff651f256223",
+ "page": "apps/site/dist/index.html",
+ "found": {
+  "fails": [
+   {
+    "check": "button-styles",
+    "where": "(one screen)",
+    "msg": "3 button styles on one screen: soft, fill #e3b04b, outline #3e2721 (\"Entrar na lista\"); soft, outline #5b3b33 (\"Ver a jornada\"); soft, fill #3f7379, outline #5b3b33 (\"PARTIR\", in a mock); the odd one out: \"PARTIR\"",
+    "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency",
+    "ids": [
+     "button-styles"
+    ],
+    "wheres": [
+     "(one screen)"
+    ]
+   }
+  ],
+  "warns": [
+   {
+    "check": "flush",
+    "where": "section#oraculo > div.mo-io__stage > div.mo-io__cover",
+    "msg": "its first line sits 17px under the top edge of section#oraculo, where the ground changes",
+    "fix": "give the section its padding at the edge where the ground changes (the closing call keeps a clear gap above the footer)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "no-visual",
+    "where": "section#lista \"Entre na lista de espera\"",
+    "msg": "pictures, effects and mocks cover 22% of this section; a feature section needs a visual (about 25% or more)",
+    "fix": "give the section a visual: a UI fragment on a ground, real icons, or a photograph that fits",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "text-only",
+    "where": "section#faq \"Perguntas sobre o Icle (FAQ)\"",
+    "msg": "the section is only text: no picture, icon, mock or effect in it",
+    "fix": "give the section a visual: a photograph that fits, the real icons, or a UI fragment on a ground",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "cta",
+    "where": "section#recursos \"Feito para durar meses. Revisões, meta e\"",
+    "msg": "a section over 1.5 screens long with no link or button in it",
+    "fix": "add the action: a button in the hero, one on every priced item, one in the closing section",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-buttons",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"Entrar na lista\"",
+    "msg": "\"Entrar na lista\" does not start with a verb (book, buy, try, start, get, see...) (and 1 more like it: \"Ver a jornada\")",
+    "fix": "label buttons with a verb and what the visitor gets (\"Book a room\", \"Start free trial\")",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#recursos / section#oraculo",
+    "msg": "uneven space at the edge of a band: 380px outside its edge, 17px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#oraculo / section#faq",
+    "msg": "uneven space at the edge of a band: 119px outside its edge, 258px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "proximity",
+    "where": "div > div.g-attrs > div.g-attr:nth-of-type(1) > span.g-attr__plate \"CONCURSOS\"",
+    "msg": "touches the picture or panel above it (0px) (and 3 more like it: \"ENEM\", \"CÓDIGO\", \"IDIOMAS\")",
+    "fix": "leave 8px or more between a picture and its caption, and more between rows than inside a row",
+    "widths": [
+     1440,
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(1) \"Cartas da voltaBlocos proporcionais e ch\"",
+    "msg": "\"Cartas da voltaBlocos proporcionais e ch\" opens a section headed \"Jornada de blocos do Icle\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(1) > a:nth-of-type(2) \"Contratos do diaMissões cumpridas só est\"",
+    "msg": "\"Contratos do diaMissões cumpridas só est\" opens a section headed \"Jornada de blocos do Icle\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.nav__menu > div.wrap.grid > div.menu-col.span-3:nth-of-type(2) > a:nth-of-type(2) \"Oráculo MCPClaude, ChatGPT, Perplexity e\"",
+    "msg": "\"Oráculo MCPClaude, ChatGPT, Perplexity e\" opens a section headed \"Conecte sua IA ao seu estudo\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(2) > a.nav__link \"Recursos\"",
+    "msg": "\"Recursos\" opens a section headed \"Feito para durar meses. Revisões, meta e patentes \"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-labels",
+    "where": "div.wrap.nav__bar > nav.nav__links > div.nav__item:nth-of-type(3) > a.nav__link \"Oráculo\"",
+    "msg": "\"Oráculo\" opens a section headed \"Conecte sua IA ao seu estudo\"",
+    "fix": "name each nav link after the heading of the section it opens",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "copy-length",
+    "where": "section#faq \"Perguntas sobre o Icle (FAQ)\"",
+    "msg": "1 section over 90 words a screen outside the UI mocks (\"Perguntas sobre o Icle (\" 141); 68 words a screen across the page (473 words in 7 screens): a tech page says it in about 80 or fewer",
+    "fix": "cut every section to its heading, one line and the product UI: the UI says the rest; no second paragraph, no list of feature sentences",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "nav-current",
+    "where": "header.nav.nav--centre",
+    "msg": "the nav stays on screen with 4 links to the page's sections, but never marks the one you are in (no link changes as the page scrolls)",
+    "fix": "mark the link of the section on screen (a colour, a weight or a line under it) as the visitor scrolls",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "empty-area",
+    "where": "section#recursos \"Feito para durar meses. Revisões, meta e\"",
+    "msg": "35% of the section is empty: 288px of empty rows between its content, 288px under its last (div.ui.guild-fpanel), in its 1620px of rows (WARN over 35%, FAIL over 50%)",
+    "fix": "fill the section: a picture or a second column beside the words, or more of its own content; the section stays one or two screens tall (T-height)",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "skip-link",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > a.skip-link:nth-of-type(1) \"Pular para o conteúdo\"",
+    "msg": "the first Tab stop is \"Pular para o conteúdo\", not a skip link: a keyboard user tabs through the whole nav on every visit",
+    "fix": "add the starter's skip link as the header's first child: <a class=\"skip-link\" href=\"#top\">Skip to content</a>",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "action-repeat",
+    "where": "header.nav.nav--centre > div.wrap.nav__bar > div.nav__actions > a.btn.btn--primary \"entrar na lista\"",
+    "msg": "\"entrar na lista\" shows 2 times on the first screen at 1440px (nav, hero): the nav's button and the hero's; nothing else on the screen may repeat it",
+    "fix": "show the action once a screen besides the nav's button: the hero's, the close's or the phone bar's, never all at once",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "section#jornada \"Jornada de blocos do IcleCada carta repr\"",
+    "msg": "the content fills 52.4% of the section's height (472 of 900px): 55% or more (40% WARN) (SR-3)",
+    "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-air",
+    "where": "section#recursos \"Feito para durar meses. Revisões, meta e\"",
+    "msg": "screen group 2 of this two-screen section fills 38.2% of a screen: 40% or more (25% WARN) (SR-3)",
+    "fix": "fill the section to 55%: more content, a picture or a background layer, or merge it into the section above as its last block",
+    "widths": [
+     1440
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "section-gaps",
+    "where": "section#lista / footer#contact",
+    "msg": "uneven space at the edge of a band: 48px outside its edge, 92px inside it (the space on either side of a change of ground reads as one gap only when the two match)",
+    "fix": "use one gap between sections (all within 25% of each other)",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   },
+   {
+    "check": "fake-button",
+    "where": "div.grid > div.span-5.stack-4 > div > span.oracle-tag \"ORÁCULO · MCP\"",
+    "msg": "\"ORÁCULO · MCP\" looks like a button (soft, fill #e3b04b, outline #241511, the same look as the page's buttons) but is not a link or a button (inside a held section or scroll scene, whose motion --quick does not check)",
+    "fix": "make it a real link or button, or drop its button look",
+    "widths": [
+     390
+    ],
+    "from": "consistency"
+   }
+  ],
+  "crashed": [],
+  "seconds": {
+   "consistency": 97,
+   "layout": 4
+  }
+ },
+ "open": [
+  {
+   "check": "button-styles",
+   "where": "(one screen)",
+   "msg": "3 button styles on one screen: soft, fill #e3b04b, outline #3e2721 (\"Entrar na lista\"); soft, outline #5b3b33 (\"Ver a jornada\"); soft, fill #3f7379, outline #5b3b33 (\"PARTIR\", in a mock); the odd one out: \"PARTIR\"",
+   "fix": "one primary and one secondary button: one shape, one height per size, one label size",
+   "widths": [
+    1440,
+    390
+   ],
+   "from": "consistency",
+   "ids": [
+    "button-styles"
+   ],
+   "wheres": [
+    "(one screen)"
+   ]
+  }
+ ],
+ "waived": [],
+ "warnCount": 22,
+ "at": "2026-12-15T01:11:12.386Z",
+ "openTold": true
+}

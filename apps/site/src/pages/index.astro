@@ -1,10 +1,19 @@
 ---
 import Base from "../layouts/Base.astro";
-import { faq, game, pains, steps } from "../content/landing";
 import Waitlist from "../components/Waitlist.astro";
-import { ctaUrl, waitlist } from "../content/links";
+import {
+  dailyContracts,
+  faq,
+  journeyCards,
+  oracleDiagramSpec,
+  oracleFacts,
+  rankGallery,
+  reviewQueue,
+  subjectAttributes,
+  weekBars,
+} from "../content/landing";
+import { ctaUrl, primaryAction, waitlist } from "../content/links";
 
-const roman = ["I", "II", "III"];
 const siteOrigin = Astro.site?.href ?? "https://icle-site.diegommrez12.workers.dev/";
 const structuredData = [
   {
@@ -16,7 +25,7 @@ const structuredData = [
     inLanguage: "pt-BR",
     url: siteOrigin,
     description:
-      "Jornada cíclica de estudos para concursos baseada nos pesos do edital, com revisões automáticas, meta semanal e integração com IA via MCP.",
+      "Aplicativo de ciclo de estudos com visual de guilda RPG, revisões espaçadas em 1, 7 e 30 dias, cronômetro offline e integração com IA via MCP.",
     offers: { "@type": "Offer", price: "0", priceCurrency: "BRL" },
   },
   {
@@ -32,127 +41,534 @@ const structuredData = [
 ---
 
 <Base
-  title="Icle: jornada de estudos para concurso"
-  description="Monte uma jornada de estudos pelos pesos do edital, saiba o próximo bloco e acompanhe revisões e a meta da semana. Grátis, no celular e no navegador."
+  title="Icle: ciclo de estudos em forma de jornada"
+  description="Monte um ciclo de estudos pelo peso de cada matéria com revisões em 1, 7 e 30 dias, contratos diários, mascote axolote e conexão com IA via MCP."
+  isLanding
 >
   <Fragment slot="head">
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </Fragment>
-  <main class="wrap">
-    <div class="sheet hero">
-      <div>
-        <h1>Seu edital tem 12 matérias. Hoje você estuda qual?</h1>
-        <p class="lead">
-          O Icle monta uma jornada de estudos pelos pesos do edital e mostra o próximo bloco. Faltou um dia? A
-          jornada espera por você.
-        </p>
-        <a class="btn big" href={ctaUrl}>{waitlist ? "Quero ser avisado" : "Começar minha jornada"}</a>
-        <p class="trust">
-          {waitlist ? "Em breve · " : ""}Grátis · sem cartão · no celular e no navegador · software livre
-        </p>
-      </div>
-      <div class="mascot" aria-hidden="true">
-        <img src="/axolote.svg" alt="" width="200" height="210" />
-        <img src="/capelo.svg" alt="" width="200" height="210" />
+
+  <!-- Símbolos vetoriais oficiais do design system Guilda de Pergaminho -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="g-shield" viewBox="0 0 46 52">
+      <path
+        d="M23 3l19 6v15c0 13-8 21-19 25C12 45 4 37 4 24V9Z"
+        stroke="#5b3b33"
+        stroke-width="2.5"
+        stroke-linejoin="round"
+      />
+      <path d="M23 8l14 4.5V24c0 10-6 16-14 19.5" fill="rgba(255,255,255,.2)" stroke="none" />
+    </symbol>
+    <symbol id="g-star" viewBox="0 0 24 24">
+      <path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1-4.5-4.3 6.1-.8Z" />
+    </symbol>
+    <symbol id="g-check" viewBox="0 0 24 24">
+      <path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+    </symbol>
+    <symbol id="g-lock" viewBox="0 0 24 24">
+      <path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" />
+      <rect x="5" y="10" width="14" height="10" rx="2" />
+      <circle cx="12" cy="15" r="1.4" fill="#5b3b33" stroke="none" />
+    </symbol>
+    <symbol id="g-coin" viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9" />
+      <circle cx="12" cy="12" r="5" />
+    </symbol>
+    <symbol id="g-flame" viewBox="0 0 24 24">
+      <path d="M12 3c3 4 5 6 5 9.5a5 5 0 0 1-10 0c0-2 1-3 2-5 .8 1.5 1.6 1.8 2-.2.3-1.6.3-2.8 1-4.3Z" />
+    </symbol>
+    <symbol id="g-glass" viewBox="0 0 24 24">
+      <path d="M6 3h12M6 21h12M7 3c0 5 5 6 5 9s-5 4-5 9M17 3c0 5-5 6-5 9s5 4 5 9" />
+    </symbol>
+  </svg>
+
+  <!-- TELA 1: HERO SPLIT — Ciclo de estudos + Ficha viva da Guilda -->
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap">
+      <div class="hero-text grid hero-split">
+        <div class="hero-copy span-6">
+          <p class="hero-notice-tag">
+            <i aria-hidden="true"></i>
+            {waitlist ? "Em breve · Lista de espera aberta · Código aberto" : "Código aberto · Navegador e Android"}
+          </p>
+          <h1 id="hero-h">Ciclo de estudos em forma de jornada</h1>
+          <p class="t-lead">
+            O Icle distribui suas horas pelo peso de cada matéria e agenda revisões em 1, 7 e 30 dias. Faltou um dia, o próximo bloco espera por você.
+          </p>
+          <div class="btn-row">
+            <a class="btn btn--primary" href={waitlist ? "#lista" : ctaUrl}>
+              {primaryAction}
+              <svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true">
+                <path class="m-arrow__stem" d="M1 6h8" />
+                <path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5" />
+              </svg>
+            </a>
+            <a class="btn btn--secondary" href="#jornada">Ver a jornada</a>
+          </div>
+          <dl class="hero-facts">
+            <div>
+              <dt>Revisões</dt>
+              <dd>1, 7 e 30 dias</dd>
+            </div>
+            <div>
+              <dt>Recompensa</dt>
+              <dd>+1 XP por minuto</dd>
+            </div>
+            <div>
+              <dt>{waitlist ? "Lançamento" : "Acesso"}</dt>
+              <dd>{waitlist ? "Grátis na abertura" : "Grátis, sem cartão"}</dd>
+            </div>
+          </dl>
+        </div>
+
+        <div
+          class="hero-visual span-6 start-7"
+          data-enter-media
+          role="img"
+          aria-label="Quadro da guilda do Icle mostrando o mascote axolote de capelo, barra de XP em ouro e o bloco atual da jornada pronto para estudar"
+        >
+          <div class="ui g-sheet guild-hero-board" aria-hidden="true">
+            <div class="g-hang">
+              <svg class="g-ribbon-svg" viewBox="0 0 224 38">
+                <polygon points="2,2 222,2 208,19 222,36 2,36 16,19" fill="#3f7379" stroke="#5b3b33" stroke-width="2.2" stroke-linejoin="round" />
+                <text x="112" y="26" text-anchor="middle" fill="#f8eedb">Jornada · Volta III</text>
+              </svg>
+            </div>
+
+            <div class="guild-player">
+              <div class="g-portrait g-portrait--idle">
+                <img src="/art/axolote-rosa-estudando.svg" alt="" width="200" height="210" />
+                <img src="/art/chapeu-capelo.svg" alt="" width="200" height="210" />
+              </div>
+              <div class="guild-player__meta">
+                <div class="guild-player__head">
+                  <span class="guild-player__name">Estudioso · Nível 12</span>
+                  <span class="guild-player__rank">Volta 3</span>
+                </div>
+                <div class="g-xp"><i style="width: 78%"></i></div>
+                <div class="guild-player__xprow">
+                  <span>1.240 XP</span>
+                  <span>Faltam 260 para Erudito</span>
+                </div>
+                <div class="guild-player__res">
+                  <span class="g-tag g-tag--gold">
+                    <svg class="g-ic" style="fill: var(--rose)"><use href="#g-flame" /></svg>
+                    4 semanas na meta
+                  </span>
+                  <span class="g-tag">
+                    <svg class="g-ic"><use href="#g-glass" /></svg>
+                    14h de 20h
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div class="guild-hero-cards">
+              <div class="g-bcard g-bcard--done">
+                <span class="g-bcard__num">II</span>
+                <svg class="g-shield" style="fill: var(--teal)">
+                  <use href="#g-shield" />
+                  <text x="23" y="33" text-anchor="middle">PT</text>
+                </svg>
+                <span class="g-bcard__name">Português</span>
+                <span class="g-bcard__topic">Crase e concordância</span>
+                <div class="g-bcard__foot">
+                  <svg class="g-stamp-svg" viewBox="0 0 108 36">
+                    <g transform="rotate(-5 54 18)">
+                      <rect x="6" y="5" width="96" height="26" rx="4" fill="none" stroke="#4c6a3c" stroke-width="2.2" />
+                      <text x="54" y="25" text-anchor="middle">Concluída</text>
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="g-bcard g-bcard--now">
+                <span class="g-bcard__num">III</span>
+                <svg class="g-shield" style="fill: var(--rose)">
+                  <use href="#g-shield" />
+                  <text x="23" y="33" text-anchor="middle">CO</text>
+                </svg>
+                <span class="g-bcard__name">Constitucional</span>
+                <span class="g-bcard__topic">Controle concentrado</span>
+                <div class="g-bcard__foot">
+                  <span class="g-tag">45 min</span>
+                  <span class="g-tag g-tag--gold">+90 XP</span>
+                </div>
+                <span class="guild-hero-action">Partir</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
+  </section>
 
-    <section>
-      <div class="sheet">
-        <div class="hang ol"><h2 class="ribbon maroon">Por que o cronograma quebra</h2></div>
-        <div class="grid3">
-          {
-            pains.map((item) => (
-              <div class="pain">
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </div>
-            ))
-          }
+  <!-- TELA 2: A JORNADA — Tabuleiro completo de cartas da volta + Contratos do dia -->
+  <section class="section bg-halo" id="jornada" aria-labelledby="jornada-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5">
+          <h2 id="jornada-h">Jornada de blocos do Icle</h2>
         </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="sheet">
-        <div class="hang ol"><h2 class="ribbon">Do edital ao primeiro bloco</h2></div>
-        <div class="grid3" style="margin-top: 26px">
-          {
-            steps.map((item, i) => (
-              <div class="card">
-                <span class="num" aria-hidden="true">{roman[i]}</span>
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="sheet">
-        <div class="hang ol"><h2 class="ribbon gold">Estudar vira jogo</h2></div>
-        <p class="center" style="max-width: 60ch; margin: 6px auto 0">
-          Só estudo de verdade dá recompensa. Abrir o app e clicar em botão não rende nada, então o vício é em estudar.
-        </p>
-        <div class="game">
-          {
-            game.map((item) => (
-              <div class="tile">
-                <h3>{item.title}</h3>
-                <p>{item.text}</p>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-    </section>
-
-    <section>
-      <div class="sheet">
-        <div class="hang ol"><h2 class="ribbon">O Oráculo</h2></div>
-        <div class="two">
-          <p>
-            Conecte a IA que você já usa (ChatGPT, Claude, Perplexity ou outra) ao seu estudo. Ela lê como foi sua semana e propõe
-            ajustes de peso, meta e jornada.
+        <div class="span-6 start-7 stack-4">
+          <p class="t-lead muted">
+            Cada carta representa um bloco proporcional ao peso da matéria. Você conclui o bloco atual, destrava o próximo e enfrenta o simulado só se a campanha pedir.
           </p>
-          <p>
-            <strong>Nada muda sem você aprovar.</strong> Cada proposta aparece como antes e depois. O app não cobra pela
-            IA: quem roda o modelo é a sua conta.
-          </p>
+          <p><a class="link" href="#recursos">Ver revisões, métricas e patentes</a></p>
         </div>
       </div>
-    </section>
 
-    <section>
-      <div class="sheet">
-        <div class="hang ol"><h2 class="ribbon gold">Perguntas rápidas</h2></div>
-        {
-          faq.map((item, i) => (
-            <details open={i === 0}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
-            </details>
-          ))
-        }
+      <div
+        class="ui g-sheet guild-table"
+        role="img"
+        aria-label="Tabuleiro da jornada do Icle com quatro cartas de bloco (concluída, atual, próxima e chefe do simulado) e três contratos do dia"
+      >
+        <div class="guild-beam" aria-hidden="true">
+          <span class="guild-res">
+            <svg class="g-ic" style="fill: var(--gold)"><use href="#g-coin" /></svg>
+            <b>1.240</b> XP
+          </span>
+          <span class="guild-res">
+            <svg class="g-ic" style="fill: var(--rose)"><use href="#g-flame" /></svg>
+            <b>4</b> semanas
+          </span>
+          <span class="guild-res">
+            <svg class="g-ic"><use href="#g-glass" /></svg>
+            <b>14h</b> de 20h
+          </span>
+          <span class="guild-beam__title">Campanha ativa · Volta III</span>
+        </div>
+
+        <div class="guild-table__body" aria-hidden="true">
+          <div class="guild-cards-row">
+            {
+              journeyCards.map((card) => (
+                <div class={`g-bcard g-bcard--${card.state}`}>
+                  <span class="g-bcard__num">{card.roman}</span>
+
+                  {card.state === "locked" ? (
+                    <div class="g-bcard__lock">
+                      <svg viewBox="0 0 24 24"><use href="#g-lock" /></svg>
+                    </div>
+                  ) : card.state === "boss" ? (
+                    <img
+                      class="g-bcard__boss-art"
+                      src="/art/chefe-ameacando.svg"
+                      alt=""
+                      width="58"
+                      height="61"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <svg class="g-shield" style={`fill: ${card.color}`}>
+                      <use href="#g-shield" />
+                      <text x="23" y="33" text-anchor="middle">{card.code}</text>
+                    </svg>
+                  )}
+
+                  <span class="g-bcard__name">{card.subject}</span>
+                  <span class="g-bcard__topic">{card.topic}</span>
+
+                  <div class="g-bcard__foot">
+                    {card.state === "done" ? (
+                      <svg class="g-stamp-svg" viewBox="0 0 108 36">
+                        <g transform="rotate(-5 54 18)">
+                          <rect x="6" y="5" width="96" height="26" rx="4" fill="none" stroke="#4c6a3c" stroke-width="2.2" />
+                          <text x="54" y="25" text-anchor="middle">Concluída</text>
+                        </g>
+                      </svg>
+                    ) : (
+                      <Fragment>
+                        <span class="g-tag">{card.minutes}</span>
+                        <span class="g-tag g-tag--gold">{card.xp}</span>
+                      </Fragment>
+                    )}
+                  </div>
+                </div>
+              ))
+            }
+          </div>
+
+          <div class="guild-contracts">
+            <div class="guild-contracts__head">
+              <h3>Contratos do dia</h3>
+              <span>1 de 3</span>
+            </div>
+            {
+              dailyContracts.map((c) => (
+                <div class={c.done ? "g-contract g-contract--ok" : "g-contract"}>
+                  <span class="g-contract__box">
+                    {c.done && (
+                      <svg class="g-ic" viewBox="0 0 24 24"><use href="#g-check" /></svg>
+                    )}
+                  </span>
+                  <span class="g-contract__text">{c.text}</span>
+                  <span class="g-tag g-tag--gold">{c.xp}</span>
+                </div>
+              ))
+            }
+          </div>
+        </div>
       </div>
-    </section>
+    </div>
+  </section>
 
-    {
-      waitlist ? (
-        <section>
-          <Waitlist />
-        </section>
-      ) : (
-        <section class="center closing">
-          <h2>A jornada espera por você</h2>
-          <p>Seu próximo bloco está a três passos.</p>
-          <a class="btn big gold" href={ctaUrl}>
-            Começar minha jornada
-          </a>
-        </section>
-      )
-    }
-  </main>
+  <!-- TELAS 3-4: RECURSOS DA GUILDA (2x2 em duas telas via .g2) -->
+  <section class="section g2" id="recursos" aria-labelledby="recursos-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="recursos-h">
+            Feito para durar meses. <span class="muted">Revisões, meta e patentes reais.</span>
+          </h2>
+        </div>
+
+        <div class="grid">
+          <article class="guild-fcard span-6">
+            <h3>Agenda revisões em 1, 7 e 30 dias</h3>
+            <p>O primeiro estudo de cada assunto já entra na fila de revisão, com bônus de 20 XP quando feita no prazo.</p>
+            <div
+              class="ui guild-fpanel"
+              role="img"
+              aria-label="Fila de revisões agendadas para 1, 7 e 30 dias com selos de prazo e recompensa em XP"
+            >
+              <div class="g-reviews" aria-hidden="true">
+                {
+                  reviewQueue.map((item) => (
+                    <div class="g-review-row">
+                      <span class="g-review-row__sigil" style={`background: ${item.color}`}>
+                        {item.code}
+                      </span>
+                      <div class="g-review-row__info">
+                        <b>{item.subject}</b>
+                        <span>{item.topic}</span>
+                      </div>
+                      <div class="g-review-row__right">
+                        <span class={item.overdue ? "g-tag g-tag--rose" : "g-tag"}>{item.due}</span>
+                        <span class="g-tag g-tag--gold">{item.xp}</span>
+                      </div>
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+          </article>
+
+          <article class="guild-fcard span-6">
+            <h3>Mede sua semana nas últimas 6 semanas</h3>
+            <p>Cada semana guarda o retrato da própria meta e mostra o aproveitamento real por matéria sem perder histórico.</p>
+            <div
+              class="ui guild-fpanel"
+              role="img"
+              aria-label="Gráfico semanal de horas estudadas mostrando 14 horas de 20 horas e 78 por cento de acertos nas últimas 6 semanas"
+            >
+              <div aria-hidden="true">
+                <div class="g-week-head">
+                  <div>
+                    <span class="g-week-head__big">14h05</span>
+                    <span class="g-week-head__sub"> de 20h na semana</span>
+                  </div>
+                  <span class="g-tag g-tag--gold">78% em 6 semanas</span>
+                </div>
+                <div class="g-bars">
+                  {
+                    weekBars.map((bar) => (
+                      <div class="g-bar">
+                        <span class="g-bar__val">{bar.hours}</span>
+                        <div class="g-bar__track">
+                          <div class="g-bar__fill" style={`height: ${bar.pct}%; background: ${bar.color}`} />
+                        </div>
+                        <span class="g-bar__day">{bar.day}</span>
+                      </div>
+                    ))
+                  }
+                </div>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="guild-fcard span-6">
+          <h3>Atende concursos, ENEM, código e idiomas</h3>
+          <p>Comece de modelos prontos ou monte sua campanha do zero, escolhendo teoria, prática, questões e revisão.</p>
+          <div
+            class="ui guild-fpanel"
+            role="img"
+            aria-label="Brasões e estrelas de matérias para Concursos, ENEM, Código e Idiomas"
+          >
+            <div aria-hidden="true">
+              <div class="g-attrs">
+                {
+                  subjectAttributes.map((attr) => (
+                    <div class="g-attr">
+                      <div class="g-attr__frame" style={`background: ${attr.color}`}>
+                        <svg class="g-shield" style={`fill: ${attr.color}`}>
+                          <use href="#g-shield" />
+                          <text x="23" y="33" text-anchor="middle">{attr.code}</text>
+                        </svg>
+                      </div>
+                      <span class="g-attr__plate">{attr.name}</span>
+                      <div class="g-stars">
+                        {[1, 2, 3, 4, 5].map((n) => (
+                          <svg class={n <= attr.stars ? "is-on" : ""} viewBox="0 0 24 24">
+                            <use href="#g-star" />
+                          </svg>
+                        ))}
+                      </div>
+                      <small class="g-attr__meta">{attr.meta}</small>
+                    </div>
+                  ))
+                }
+              </div>
+              <div class="g-modes">
+                <span class="g-tag">Teoria</span>
+                <span class="g-tag">Prática</span>
+                <span class="g-tag">Questões</span>
+                <span class="g-tag">Revisão</span>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="guild-fcard span-6">
+          <h3>Recompensa apenas estudo registrado</h3>
+          <p>Sem clique vazio: cada minuto rende 1 XP, cada acerto vale 2 XP e o mascote desbloqueia chapéus e skins reais.</p>
+          <div
+            class="ui guild-fpanel"
+            role="img"
+            aria-label="Três retratos do mascote axolote nas patentes Aprendiz com capelo, Mestre com chapéu de mago e Lenda com coroa"
+          >
+            <div class="g-ranks" aria-hidden="true">
+              {
+                rankGallery.map((item) => (
+                  <div class="g-rank-card">
+                    <div class="g-portrait">
+                      <img src={item.body} alt="" width="200" height="210" loading="lazy" />
+                      <img src={item.hat} alt="" width="200" height="210" loading="lazy" />
+                    </div>
+                    <svg class="g-pennant-svg" viewBox="0 0 112 34">
+                      <polygon points="2,2 110,2 110,31 56,23 2,31" fill="#f8eedb" stroke="#5b3b33" stroke-width="2.2" stroke-linejoin="round" />
+                      <text x="56" y="19" text-anchor="middle">{item.rank}</text>
+                    </svg>
+                    <small>{item.level}</small>
+                  </div>
+                ))
+              }
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA 5: SALA DO ORÁCULO (banda escura + momento iris-opens + diagrama MCP real) -->
+  <section
+    class="section ground-inverse"
+    id="oraculo"
+    data-moment="iris-opens"
+    data-moment-opts='{"from":"base"}'
+    aria-labelledby="oraculo-h"
+  >
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <div>
+            <span class="oracle-tag">Oráculo · MCP</span>
+            <h2 id="oraculo-h">Conecte sua IA ao seu estudo</h2>
+          </div>
+          <p class="t-lead muted">
+            Ligue Claude, ChatGPT, Perplexity ou Gemini à sua conta via MCP. A IA lê como foi sua semana e envia propostas de ajuste em prévia.
+          </p>
+          <ul class="oracle-facts">
+            {oracleFacts.map((fact) => <li>{fact}</li>)}
+          </ul>
+          <p><a class="link" href="#faq">Ler perguntas sobre privacidade</a></p>
+        </div>
+
+        <div class="frame frame--split span-6 start-7">
+          <div class="dg" data-diagram data-icon-base="/assets/icons">
+            <script is:inline type="application/json" set:html={JSON.stringify(oracleDiagramSpec)} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA 6: PERGUNTAS ABERTAS (seção calma antes da lista e rodapé escuro) -->
+  <section class="section bg-dots" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5 stack-4">
+          <h2 id="faq-h">Perguntas sobre o Icle (FAQ)</h2>
+          <p class="t-lead muted">
+            Gratuidade, uso sem internet, tipos de estudo atendidos e controle total sobre os seus dados.
+          </p>
+          <p><a class="link" href="/privacidade/">Ler política de privacidade</a></p>
+        </div>
+        <div class="faq span-6 start-7">
+          {
+            faq.map((item) => (
+              <div class="faq__item">
+                <h3>{item.q}</h3>
+                <p>{item.a}</p>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA 7: LISTA DE ESPERA (ativa antes do lançamento) -->
+  {
+    waitlist && (
+      <section class="section" id="lista" aria-labelledby="lista-h">
+        <div class="wrap">
+          <div class="grid">
+            <div class="span-5 stack-4">
+              <h2 id="lista-h">Entre na lista de espera</h2>
+              <p class="t-lead">
+                Ainda estamos preparando a abertura do Icle. Deixe seu e-mail para receber o convite assim que a guilda abrir.
+              </p>
+              <div class="ui waitlist-guild-note" role="img" aria-label="Convite da guilda do Icle com o mascote axolote de capelo e os recursos liberados na abertura">
+                <div class="waitlist-guild-note__top" aria-hidden="true">
+                  <div class="g-portrait">
+                    <img src="/art/axolote-rosa-parado.svg" alt="" width="200" height="210" loading="lazy" />
+                    <img src="/art/chapeu-capelo.svg" alt="" width="200" height="210" loading="lazy" />
+                  </div>
+                  <p>Sem spam nem cobrança. Mandamos um único aviso quando as vagas abrirem para navegador e Android.</p>
+                </div>
+                <ul class="waitlist-list" aria-hidden="true">
+                  <li>
+                    <span class="g-contract__box">
+                      <svg class="g-ic" viewBox="0 0 24 24"><use href="#g-check" /></svg>
+                    </span>
+                    <span>Ciclo proporcional por peso com revisões em 1, 7 e 30 dias.</span>
+                  </li>
+                  <li>
+                    <span class="g-contract__box">
+                      <svg class="g-ic" viewBox="0 0 24 24"><use href="#g-check" /></svg>
+                    </span>
+                    <span>Campanhas para concursos, ENEM, faculdade, código e idiomas.</span>
+                  </li>
+                  <li>
+                    <span class="g-contract__box">
+                      <svg class="g-ic" viewBox="0 0 24 24"><use href="#g-check" /></svg>
+                    </span>
+                    <span>Modo offline e conexão com sua IA pelo Oráculo MCP.</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="span-6 start-7">
+              <Waitlist />
+            </div>
+          </div>
+        </div>
+      </section>
+    )
+  }
 </Base>
