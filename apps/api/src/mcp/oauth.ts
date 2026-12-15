@@ -10,11 +10,12 @@ import { jsonBody } from "../http/validate";
 
 /** Escopos que uma IA pode pedir. Ler o contexto e propor; nunca escrever direto. */
 export const SCOPES = ["estudo:ler", "estudo:propor"] as const;
-const DEFAULT_SCOPES = ["estudo:ler"] as const;
+const FALLBACK_UNKNOWN_SCOPES = ["estudo:ler"] as const;
 
 const allowedScopes = (requested: string[]) => {
+  if (requested.length === 0) return [...SCOPES];
   const valid = requested.filter((s) => (SCOPES as readonly string[]).includes(s));
-  return valid.length ? valid : [...DEFAULT_SCOPES];
+  return valid.length ? valid : [...FALLBACK_UNKNOWN_SCOPES];
 };
 
 const helpers = (env: AppEnv) => (env as AppEnv & { OAUTH_PROVIDER: OAuthHelpers }).OAUTH_PROVIDER;

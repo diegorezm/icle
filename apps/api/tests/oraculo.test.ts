@@ -139,6 +139,17 @@ async function mcp(token: string, method: string, params: unknown = {}) {
 }
 
 describe("Oráculo por MCP", () => {
+  it("anuncia escopos de leitura e proposta nos metadados do recurso protegido e no desafio 401", async () => {
+    const metadata = await fetchWorker("/.well-known/oauth-protected-resource/mcp");
+    expect(metadata.status).toBe(200);
+    const body = (await metadata.json()) as { scopes_supported?: string[] };
+    expect(body.scopes_supported).toEqual(["estudo:ler", "estudo:propor"]);
+
+    const unauthorized = await fetchWorker("/mcp", { method: "POST" });
+    expect(unauthorized.status).toBe(401);
+    expect(unauthorized.headers.get("www-authenticate")).toContain('scope="estudo:ler estudo:propor"');
+  });
+
   it("conecta por OAuth, lê o contexto e propõe sem alterar os dados", async () => {
     const student = await studentWithExam();
     const token = await connect(student.cookie);
@@ -388,7 +399,30 @@ describe("Oráculo sem aceite dos termos", () => {
 });
 
 describe("hardening OAuth e exclusão de conta", () => {
-  it("escopo vazio ou desconhecido recebe apenas leitura (estudo:ler)", async () => {
+  it("escopo omitido pede todas as permissões do Oráculo (ler e propor)", async () => {
+    const student = await studentWithExam();
+    const registered = await fetchWorker("/oauth/register", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ redirect_uris: [REDIRECT], client_name: "T3 Code", token_endpoint_auth_method: "none" }),
+    });
+    const { client_id } = (await registered.json()) as { client_id: string };
+    const verifier = b64url(crypto.getRandomValues(new Uint8Array(32)).buffer);
+    const challenge = b64url(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier)));
+    const query = new URLSearchParams({
+      response_type: "code",
+      client_id,
+      redirect_uri: REDIRECT,
+      code_challenge: challenge,
+      code_challenge_method: "S256",
+      resource: `${ORIGIN}/mcp`,
+    });
+    const authorize = await fetchWorker(`/authorize?${query}`, { headers: { cookie: student.cookie } });
+    const consentUrl = new URL(authorize.headers.get("location")!, ORIGIN);
+    expect(consentUrl.searchParams.get("escopos")).toBe("estudo:ler estudo:propor");
+  });
+
+  it("escopo desconhecido recebe apenas leitura (estudo:ler)", async () => {
     const student = await studentWithExam();
     const registered = await fetchWorker("/oauth/register", {
       method: "POST",
