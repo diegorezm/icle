@@ -1,25 +1,8 @@
 import { z } from "zod";
-import { type AppData, isDateKey, SKINS } from "@icle/domain";
+import { isDateKey, SKINS, STUDY_KINDS, STUDY_TYPES } from "@icle/domain";
+import { SETTINGS_ID, type TableName } from "./meta";
 
-/**
- * Tabelas sincronizadas, na ordem pais antes dos filhos. Inserções seguem
- * esta ordem; exclusões seguem a ordem inversa.
- */
-export const TABLES = [
-  "userSettings",
-  "exams",
-  "subjects",
-  "topics",
-  "cycleItems",
-  "studySessions",
-  "reviews",
-  "weekTargets",
-  "mockExams",
-] as const;
-export type TableName = (typeof TABLES)[number];
-
-/** Id fixo da linha de preferências no protocolo; o servidor usa o id do usuário. */
-export const SETTINGS_ID = "me";
+export { collectionOf, type Row, SETTINGS_ID, settingsRow, TABLES, type TableName } from "./meta";
 
 const id = z.string().min(1).max(64);
 const text = (max = 1024) => z.string().max(max);
@@ -48,6 +31,8 @@ export const rowSchemas = {
     role: text(),
     board: optional(text()),
     examDate: optional(date),
+    kind: optional(z.enum(STUDY_KINDS)),
+    mockExamsEnabled: optional(z.boolean()),
     hoursPerWeek: z.number().min(0).max(112),
     createdAt: date,
     cyclePosition: count,
@@ -86,7 +71,7 @@ export const rowSchemas = {
       subjectId: id,
       topicId: id,
       cycleItemId: optional(id),
-      type: z.enum(["Teoria", "Questões", "Revisão"]),
+      type: z.enum(STUDY_TYPES),
       minutes: z.number().int().min(1).max(24 * 60),
       date,
       questions: optional(count),
@@ -135,25 +120,3 @@ export const rowSchemas = {
       .max(100),
   }),
 } satisfies Record<TableName, z.ZodType>;
-
-export type Row<T extends TableName = TableName> = z.infer<(typeof rowSchemas)[T]>;
-
-/** Coleção do `AppData` que guarda cada tabela (as preferências ficam soltas). */
-export const collectionOf = {
-  exams: "exams",
-  subjects: "subjects",
-  topics: "topics",
-  cycleItems: "cycle",
-  studySessions: "sessions",
-  reviews: "reviews",
-  weekTargets: "weekTargets",
-  mockExams: "mockExams",
-} as const satisfies Record<Exclude<TableName, "userSettings">, keyof AppData>;
-
-export const settingsRow = (data: AppData): Row<"userSettings"> => ({
-  id: SETTINGS_ID,
-  activeExamId: data.activeExamId,
-  reviewOffsets: data.reviewOffsets,
-  skin: data.skin,
-  seenCelebrations: data.seenCelebrations,
-});

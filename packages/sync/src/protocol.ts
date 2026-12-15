@@ -1,15 +1,18 @@
 import { z } from "zod";
-import { type Row, TABLES, type TableName } from "./tables";
+import { MAX_BATCH, TABLES } from "./meta";
 
-/**
- * Uma alteração em uma linha. `id` identifica a mutação (idempotência):
- * reenviar a mesma mutação não aplica nada duas vezes.
- */
-export type Mutation =
-  | { id: string; table: TableName; op: "upsert"; rowId: string; row: Row }
-  | { id: string; table: TableName; op: "delete"; rowId: string };
-
-export const MAX_BATCH = 200;
+export {
+  MAX_BATCH,
+  type Mutation,
+  OfflineError,
+  type PulledRow,
+  type PullResponse,
+  type PushRequest,
+  type PushResponse,
+  type Rejection,
+  type SyncNotice,
+  type Transport,
+} from "./meta";
 
 /** Envelope validado no servidor; a linha é validada depois, pela tabela. */
 export const PushRequestSchema = z.strictObject({
@@ -25,46 +28,3 @@ export const PushRequestSchema = z.strictObject({
     )
     .max(MAX_BATCH),
 });
-export type PushRequest = { mutations: Mutation[] };
-
-export type Rejection = { id: string; reason: string };
-
-export type PushResponse = {
-  /** Mutações aplicadas agora ou já aplicadas antes. */
-  accepted: string[];
-  /** Mutações recusadas, com o motivo para mostrar ao estudante. */
-  rejected: Rejection[];
-  /** Última versão do usuário depois do push. */
-  version: number;
-};
-
-export type PulledRow = {
-  table: TableName;
-  row: Row;
-  deleted: boolean;
-  version: number;
-};
-
-export type PullResponse = {
-  changes: PulledRow[];
-  /** Cursor para o próximo pull. */
-  version: number;
-  /** Há mais mudanças além desta página. */
-  hasMore: boolean;
-};
-
-/** Aviso enviado pelo WebSocket quando outro aparelho grava algo. */
-export type SyncNotice = { type: "version"; version: number };
-
-/** Rede. Deve lançar `OfflineError` quando não há conexão. */
-export type Transport = {
-  push(request: PushRequest): Promise<PushResponse>;
-  pull(since: number): Promise<PullResponse>;
-};
-
-export class OfflineError extends Error {
-  constructor(cause?: unknown) {
-    super("Sem conexão.", { cause });
-    this.name = "OfflineError";
-  }
-}

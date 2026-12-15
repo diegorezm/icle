@@ -4,11 +4,12 @@ import {
   createSeed,
   deleteSession,
   emptyData,
+  exportJson,
   recordSession,
   removeExam,
   startExam,
 } from "@icle/domain";
-import { dataFromRows, diffData, OfflineError, orderBatch, rowSchemas, TABLES } from "../src";
+import { dataFromRows, diffData, OfflineError, orderBatch, parseBackupJson, rowSchemas, TABLES } from "../src";
 import { memoryStorage, SyncClient } from "../src/clientEntry";
 import { fakeServer } from "./fakeServer";
 
@@ -315,5 +316,33 @@ describe("cliente de sync", () => {
       { table: "exams", row: { ...exam, name: "Antigo" }, deleted: false, version: 2 },
     ]);
     expect(rebuilt.exams[0].name).toBe("Mais novo");
+  });
+
+  it("valida campanha com kind, mockExamsEnabled e sessão do tipo Prática", () => {
+    const created = startExam(emptyData(), {
+      name: "Inglês",
+      kind: "general",
+      mockExamsEnabled: false,
+      hoursPerWeek: 8,
+      subjects: [{ name: "Escuta", weight: 2, topics: ["Podcasts"] }],
+    });
+    const topic = created.topics[0];
+    const studied = recordSession(created, {
+      examId: created.activeExamId!,
+      subjectId: topic.subjectId,
+      topicId: topic.id,
+      type: "Prática",
+      minutes: 25,
+    });
+    const mutations = diffData(emptyData(), studied);
+    for (const m of mutations) {
+      if (m.op === "upsert") expect(rowSchemas[m.table].safeParse(m.row).success).toBe(true);
+    }
+    const backup = exportJson(studied);
+    const restored = parseBackupJson(backup);
+    expect(restored.exams).toEqual(studied.exams);
+    expect(restored.sessions).toEqual(studied.sessions);
+    expect(restored.reviews).toEqual(studied.reviews);
+    expect(() => parseBackupJson({ formato: "outro" })).toThrow(/Arquivo inválido/);
   });
 });

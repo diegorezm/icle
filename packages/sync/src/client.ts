@@ -9,9 +9,18 @@ import {
   startOfflineExecutor,
 } from "@tanstack/offline-transactions";
 import { cleanRow, diffData, orderBatch } from "./diff";
-import { MAX_BATCH, type Mutation, OfflineError, type PullResponse, type Rejection, type Transport } from "./protocol";
+import {
+  MAX_BATCH,
+  type Mutation,
+  OfflineError,
+  type PullResponse,
+  type Rejection,
+  type Row,
+  TABLES,
+  type TableName,
+  type Transport,
+} from "./meta";
 import { assemble, plain } from "./rows";
-import { type Row, TABLES, type TableName } from "./tables";
 
 export type SyncStatus = "idle" | "syncing" | "offline" | "error";
 

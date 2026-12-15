@@ -1,6 +1,5 @@
 import { type AppData, emptyData } from "@icle/domain";
-import type { PulledRow } from "./protocol";
-import { collectionOf, type Row, SETTINGS_ID, type TableName } from "./tables";
+import { collectionOf, type PulledRow, type Row, SETTINGS_ID, type TableName } from "./meta";
 
 type AnyRow = Row & { id: string };
 
