@@ -10,5 +10,8 @@ export const appUrl = (conta: "criar" | "entrar") => `${APP}/?conta=${conta}`;
 /** Destino do convite principal: a lista de espera ou criar conta. */
 export const ctaUrl = waitlist ? "/#lista" : appUrl("criar");
 
+/** Origem da API de lista de espera (vazio = mesma origem, /api/lista-de-espera). */
+export const waitlistApi = import.meta.env.PUBLIC_WAITLIST_API ?? "";
+
 /** Texto único da ação principal em toda a página. */
 export const primaryAction = waitlist ? "Entrar na lista" : "Criar conta grátis";
