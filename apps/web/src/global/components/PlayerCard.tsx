@@ -40,7 +40,7 @@ export function PlayerCard({ view }: { view: PlayerView }) {
             <b className="block truncate text-[14px] font-extrabold">{view.exam.name}</b>
             <span className="text-ink-muted">
               {view.exam.role ? `${view.exam.role} · ` : ""}
-              {view.examCoverage}% do edital
+              {view.examCoverage}% concluído
             </span>
           </span>
           <Icon name="caret" className="ml-auto size-3.5" />
@@ -62,7 +62,7 @@ function ExamPicker({
   onOpenChange: (open: boolean) => void;
 }) {
   return (
-    <BottomSheet open={open} onOpenChange={onOpenChange} title="Concursos" description="Escolha a campanha ativa.">
+    <BottomSheet open={open} onOpenChange={onOpenChange} title="Campanhas" description="Escolha a campanha ativa.">
       <ul className="flex flex-col gap-2">
         {view.exams.map((exam) => {
           const active = exam.id === view.exam?.id;

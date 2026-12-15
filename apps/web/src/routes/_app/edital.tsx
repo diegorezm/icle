@@ -1,4 +1,7 @@
-import { SyllabusPage } from "@features/edital";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-export const Route = createFileRoute("/_app/edital")({ component: SyllabusPage });
+export const Route = createFileRoute("/_app/edital")({
+  beforeLoad: () => {
+    throw redirect({ to: "/materias", replace: true });
+  },
+});

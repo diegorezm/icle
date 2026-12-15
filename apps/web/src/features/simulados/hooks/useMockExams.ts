@@ -2,6 +2,7 @@ import {
   bossDefeated,
   celebrationsBetween,
   deleteMockExam,
+  examUsesMockExams,
   isDateKey,
   levelInfo,
   markCelebrationsSeen,
@@ -10,6 +11,7 @@ import {
   recordMockExam,
   subjectsInOrder,
   today,
+  updateExam,
 } from "@icle/domain";
 import { celebrationStore } from "@global/celebrations/celebrationStore";
 import { useStoreActions, useStudyData } from "@global/store/useStore";
@@ -40,6 +42,7 @@ export function useMockExams() {
     const boss: "waiting" | "threat" | "defeated" =
       laps === 0 ? "waiting" : bossDefeated(data, exam.id, laps) ? "defeated" : "threat";
     return {
+      usesMockExams: examUsesMockExams(exam),
       laps,
       boss,
       subjects: subjectsInOrder(data, exam.id).map((s) => ({ id: s.id, name: s.name })),
@@ -97,6 +100,7 @@ export function useMockExams() {
 
   return {
     view,
+    enableMockExams: () => exam && update((d) => updateExam(d, exam.id, { mockExamsEnabled: true })),
     registering,
     setRegistering: (open: boolean) => {
       if (open) setDate(today());

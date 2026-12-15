@@ -1,26 +1,36 @@
-import { Button, Field, IconButton, ListRow, Stamp } from "@icle/ui";
+import { Button, Chip, Field, IconButton, ListRow, Stamp } from "@icle/ui";
 import clsx from "clsx";
 import { type FormEvent, useState } from "react";
 import type { Syllabus } from "../hooks/useSyllabus";
 
 type View = NonNullable<Syllabus["view"]>;
+type TopicFilter = "all" | "pending" | "studied";
+type WeightsDraft = { weight: string; questions: string; points: string };
 
-/** Matéria escolhida: peso e árvore de assuntos. */
+/** Matéria escolhida: prioridade/peso e árvore de assuntos. */
 export function SubjectPanel({ view, syllabus }: { view: View; syllabus: Syllabus }) {
   const subject = view.current!;
-  const [weights, setWeights] = useState({
+  const [weightsDraft, setWeightsDraft] = useState<WeightsDraft | null>(null);
+  const weights: WeightsDraft = weightsDraft ?? {
+    weight: subject.directWeight ? String(subject.directWeight) : "",
     questions: subject.questions ? String(subject.questions) : "",
     points: subject.pointsPerQuestion ? String(subject.pointsPerQuestion) : "",
-    weight: subject.directWeight ? String(subject.directWeight) : "",
-  });
+  };
+
   const [newTopic, setNewTopic] = useState("");
   const [filter, setFilter] = useState("");
+  const [statusFilter, setStatusFilter] = useState<TopicFilter>("all");
   const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
   const [childOf, setChildOf] = useState<string | null>(null);
+
   const query = filter.trim().toLocaleLowerCase("pt-BR");
-  const visibleTopics = query
-    ? view.topics.filter((t) => t.name.toLocaleLowerCase("pt-BR").includes(query))
-    : view.topics;
+  const visibleTopics = view.topics.filter((t) => {
+    if (statusFilter === "pending" && t.studied) return false;
+    if (statusFilter === "studied" && !t.studied) return false;
+    if (query && !t.name.toLocaleLowerCase("pt-BR").includes(query)) return false;
+    return true;
+  });
+
   const siblingPos = new Map<string, { pos: number; total: number }>();
   const siblingsByParent = new Map<string, string[]>();
   for (const t of view.topics) {
@@ -39,30 +49,89 @@ export function SubjectPanel({ view, syllabus }: { view: View; syllabus: Syllabu
     const w = Number(weights.weight);
     if (w > 0) syllabus.saveSubject(subject.id, { weight: w });
     else if (q > 0) syllabus.saveSubject(subject.id, { questions: q, pointsPerQuestion: p > 0 ? p : 1 });
+    setWeightsDraft(null);
   };
+
   const submitTopic = (event: FormEvent) => {
     event.preventDefault();
     syllabus.addTopic(subject.id, newTopic, childOf ?? undefined);
     setNewTopic("");
   };
 
+  const studiedCount = view.topics.filter((t) => t.studied).length;
+  const pendingCount = view.topics.length - studiedCount;
+
   return (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-3 gap-2">
-        <Field label="Questões" type="number" min={0} value={weights.questions} onChange={(e) => setWeights({ ...weights, questions: e.target.value, weight: "" })} onBlur={saveWeights} />
-        <Field label="Pontos cada" type="number" min={0} step="0.5" value={weights.points} onChange={(e) => setWeights({ ...weights, points: e.target.value, weight: "" })} onBlur={saveWeights} />
-        <Field label="Ou peso" type="number" min={0} value={weights.weight} onChange={(e) => setWeights({ questions: "", points: "", weight: e.target.value })} onBlur={saveWeights} />
-      </div>
-      <p className="text-xs text-ink-muted">Peso efetivo: {subject.weight}. Ele decide quanto tempo a matéria ganha na jornada.</p>
-      {view.topics.length > 5 && (
+      <div className="grid gap-2 sm:grid-cols-[minmax(0,220px)_1fr] sm:items-end">
         <Field
-          label="Filtrar assuntos"
-          type="search"
-          placeholder="Buscar por nome..."
-          value={filter}
-          onChange={(e) => setFilter(e.target.value)}
+          label="Peso / Prioridade"
+          type="number"
+          min={1}
+          placeholder={String(subject.weight)}
+          value={weights.weight}
+          onChange={(e) => setWeightsDraft({ weight: e.target.value, questions: "", points: "" })}
+          onBlur={saveWeights}
         />
+        <p className="text-xs text-ink-muted sm:pb-2">
+          Peso efetivo: <b>{subject.weight}</b>. Quanto maior o peso, mais tempo a matéria ganha na jornada.
+        </p>
+      </div>
+
+      <details
+        open={Boolean(subject.questions)}
+        className="rounded-control border-2 border-rule bg-paper-sunken px-3 py-2"
+      >
+        <summary className="cursor-pointer text-xs font-extrabold text-ink-muted">
+          Calcular por questões da prova (opcional)
+        </summary>
+        <div className="mt-2 grid grid-cols-2 gap-2">
+          <Field
+            label="Questões"
+            type="number"
+            min={0}
+            value={weights.questions}
+            onChange={(e) => setWeightsDraft({ ...weights, questions: e.target.value, weight: "" })}
+            onBlur={saveWeights}
+          />
+          <Field
+            label="Pontos cada"
+            type="number"
+            min={0}
+            step="0.5"
+            value={weights.points}
+            onChange={(e) => setWeightsDraft({ ...weights, points: e.target.value, weight: "" })}
+            onBlur={saveWeights}
+          />
+        </div>
+      </details>
+
+      {view.topics.length > 0 && (
+        <div className="flex flex-wrap items-end justify-between gap-2">
+          <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filtrar por situação">
+            <Chip pressed={statusFilter === "all"} onClick={() => setStatusFilter("all")}>
+              Todos ({view.topics.length})
+            </Chip>
+            <Chip pressed={statusFilter === "pending"} onClick={() => setStatusFilter("pending")}>
+              Pendentes ({pendingCount})
+            </Chip>
+            <Chip pressed={statusFilter === "studied"} onClick={() => setStatusFilter("studied")}>
+              Estudados ({studiedCount})
+            </Chip>
+          </div>
+          {view.topics.length > 5 && (
+            <Field
+              label="Buscar assunto"
+              type="search"
+              placeholder="Filtrar por nome..."
+              value={filter}
+              onChange={(e) => setFilter(e.target.value)}
+              className="w-full sm:w-56"
+            />
+          )}
+        </div>
       )}
+
       <div>
         {visibleTopics.map((topic) => {
           const { pos, total } = siblingPos.get(topic.id) ?? { pos: 0, total: 1 };
@@ -115,6 +184,9 @@ export function SubjectPanel({ view, syllabus }: { view: View; syllabus: Syllabu
             </ListRow>
           );
         })}
+        {visibleTopics.length === 0 && view.topics.length > 0 && (
+          <p className="py-3 text-sm text-ink-muted">Nenhum assunto corresponde a esse filtro.</p>
+        )}
       </div>
       <form onSubmit={submitTopic} className="flex items-end gap-2">
         <Field

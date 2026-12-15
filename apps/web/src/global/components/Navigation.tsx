@@ -15,14 +15,18 @@ function usePathname() {
 }
 
 const badgeFor = (entry: NavEntry, dueReviews: number) =>
-  entry.soon ? "em breve" : entry.to === "/revisoes" && dueReviews ? dueReviews : undefined;
+  entry.to === "/revisoes" && dueReviews ? dueReviews : undefined;
+
+const visibleNav = (showMockExams: boolean) =>
+  NAV.filter((entry) => !entry.requiresMockExams || showMockExams);
 
 /** Navegação lateral do desktop, em uma folha abaixo da ficha. */
-export function SideNav({ dueReviews }: { dueReviews: number }) {
+export function SideNav({ dueReviews, showMockExams }: { dueReviews: number; showMockExams: boolean }) {
   const pathname = usePathname();
+  const entries = visibleNav(showMockExams);
   return (
     <nav aria-label="Páginas" className="grid gap-0.5">
-      {NAV.map((entry) => {
+      {entries.map((entry) => {
         const active = isActive(pathname, entry.to);
         return (
           <Link key={entry.to} to={entry.to} className={navItemClass(active)} aria-current={active ? "page" : undefined}>
@@ -43,11 +47,12 @@ export function SideNav({ dueReviews }: { dueReviews: number }) {
 }
 
 /** Barra inferior do celular: cinco placas, Estudar em destaque no centro, e Mais. */
-export function TabBar({ dueReviews }: { dueReviews: number }) {
+export function TabBar({ dueReviews, showMockExams }: { dueReviews: number; showMockExams: boolean }) {
   const pathname = usePathname();
   const [more, setMore] = useState(false);
-  const tabs = NAV.filter((entry) => entry.tab);
-  const rest = NAV.filter((entry) => !entry.tab);
+  const entries = visibleNav(showMockExams);
+  const tabs = entries.filter((entry) => entry.tab);
+  const rest = entries.filter((entry) => !entry.tab);
   const restActive = rest.some((entry) => isActive(pathname, entry.to)) || isActive(pathname, "/conta");
   return (
     <>
@@ -85,7 +90,6 @@ export function TabBar({ dueReviews }: { dueReviews: number }) {
             >
               <Icon name={entry.icon} />
               {entry.label}
-              {"soon" in entry && entry.soon && <span className="ml-auto text-xs font-medium">em breve</span>}
             </Link>
           ))}
         </div>

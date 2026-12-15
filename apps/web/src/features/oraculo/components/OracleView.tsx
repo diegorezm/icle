@@ -76,13 +76,13 @@ export function OracleView({ oracle }: { oracle: Oracle }) {
           Revisar a semana
         </Chip>
         <Chip pressed={oracle.task === "edital"} onClick={() => oracle.setTask("edital")}>
-          Importar edital
+          Importar plano ou edital
         </Chip>
       </div>
       <p className="text-xs text-ink-muted">
         {oracle.task === "semana"
           ? "A IA analisa suas últimas semanas e propõe ajustes de peso, meta ou jornada."
-          : "Anexe o PDF do edital na sua IA junto com o pedido; ela devolve matérias e assuntos."}
+          : "Anexe o edital, ementa, syllabus ou roadmap na sua IA junto com o pedido; ela devolve matérias e assuntos."}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button variant="quiet" disabled={!oracle.hasExam} onClick={() => void oracle.copyPrompt()}>

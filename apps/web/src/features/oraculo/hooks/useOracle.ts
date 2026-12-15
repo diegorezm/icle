@@ -73,9 +73,9 @@ export function useOracle() {
           expires: days <= 1 ? "expira hoje" : `expira em ${days} dias`,
           title:
             proposal.payload.kind === "syllabus"
-              ? `${proposal.author} · importar edital`
+              ? `${proposal.author} · importar plano`
               : proposal.payload.kind === "exam"
-                ? `${proposal.author} · novo concurso`
+                ? `${proposal.author} · nova campanha`
                 : proposal.author,
         };
       }),
@@ -96,7 +96,7 @@ export function useOracle() {
         status === "descartada"
           ? "Proposta descartada."
           : proposal.payload.kind === "exam"
-            ? "Concurso criado. Ele já é o seu concurso ativo."
+            ? "Campanha criada. Ela já é a sua campanha ativa."
             : "Proposta aplicada. A jornada já está atualizada.",
       );
     } catch (e) {
@@ -136,7 +136,7 @@ export function useOracle() {
         reason = review.summary.slice(0, 1000);
       } else {
         payload = { kind: "syllabus", syllabus: parseTaskResponse(syllabusTask, pasted) };
-        reason = "Edital importado pela resposta colada.";
+        reason = "Plano importado pela resposta colada.";
       }
       const { proposal } = await sendJson<{ proposal: Proposal }>("/proposals", "POST", { reason, payload });
       setProposals((list) => [proposal, ...list]);
