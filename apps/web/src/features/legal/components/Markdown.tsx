@@ -41,8 +41,8 @@ export function Markdown({ source }: { source: string }) {
       {blocks.map((block, i) => {
         const lines = block.split("\n");
         const first = lines[0]!;
-        if (first.startsWith("# ")) return <h1 key={i} className="font-title text-display-md">{inline(first.slice(2))}</h1>;
-        if (first.startsWith("## ")) return <h2 key={i} className="mt-3 font-title text-display-sm">{inline(first.slice(3))}</h2>;
+        if (first.startsWith("# ")) return <h1 key={i} className="text-2xl font-extrabold leading-tight">{inline(first.slice(2))}</h1>;
+        if (first.startsWith("## ")) return <h2 key={i} className="mt-3 text-lg font-extrabold leading-tight">{inline(first.slice(3))}</h2>;
         if (first.startsWith("- "))
           return (
             <ul key={i} className="list-disc pl-5">
