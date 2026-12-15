@@ -43,14 +43,14 @@ async function studentWithExam() {
 }
 
 /** Faz o fluxo OAuth inteiro como um cliente MCP faria e devolve o token. */
-async function connect(cookie: string) {
+async function connect(cookie: string, clientName = "Claude") {
   const ip = `203.0.113.${++oauthClientCounter}`;
   const registered = await fetchWorker(
     "/oauth/register",
     {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ redirect_uris: [REDIRECT], client_name: "Claude", token_endpoint_auth_method: "none" }),
+      body: JSON.stringify({ redirect_uris: [REDIRECT], client_name: clientName, token_endpoint_auth_method: "none" }),
     },
     ip,
   );
@@ -78,7 +78,7 @@ async function connect(cookie: string) {
   expect(authorize.status).toBe(302);
   const consentUrl = new URL(authorize.headers.get("location")!, ORIGIN);
   expect(consentUrl.pathname).toBe("/conectar-ia");
-  expect(consentUrl.searchParams.get("cliente")).toBe("Claude");
+  expect(consentUrl.searchParams.get("cliente")).toBe(clientName);
   expect(consentUrl.searchParams.get("escopos")).toBe("estudo:ler estudo:propor");
 
   const consent = await fetchWorker(
@@ -158,6 +158,7 @@ describe("Oráculo por MCP", () => {
     expect(tools.status).toBe(200);
     expect(tools.body.result.tools.map((t: { name: string }) => t.name).sort()).toEqual([
       "contexto_de_estudo",
+      "listar_propostas",
       "propor_alteracoes",
       "propor_concurso",
       "propor_plano",
@@ -245,6 +246,111 @@ describe("Oráculo por MCP", () => {
       "addTopics",
       "setTopicNote",
     ]);
+  });
+
+  it("permite listar e atualizar proposta pendente própria sem duplicar, mas bloqueia de outro cliente/usuário ou já aplicada", async () => {
+    const ana = await studentWithExam();
+    const bia = await studentWithExam();
+    const claudeAna = await connect(ana.cookie, "Claude");
+    const otherClientAna = await connect(ana.cookie, "OutroAgente");
+    const claudeBia = await connect(bia.cookie, "Claude");
+
+    // Cria uma proposta colada manualmente pela Ana (não deve aparecer nem ser editável pelo MCP).
+    const pastedRes = await call("/api/proposals", {
+      cookie: ana.cookie,
+      body: {
+        reason: "Colada manualmente",
+        payload: { kind: "changes", changes: [{ op: "setHoursPerWeek", hours: 12 }] },
+      },
+    });
+    const { proposal: pasted } = (await pastedRes.json()) as { proposal: { id: string } };
+
+    // Claude cria uma proposta e recebe o id.
+    const created = await mcp(claudeAna, "tools/call", {
+      name: "propor_alteracoes",
+      arguments: {
+        motivo: "Ajuste inicial",
+        alteracoes: [{ op: "setSubjectWeight", subject: "Português", weight: 2 }],
+      },
+    });
+    expect(created.body.result.isError).toBeFalsy();
+    const idMatch = created.body.result.content[0].text.match(/id:\s*([0-9a-f-]+)/i);
+    expect(idMatch).toBeTruthy();
+    const proposalId = idMatch![1];
+
+    // listar_propostas devolve só as propostas pendentes daquele cliente MCP.
+    const listed = await mcp(claudeAna, "tools/call", { name: "listar_propostas", arguments: {} });
+    const items = JSON.parse(listed.body.result.content[0].text) as { id: string; reason: string }[];
+    expect(items.map((p) => p.id)).toEqual([proposalId]);
+    expect(items[0].reason).toBe("Ajuste inicial");
+    expect(listed.body.result.content[0].text).not.toContain(ana.userId);
+
+    const listedOther = await mcp(otherClientAna, "tools/call", { name: "listar_propostas", arguments: {} });
+    expect(listedOther.body.result.content[0].text).toMatch(/Nenhuma proposta pendente/);
+
+    // Atualiza a própria proposta no lugar (sem duplicar).
+    const updated = await mcp(claudeAna, "tools/call", {
+      name: "propor_alteracoes",
+      arguments: {
+        propostaId: proposalId,
+        motivo: "Ajuste refinado",
+        alteracoes: [{ op: "setSubjectWeight", subject: "Português", weight: 4 }],
+      },
+    });
+    expect(updated.body.result.isError).toBeFalsy();
+    expect(updated.body.result.content[0].text).toContain(proposalId);
+
+    const inboxAfterUpdate = (await (await call("/api/proposals", { cookie: ana.cookie })).json()) as {
+      proposals: { id: string; reason: string; payload: { changes: { weight?: number }[] } }[];
+    };
+    const mcpProposals = inboxAfterUpdate.proposals.filter((p) => p.id === proposalId);
+    expect(mcpProposals).toHaveLength(1);
+    expect(mcpProposals[0].reason).toBe("Ajuste refinado");
+    expect(mcpProposals[0].payload.changes[0].weight).toBe(4);
+    expect(inboxAfterUpdate.proposals).toHaveLength(2); // 1 colada + 1 do Claude
+
+    // Não pode atualizar proposta colada, nem de outro cliente, nem de outro usuário.
+    const hijackPasted = await mcp(claudeAna, "tools/call", {
+      name: "propor_alteracoes",
+      arguments: {
+        propostaId: pasted.id,
+        motivo: "Tentativa",
+        alteracoes: [{ op: "setHoursPerWeek", hours: 20 }],
+      },
+    });
+    expect(hijackPasted.body.result.isError).toBe(true);
+
+    const hijackOtherClient = await mcp(otherClientAna, "tools/call", {
+      name: "propor_alteracoes",
+      arguments: {
+        propostaId: proposalId,
+        motivo: "Outro cliente",
+        alteracoes: [{ op: "setHoursPerWeek", hours: 20 }],
+      },
+    });
+    expect(hijackOtherClient.body.result.isError).toBe(true);
+
+    const hijackOtherUser = await mcp(claudeBia, "tools/call", {
+      name: "propor_alteracoes",
+      arguments: {
+        propostaId: proposalId,
+        motivo: "Outro usuário",
+        alteracoes: [{ op: "setHoursPerWeek", hours: 20 }],
+      },
+    });
+    expect(hijackOtherUser.body.result.isError).toBe(true);
+
+    // Depois de aplicada, o próprio agente não pode mais alterar.
+    await call(`/api/proposals/${proposalId}/status`, { cookie: ana.cookie, body: { status: "aplicada" } });
+    const afterApplied = await mcp(claudeAna, "tools/call", {
+      name: "propor_alteracoes",
+      arguments: {
+        propostaId: proposalId,
+        motivo: "Tarde demais",
+        alteracoes: [{ op: "setHoursPerWeek", hours: 25 }],
+      },
+    });
+    expect(afterApplied.body.result.isError).toBe(true);
   });
 
   it("propõe campanha nova mesmo sem campanha ativa, só na caixa do próprio estudante", async () => {
