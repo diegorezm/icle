@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="apps/site/public/axolote.svg" alt="" width="120" />
+<img src="logo.svg" alt="Icle" width="120" />
 
 # Icle
 
