@@ -19,6 +19,8 @@ export type Platform = {
   native: boolean;
   /** Permite abrir links externos de timer (ex.: `pomolotl://`). */
   externalTimerLinks: boolean;
+  /** Dispara um protocolo externo (`pomolotl://`) sem navegar nem abrir aba vazia. */
+  openExternalProtocol(url: string): void;
   /**
    * Banco local de um usuário: linhas sincronizadas e fila de alterações.
    * SQLite nas duas plataformas (OPFS na web; nativo no app, porque o
