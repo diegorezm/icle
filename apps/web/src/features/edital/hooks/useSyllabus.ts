@@ -17,6 +17,7 @@ import {
   updateExam,
   type SubjectChange,
   updateSubject,
+  updateTopicNote,
 } from "@icle/domain";
 import { useStoreActions, useStudyData } from "@global/store/useStore";
 import { timerStore } from "@global/timer/timerStore";
@@ -58,6 +59,7 @@ export function useSyllabus() {
         questions: subject.questions,
         pointsPerQuestion: subject.pointsPerQuestion,
         directWeight: subject.weight,
+        note: subject.note ?? "",
         coverage: cov?.total ? Math.round((100 * cov.studied) / cov.total) : 0,
       };
     });
@@ -71,10 +73,11 @@ export function useSyllabus() {
       }
       return d;
     };
-    const topics = current
+        const topics = current
       ? topicsInOrder(data, current.id).map((topic) => ({
           id: topic.id,
           name: topic.name,
+          note: topic.note ?? "",
           parentId: topic.parentId,
           depth: depth(topic.parentId),
           studied: studied.has(topic.id),
@@ -104,9 +107,10 @@ export function useSyllabus() {
     },
     saveSubject: (id: string, change: SubjectChange) => update((d) => updateSubject(d, id, change)),
     moveSubject: (id: string, direction: -1 | 1) => update((d) => moveSubject(d, id, direction)),
-    addTopic: (subjectId: string, name: string, parentId?: string) =>
-      update((d) => addTopic(d, subjectId, name, parentId)),
+    addTopic: (subjectId: string, name: string, parentId?: string, note?: string) =>
+      update((d) => addTopic(d, subjectId, name, parentId, note)),
     renameTopic: (id: string, name: string) => update((d) => renameTopic(d, id, name)),
+    saveTopicNote: (id: string, note: string) => update((d) => updateTopicNote(d, id, note)),
     moveTopic: (id: string, direction: -1 | 1) => update((d) => moveTopic(d, id, direction)),
     pending,
     askDelete,

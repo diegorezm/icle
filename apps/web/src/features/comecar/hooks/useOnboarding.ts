@@ -4,6 +4,7 @@ import {
   EXAM_CATALOG,
   isDateKey,
   type StarterSubject,
+  type StarterTopic,
   startExam,
   type StudyKind,
 } from "@icle/domain";
@@ -25,7 +26,8 @@ export const KIND_OPTIONS: { value: StudyKind; label: string }[] = [
 type DraftSubject = {
   key: string;
   name: string;
-  topics: string[];
+  note?: string;
+  topics: StarterTopic[];
   questions?: number;
   weight?: number;
 };
@@ -34,6 +36,7 @@ let counter = 0;
 const draft = (subject: StarterSubject): DraftSubject => ({
   key: `m${(counter += 1)}`,
   name: subject.name,
+  note: subject.note,
   topics: subject.topics ?? [],
   questions: subject.questions,
   weight: subject.weight,

@@ -12,7 +12,7 @@ const EntrySchema = z.object({
 });
 
 /** Confere o token do Turnstile na Cloudflare. Sem segredo, não há captcha. */
-async function captchaOk(secret: string, token: string | undefined, ip: string) {
+async function captchaOk(secret: string | undefined, token: string | undefined, ip: string) {
   if (!secret) return true;
   if (!token) return false;
   try {

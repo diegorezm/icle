@@ -78,6 +78,13 @@
       "when": 1797298118828,
       "tag": "0010_transicao_estudos_gerais",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "6",
+      "when": 1797303442387,
+      "tag": "0011_roteiro_e_material",
+      "breakpoints": true
     }
   ]
 }

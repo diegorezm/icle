@@ -1,4 +1,6 @@
-import type { AppData, Topic } from "./types";
+import { addDays, today } from "./dates";
+import { isReviewDone } from "./reviews";
+import { type AppData, examUsesMockExams, type StudySession, type StudyType, type Topic } from "./types";
 
 /** Ids dos assuntos com ao menos uma sessão. */
 export function studiedTopicIds(data: AppData): Set<string> {
@@ -95,4 +97,106 @@ export function suggestNextTopic(
   return [...leaves].sort((a, b) =>
     (lastStudied.get(a.id) || "").localeCompare(lastStudied.get(b.id) || ""),
   )[0];
+}
+
+export type StudyActionSuggestion = {
+  type: StudyType;
+  reason: string;
+  dueReview: boolean;
+  lastTopicSession?: StudySession;
+  lastSubjectSession?: StudySession;
+};
+
+const newestFirst = (a: StudySession, b: StudySession) =>
+  b.date.localeCompare(a.date) || b.id.localeCompare(a.id);
+
+/**
+ * Sugere o tipo de estudo e o contexto ("onde você parou") para um assunto,
+ * para eliminar a dúvida ao abrir um bloco da jornada.
+ */
+export function suggestStudyAction(
+  data: AppData,
+  examId: string,
+  subjectId: string,
+  topicId: string,
+  date = today(),
+): StudyActionSuggestion {
+  const exam = data.exams.find((e) => e.id === examId);
+  const subjectSessions = data.sessions
+    .filter((s) => s.examId === examId && s.subjectId === subjectId)
+    .sort(newestFirst);
+  const topicSessions = subjectSessions.filter((s) => s.topicId === topicId);
+  const lastTopicSession = topicSessions[0];
+  const lastSubjectSession = subjectSessions[0];
+
+  const dueReview = data.reviews.some(
+    (r) => r.examId === examId && r.topicId === topicId && !isReviewDone(r) && r.dueDate <= date,
+  );
+  if (dueReview) {
+    return {
+      type: "Revisão",
+      reason: "Revisão vencida deste assunto.",
+      dueReview: true,
+      lastTopicSession,
+      lastSubjectSession,
+    };
+  }
+
+  if (!topicSessions.length) {
+    return {
+      type: "Teoria",
+      reason: "Primeiro contato com este assunto.",
+      dueReview: false,
+      lastTopicSession,
+      lastSubjectSession,
+    };
+  }
+
+  const windowStart = addDays(date, -42);
+  let questions = 0;
+  let correct = 0;
+  for (const s of topicSessions) {
+    if (s.date > windowStart) {
+      questions += s.questions ?? 0;
+      correct += s.correct ?? 0;
+    }
+  }
+  const usesQuestions = (exam ? examUsesMockExams(exam) : true) || questions > 0;
+  if (questions >= 5) {
+    const accuracy = Math.round((100 * correct) / questions);
+    if (accuracy < 70) {
+      return {
+        type: "Questões",
+        reason: `Reforçar com questões (${accuracy}% de acertos recentes).`,
+        dueReview: false,
+        lastTopicSession,
+        lastSubjectSession,
+      };
+    }
+    return {
+      type: "Questões",
+      reason: `Fixar com questões (${accuracy}% de acertos).`,
+      dueReview: false,
+      lastTopicSession,
+      lastSubjectSession,
+    };
+  }
+
+  if (usesQuestions) {
+    return {
+      type: "Questões",
+      reason: "Você já viu a teoria — hora de testar com questões.",
+      dueReview: false,
+      lastTopicSession,
+      lastSubjectSession,
+    };
+  }
+
+  return {
+    type: "Prática",
+    reason: "Você já teve o primeiro contato — hora de consolidar na prática.",
+    dueReview: false,
+    lastTopicSession,
+    lastSubjectSession,
+  };
 }

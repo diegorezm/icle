@@ -42,7 +42,7 @@ O app móvel tem instruções próprias em [apps/mobile/README.md](../apps/mobil
 
 | Ambiente | App | Site |
 | --- | --- | --- |
-| Produção | https://icle.diegommrez12.workers.dev | https://icle-site.diegommrez12.workers.dev |
+| Produção | https://icle-app.morzen.com.br | https://icle.morzen.com.br |
 | Preview | https://icle-preview.diegommrez12.workers.dev | https://icle-site-preview.diegommrez12.workers.dev |
 
 ### Cadastro e lista de espera
@@ -54,6 +54,12 @@ Para ler a lista:
 ```bash
 cd apps/api
 bunx wrangler d1 execute DB --remote --env production --command "select email, source, study_goal, created_at from waitlist order by created_at"
+```
+
+Para criar uma conta manualmente enquanto o cadastro estiver fechado (`SIGNUP_MODE=waitlist`):
+
+```bash
+bun run --cwd apps/api user:create -- --env production --email pessoa@exemplo.com --name "Nome"
 ```
 
 Para abrir o cadastro, troque `SIGNUP_MODE` para `open` em `production`, tire o `PUBLIC_WAITLIST=1` do `deploy:production` do site e publique os dois.

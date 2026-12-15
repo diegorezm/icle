@@ -12,7 +12,7 @@ export const proporAlteracoes = defineTool({
   name: "propor_alteracoes",
   title: "Propor alterações",
   description:
-    "Propõe alterações na campanha de estudo ativa: matéria nova com assuntos (addSubject, com cycleMinutes para já entrar na jornada), peso de uma matéria (setSubjectWeight), meta de horas por semana (setHoursPerWeek) ou a jornada inteira (setCycle). As alterações valem em ordem, então um setCycle pode citar a matéria criada antes na mesma proposta. Nada é aplicado: a proposta vai para a caixa do Oráculo e o estudante decide. Use os nomes exatos das matérias do contexto_de_estudo. Para criar uma nova campanha de estudo, use propor_plano.",
+    "Propõe alterações na campanha de estudo ativa: matéria nova com assuntos e roteiro (addSubject, com cycleMinutes para já entrar na jornada), peso (setSubjectWeight), roteiro/material da matéria (setSubjectNote), novos assuntos com roteiro/material (addTopics), roteiro/material de um assunto específico (setTopicNote), meta de horas por semana (setHoursPerWeek) ou a jornada inteira (setCycle). As alterações valem em ordem, então addTopics, setTopicNote ou setCycle podem citar itens criados antes na mesma proposta. Nada é aplicado: vai para a caixa do Oráculo e o estudante decide. Use os nomes exatos do contexto_de_estudo. Para criar uma nova campanha, use propor_plano.",
   inputSchema: z.object({
     motivo: z.string().min(1).max(1000).describe("Por que propor isso, em português, curto."),
     alteracoes: z.array(ChangeSchema).min(1).max(30),

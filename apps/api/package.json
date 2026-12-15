@@ -12,8 +12,11 @@
     "test": "vitest run",
     "db:migrate:local": "wrangler d1 migrations apply DB --local",
     "db:seed:local": "bun scripts/seed-local.ts",
+    "user:create": "bun scripts/create-user.ts",
     "db:migrate:preview": "wrangler d1 migrations apply DB --remote --env preview",
-    "deploy:preview": "wrangler d1 migrations apply DB --remote --env preview && wrangler deploy --env preview"
+    "db:migrate:production": "wrangler d1 migrations apply DB --remote --env production",
+    "deploy:preview": "wrangler d1 migrations apply DB --remote --env preview && wrangler deploy --env preview",
+    "deploy:production": "wrangler d1 migrations apply DB --remote --env production && wrangler deploy --env production"
   },
   "dependencies": {
     "@better-auth/drizzle-adapter": "^1.7.22",

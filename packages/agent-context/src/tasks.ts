@@ -44,7 +44,7 @@ export const syllabusTask: AgentTask<z.infer<typeof SyllabusImportSchema>> = {
     "Para cada matéria, inclua questions (número de questões) e pointsPerQuestion (pontos por questão) quando o material informar ambos.",
     "Se o material informar apenas um peso, carga horária relativa ou prioridade da matéria, use weight (número positivo).",
     "Omita questions, pointsPerQuestion e weight quando não constarem no material; não estime.",
-    "Cada matéria deve ter ao menos um assunto. Use subtopics para itens dentro de um assunto.",
+    "Cada matéria deve ter ao menos um assunto. Use subtopics para itens dentro de um assunto e note (opcional) para indicar capítulos, materiais ou links quando constarem no material.",
     "Use em exam exatamente o nome da campanha do contexto. Inclua role apenas se existir no contexto.",
   ],
   context: (data, examId) => {
@@ -83,7 +83,8 @@ export const weeklyReviewTask: AgentTask<WeeklyReview> = {
     "Considere o peso das matérias, a cobertura dos assuntos (coverage), as revisões vencidas e, quando presentes no contexto, o aproveitamento nas questões (accuracy) e a data alvo (examDate).",
     "Se não houver questões registradas (accuracy=null) nem data alvo, foque na constância, no equilíbrio de horas entre matérias, na cobertura e nas revisões.",
     "Escreva um resumo honesto e curto em summary e até 8 recomendações práticas em recommendations.",
-    "Proponha alterações em changes apenas quando houver motivo claro, explicando-o em reason. Opções: setSubjectWeight, setHoursPerWeek, addSubject e setCycle.",
+    "Proponha alterações em changes apenas quando houver motivo claro, explicando-o em reason. Opções: setSubjectWeight, setHoursPerWeek, addSubject, setSubjectNote, addTopics, setTopicNote e setCycle.",
+    "Se uma matéria estiver vaga (ex.: só 'Conteúdo geral') ou sem roteiro, você pode usar addTopics, setSubjectNote e setTopicNote para deixar claro o que estudar e indicar materiais/links.",
     "Em setCycle, envie o ciclo completo na ordem desejada, intercalando matérias. Uma volta do ciclo deve somar aproximadamente hoursPerWeek.",
     "Use os nomes EXATOS das matérias do contexto. Não invente matérias.",
   ],

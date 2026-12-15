@@ -47,9 +47,9 @@ Todas exigem sessão (`requireSession`), abrem o banco local (`StoreProvider`), 
 
 - `/` (`inicio`): **Início** — visão geral do dia com o próximo bloco do ciclo, contratos do dia, revisões vencidas, resumo da semana e matérias (com leituras granulares via `useLiveQuery`).
 - `/comecar` (`comecar`): **Onboarding** — fluxo rápido de **Começar do zero** (nome, tipo de estudo, horas/semana e adição rápida de matérias separadas por vírgula) ao lado de **Modelos prontos** por categoria (*Concursos*, *Vestibular e ENEM*, *Programação e Tech*, *Idiomas*, *Certificações*).
-- `/estudar` (`estudar`): **Estudar** — seleção de matéria/assunto, cronômetro com Pomodoro opcional (`Livre`, `25/5`, `50/10`), som suave opcional de fim de bloco e atalhos (`Espaço` e `R`), registro em `Teoria`, `Prática`, `Questões` ou `Revisão` (com questões discretas quando o tipo não for `Questões`).
+- `/estudar` (`estudar`): **Estudar** — guia do bloco com sugestão inteligente de ação (`Teoria`, `Prática`, `Questões`, `Revisão`), **"Onde você parou"** (última sessão e anotação), **Roteiro e material** da matéria/assunto com links `http`/`https` clicáveis e edição inline, criação rápida de **+ Novo assunto**, cronômetro com Pomodoro opcional (`Livre`, `25/5`, `50/10`), som suave opcional, atalhos (`Espaço` e `R`) e registro com campo *"Onde parei / próximo passo"* (e questões discretas fora do tipo `Questões`).
 - `/jornada` (`jornada`): **Jornada (Ciclo)** — visualização, edição e reordenação dos blocos do ciclo.
-- `/materias` (`edital`, com redirect de `/edital` → `/materias`): **Matérias** — dados da campanha (com tipo de estudo e toggle de simulados), matérias com destaque para **Peso / Prioridade** e seção expansível "Calcular por questões da prova", árvore de assuntos/subassuntos com busca e filtro (`Todos`, `Pendentes`, `Estudados`).
+- `/materias` (`edital`, com redirect de `/edital` → `/materias`): **Matérias** — dados da campanha (com tipo de estudo e toggle de simulados), matérias com destaque para **Peso / Prioridade**, **Material / Roteiro da matéria** (com links clicáveis), seção expansível "Calcular por questões da prova", árvore de assuntos/subassuntos com roteiro/material por assunto, busca e filtro (`Todos`, `Pendentes`, `Estudados`).
 - `/revisoes` (`revisoes`): **Revisões** — vencidas e próximas, com presets de intervalo (*Padrão 1-7-30*, *Intensivo 1-3-7-15*, *Leve 3-14-30*, *Desligado*) e personalização.
 - `/semana` (`semana`): **Semana** — meta semanal, distribuição por matéria e histórico de sessões com busca em anotações/assuntos e filtros por matéria e tipo (com leituras granulares via `useLiveQuery`).
 - `/simulados` (`simulados`): **Simulados** — opcional por campanha (ativo por padrão em provas/concursos/vestibular/certificações, oculto do menu e do tabuleiro quando desativado, com ativação em um clique).
@@ -71,7 +71,7 @@ Todas exigem sessão (`requireSession`), abrem o banco local (`StoreProvider`), 
 
 Pacote puro (sem React, DOM ou I/O):
 - **Ciclo e Alocação (`allocation.ts`, `cycle.ts`)**: volta do ciclo soma `hoursPerWeek`, ponderada por `weight` ou `questions × pointsPerQuestion`.
-- **Matérias, Assuntos e Sugestão (`topics.ts`, `syllabus.ts`)**: árvore de `Topic`, "estudado" derivado das sessões (`isTopicStudied`), `suggestNextTopic`, `REVIEW_OFFSET_PRESETS` e `setReviewOffsets` (incluindo `[]` para desligar).
+- **Matérias, Assuntos e Sugestão (`topics.ts`, `syllabus.ts`)**: árvore de `Topic`, roteiro/material (`note`) em matérias e assuntos (`updateTopicNote`), "estudado" derivado das sessões (`isTopicStudied`), `suggestNextTopic`, `suggestStudyAction` (sugestão de tipo e contexto "onde parou"), `REVIEW_OFFSET_PRESETS` e `setReviewOffsets` (incluindo `[]` para desligar).
 - **Sessões (`sessions.ts`)**: `recordSession`, `updateSession` e `deleteSession` (desfazendo ciclo e revisões com precisão).
 - **Revisões Espaçadas (`reviews.ts`)**: intervalos configuráveis e ajuste adaptativo reversível.
 - **Simulados (`mockExams.ts`, `types.ts`)**: `examUsesMockExams` deriva o padrão do `kind` e respeita `mockExamsEnabled`.
@@ -88,14 +88,14 @@ Pacote puro (sem React, DOM ou I/O):
 ## 4. Oráculo / IA (`packages/agent-context`, `apps/api/src/mcp`)
 
 Toda resposta de IA é validada por Zod e aplicada apenas após confirmação na prévia:
-- **Contexto e Tarefas (`packages/agent-context`)**: `buildStudyContext`, `syllabusTask` (aceita edital, ementa, roadmap ou syllabus, com `role` opcional), `weeklyReviewTask` (mentor de estudos cíclicos com questões e data alvo opcionais) e `NewExamSchema` (nova campanha com `kind` e `mockExamsEnabled`).
+- **Contexto e Tarefas (`packages/agent-context`)**: `buildStudyContext` (incluindo roteiros/materiais de matérias e assuntos), `syllabusTask` (aceita edital, ementa, roadmap ou syllabus, com `role` e `note` opcionais), `weeklyReviewTask` (mentor de estudos cíclicos com suporte a `setSubjectNote`, `addTopics` e `setTopicNote`) e `NewExamSchema` (nova campanha com `kind`, `mockExamsEnabled` e `note` por matéria/assunto).
 - **Servidor MCP e OAuth (`apps/api/src/mcp/`)**: tools `contexto_de_estudo`, `propor_alteracoes`, `propor_plano` e alias compatível `propor_concurso`, com fluxo OAuth completo em `/conectar-ia`.
 
 ---
 
 ## 5. Backend, Sync, Mobile e Site
 
-- **API (`apps/api`, `packages/db`, `packages/sync`)**: Hono no Cloudflare Workers + D1 (Drizzle, migrações até `0010_transicao_estudos_gerais.sql`) + Durable Object `UserHub` (WebSocket sync), Better Auth (cookie + Bearer), rate limiting, quotas D1, Web Push, LGPD export, waitlist com `study_goal` e helper compartilhado de mapeamento D1 (`apps/api/src/data/rows.ts`).
+- **API (`apps/api`, `packages/db`, `packages/sync`)**: Hono no Cloudflare Workers + D1 (Drizzle, migrações até `0011_roteiro_e_material.sql`) + Durable Object `UserHub` (WebSocket sync), Better Auth (cookie + Bearer), rate limiting, quotas D1, Web Push, LGPD export, waitlist com `study_goal` e helper compartilhado de mapeamento D1 (`apps/api/src/data/rows.ts`).
 - **Sync (`packages/sync`)**: tipos/metadados separados de Zod (`meta.ts`) para manter `@icle/sync/client` leve.
 - **Mobile (`apps/mobile`)**: casca Capacitor Android com armazenamento seguro, SQLite nativo, notificações locais e serviço foreground `StudyTimer`.
 - **Site Institucional (`apps/site`)**: Astro no estilo **Guilda de Pergaminho**, posicionado para estudos gerais (concursos, ENEM, faculdade, código, idiomas e certificações), com formulário de lista de espera coletando e-mail e objetivo opcional (`studyGoal`).

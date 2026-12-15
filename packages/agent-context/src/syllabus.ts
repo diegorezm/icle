@@ -2,9 +2,12 @@ import { z } from "zod";
 import { type AppData, nextPosition, type Subject, type Topic, uid } from "@icle/domain";
 import { nameSchema, normName, positiveSchema } from "./parse";
 
+const noteSchema = z.string().trim().max(1000);
+
 const topicSchema = z.strictObject({
   name: nameSchema,
-  subtopics: z.array(z.strictObject({ name: nameSchema })).max(100).optional(),
+  note: noteSchema.optional(),
+  subtopics: z.array(z.strictObject({ name: nameSchema, note: noteSchema.optional() })).max(100).optional(),
 });
 
 /** Resposta da tarefa de importação de plano de estudos, ementa, roadmap ou edital. */
@@ -18,6 +21,7 @@ export const SyllabusImportSchema = z.strictObject({
         questions: z.number().int().positive().max(100_000).optional(),
         pointsPerQuestion: positiveSchema.optional(),
         weight: positiveSchema.optional(),
+        note: noteSchema.optional(),
         topics: z.array(topicSchema).min(1).max(500),
       }),
     )
@@ -78,6 +82,7 @@ export function importSyllabus(
           : item.weight !== undefined
             ? { weight: item.weight }
             : {}),
+        ...(item.note ? { note: item.note } : {}),
       };
       subjects.push(subject);
       subjectByName.set(key, subject);
@@ -93,6 +98,7 @@ export function importSyllabus(
             : hasQuestions
               ? (item.pointsPerQuestion ?? subject.pointsPerQuestion ?? 1)
               : (item.pointsPerQuestion ?? subject.pointsPerQuestion),
+        ...(item.note !== undefined ? { note: item.note || undefined } : {}),
       };
       existingById.set(subject.id, updated);
       subjectByName.set(key, updated);
@@ -106,7 +112,13 @@ export function importSyllabus(
         const sk = scopeKey(subject.id, undefined);
         const pos = nextTopicPos.get(sk) ?? 0;
         nextTopicPos.set(sk, pos + 1);
-        parent = { id: uid(), subjectId: subject.id, name: entry.name, position: pos };
+        parent = {
+          id: uid(),
+          subjectId: subject.id,
+          name: entry.name,
+          position: pos,
+          ...(entry.note ? { note: entry.note } : {}),
+        };
         topics.push(parent);
         topicIndex.set(rootKey, parent);
       }
@@ -122,6 +134,7 @@ export function importSyllabus(
           parentId: parent.id,
           name: sub.name,
           position: pos,
+          ...(sub.note ? { note: sub.note } : {}),
         };
         topics.push(child);
         topicIndex.set(subKey, child);

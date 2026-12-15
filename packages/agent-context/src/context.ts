@@ -49,6 +49,7 @@ export const StudyContextSchema = z.object({
       weight: z.number().describe("Peso efetivo usado na distribuição do tempo."),
       questions: z.number().optional(),
       pointsPerQuestion: z.number().optional(),
+      note: z.string().optional().describe("Roteiro ou material de estudo da matéria."),
       weeklyTargetMinutes: z.number(),
       coverage: z.object({ studied: z.number(), total: z.number() }),
       totalMinutes: z.number(),
@@ -58,6 +59,7 @@ export const StudyContextSchema = z.object({
           z.object({
             name: z.string(),
             path: z.string().describe("Assunto com seus assuntos-pai, separados por ›."),
+            note: z.string().optional().describe("Roteiro, capítulos ou links deste assunto."),
             studied: z.boolean(),
             sessions: z.number(),
             accuracy,
@@ -187,6 +189,7 @@ export function buildStudyContext(
         weight: subjectWeight(subject),
         questions: subject.questions,
         pointsPerQuestion: subject.pointsPerQuestion,
+        ...(subject.note ? { note: subject.note } : {}),
         weeklyTargetMinutes: allocationBySubject.get(subject.id) || 0,
         coverage,
         totalMinutes: totals?.minutes ?? 0,
@@ -197,6 +200,7 @@ export function buildStudyContext(
               return {
                 name: topic.name,
                 path: topicPath(data, topic, topicById),
+                ...(topic.note ? { note: topic.note } : {}),
                 studied: studied.has(topic.id),
                 sessions: row?.sessions || 0,
                 accuracy: row?.accuracy ?? null,

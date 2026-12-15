@@ -1,26 +1,35 @@
-import { Button, Chip, Field, IconButton, ListRow, Stamp } from "@icle/ui";
+import { extractSafeLinks } from "@global/utils/links";
+import { Button, Chip, Field, Icon, IconButton, ListRow, Stamp, TextAreaField } from "@icle/ui";
 import clsx from "clsx";
 import { type FormEvent, useState } from "react";
 import type { Syllabus } from "../hooks/useSyllabus";
 
 type View = NonNullable<Syllabus["view"]>;
 type TopicFilter = "all" | "pending" | "studied";
-type WeightsDraft = { weight: string; questions: string; points: string };
+type WeightsDraft = { id: string; weight: string; questions: string; points: string };
 
-/** Matéria escolhida: prioridade/peso e árvore de assuntos. */
+/** Matéria escolhida: prioridade/peso, roteiro/material e árvore de assuntos. */
 export function SubjectPanel({ view, syllabus }: { view: View; syllabus: Syllabus }) {
   const subject = view.current!;
   const [weightsDraft, setWeightsDraft] = useState<WeightsDraft | null>(null);
-  const weights: WeightsDraft = weightsDraft ?? {
-    weight: subject.directWeight ? String(subject.directWeight) : "",
-    questions: subject.questions ? String(subject.questions) : "",
-    points: subject.pointsPerQuestion ? String(subject.pointsPerQuestion) : "",
-  };
+  const weights =
+    weightsDraft?.id === subject.id
+      ? weightsDraft
+      : {
+          id: subject.id,
+          weight: subject.directWeight ? String(subject.directWeight) : "",
+          questions: subject.questions ? String(subject.questions) : "",
+          points: subject.pointsPerQuestion ? String(subject.pointsPerQuestion) : "",
+        };
+
+  const [noteDraft, setNoteDraft] = useState<{ id: string; value: string } | null>(null);
+  const subjectNote = noteDraft?.id === subject.id ? noteDraft.value : subject.note;
+  const subjectLinks = extractSafeLinks(subjectNote);
 
   const [newTopic, setNewTopic] = useState("");
   const [filter, setFilter] = useState("");
   const [statusFilter, setStatusFilter] = useState<TopicFilter>("all");
-  const [editing, setEditing] = useState<{ id: string; name: string } | null>(null);
+  const [editing, setEditing] = useState<{ id: string; name: string; note: string } | null>(null);
   const [childOf, setChildOf] = useState<string | null>(null);
 
   const query = filter.trim().toLocaleLowerCase("pt-BR");
@@ -70,12 +79,44 @@ export function SubjectPanel({ view, syllabus }: { view: View; syllabus: Syllabu
           min={1}
           placeholder={String(subject.weight)}
           value={weights.weight}
-          onChange={(e) => setWeightsDraft({ weight: e.target.value, questions: "", points: "" })}
+          onChange={(e) => setWeightsDraft({ id: subject.id, weight: e.target.value, questions: "", points: "" })}
           onBlur={saveWeights}
         />
         <p className="text-xs text-ink-muted sm:pb-2">
           Peso efetivo: <b>{subject.weight}</b>. Quanto maior o peso, mais tempo a matéria ganha na jornada.
         </p>
+      </div>
+
+      <div className="flex flex-col gap-1.5">
+        <TextAreaField
+          label="Material / Roteiro da matéria (opcional)"
+          placeholder="Ex.: Link do curso, livro, playlist ou o que estudar nessa matéria"
+          rows={2}
+          value={subjectNote}
+          onChange={(e) => setNoteDraft({ id: subject.id, value: e.target.value })}
+          onBlur={() => {
+            if (noteDraft?.id === subject.id && noteDraft.value.trim() !== subject.note.trim()) {
+              syllabus.saveSubject(subject.id, { note: noteDraft.value });
+            }
+            setNoteDraft(null);
+          }}
+        />
+        {subjectLinks.length > 0 && (
+          <div className="flex flex-wrap gap-1.5">
+            {subjectLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-control border-2 border-ink bg-paper-raised px-3 text-xs font-extrabold text-teal-strong hover:bg-card-now"
+              >
+                <Icon name="book" className="size-3.5" />
+                Abrir {link.label}
+              </a>
+            ))}
+          </div>
+        )}
       </div>
 
       <details
@@ -91,7 +132,7 @@ export function SubjectPanel({ view, syllabus }: { view: View; syllabus: Syllabu
             type="number"
             min={0}
             value={weights.questions}
-            onChange={(e) => setWeightsDraft({ ...weights, questions: e.target.value, weight: "" })}
+            onChange={(e) => setWeightsDraft({ ...weights, id: subject.id, questions: e.target.value, weight: "" })}
             onBlur={saveWeights}
           />
           <Field
@@ -100,7 +141,7 @@ export function SubjectPanel({ view, syllabus }: { view: View; syllabus: Syllabu
             min={0}
             step="0.5"
             value={weights.points}
-            onChange={(e) => setWeightsDraft({ ...weights, points: e.target.value, weight: "" })}
+            onChange={(e) => setWeightsDraft({ ...weights, id: subject.id, points: e.target.value, weight: "" })}
             onBlur={saveWeights}
           />
         </div>
@@ -143,7 +184,7 @@ export function SubjectPanel({ view, syllabus }: { view: View; syllabus: Syllabu
                   {topic.studied && <Stamp>Estudado</Stamp>}
                   <IconButton icon="caret" className="rotate-180" label="Subir" disabled={pos === 0} onClick={() => syllabus.moveTopic(topic.id, -1)} />
                   <IconButton icon="caret" label="Descer" disabled={pos === total - 1} onClick={() => syllabus.moveTopic(topic.id, 1)} />
-                  <IconButton icon="pencil" label={`Renomear ${topic.name}`} onClick={() => setEditing({ id: topic.id, name: topic.name })} />
+                  <IconButton icon="pencil" label={`Editar ${topic.name}`} onClick={() => setEditing({ id: topic.id, name: topic.name, note: topic.note })} />
                   {topic.depth === 0 && (
                     <IconButton icon="plus" label={`Subassunto em ${topic.name}`} onClick={() => setChildOf(topic.id)} />
                   )}
@@ -156,30 +197,48 @@ export function SubjectPanel({ view, syllabus }: { view: View; syllabus: Syllabu
                   onSubmit={(e) => {
                     e.preventDefault();
                     if (editing.name.trim()) syllabus.renameTopic(topic.id, editing.name);
+                    syllabus.saveTopicNote(topic.id, editing.note);
                     setEditing(null);
                   }}
-                  className="flex gap-2"
+                  className="flex flex-col gap-2 py-1"
                 >
                   <input
-                    aria-label="Novo nome"
+                    aria-label="Nome do assunto"
                     autoFocus
-                    className="min-h-11 flex-1 rounded-control border-2 border-ink bg-paper-raised px-2"
+                    className="min-h-11 w-full rounded-control border-2 border-ink bg-paper-raised px-2"
                     value={editing.name}
                     onChange={(e) => setEditing({ ...editing, name: e.target.value })}
                     onKeyDown={(e) => {
                       if (e.key === "Escape") setEditing(null);
                     }}
-                    onBlur={() => {
-                      if (editing.name.trim()) syllabus.renameTopic(topic.id, editing.name);
-                      setEditing(null);
+                  />
+                  <input
+                    aria-label="Roteiro ou link do assunto"
+                    placeholder="Roteiro, aula ou link (opcional)"
+                    className="min-h-11 w-full rounded-control border-2 border-rule bg-paper-raised px-2 text-sm"
+                    value={editing.note}
+                    onChange={(e) => setEditing({ ...editing, note: e.target.value })}
+                    onKeyDown={(e) => {
+                      if (e.key === "Escape") setEditing(null);
                     }}
                   />
+                  <div className="flex gap-2">
+                    <Button type="submit">Salvar</Button>
+                    <Button variant="quiet" onClick={() => setEditing(null)}>
+                      Cancelar
+                    </Button>
+                  </div>
                 </form>
               ) : (
-                <span className={clsx("flex gap-2", topic.depth && "pl-6")}>
-                  <span className="text-xs text-ink-muted">{topic.depth ? "·" : pos + 1}</span>
-                  {topic.name}
-                </span>
+                <div className={clsx("flex flex-col", topic.depth && "pl-6")}>
+                  <span className="flex gap-2">
+                    <span className="text-xs text-ink-muted">{topic.depth ? "·" : pos + 1}</span>
+                    <span>{topic.name}</span>
+                  </span>
+                  {topic.note && (
+                    <span className="mt-0.5 pl-4 text-xs text-ink-muted line-clamp-2">{topic.note}</span>
+                  )}
+                </div>
               )}
             </ListRow>
           );

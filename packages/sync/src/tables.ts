@@ -47,6 +47,7 @@ export const rowSchemas = {
     weight: optional(z.number().positive().max(100_000)),
     questions: optional(z.number().int().positive().max(100_000)),
     pointsPerQuestion: optional(z.number().positive().max(100_000)),
+    note: optional(text(1000)),
   }),
   topics: z
     .strictObject({
@@ -55,6 +56,7 @@ export const rowSchemas = {
       parentId: optional(id),
       name: text(),
       position: z.number().int(),
+      note: optional(text(1000)),
     })
     .refine((t) => t.parentId !== t.id, "assunto não pode ser pai de si mesmo"),
   cycleItems: z.strictObject({

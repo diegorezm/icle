@@ -1,4 +1,5 @@
 import {
+  addTopic,
   type AppData,
   celebrationsBetween,
   cycleState,
@@ -6,6 +7,7 @@ import {
   elapsedMinutes,
   elapsedMs,
   formatClock,
+  GENERAL_TOPIC,
   getCycleItems,
   isDateKey,
   levelInfo,
@@ -20,15 +22,20 @@ import {
   type StudyType,
   subjectsInOrder,
   suggestNextTopic,
+  suggestStudyAction,
   today,
   topicPath,
   topicsInOrder,
+  updateSubject,
+  updateTopicNote,
   validateSession,
 } from "@icle/domain";
 import { celebrationStore } from "@global/celebrations/celebrationStore";
 import { useStoreActions, useStudyData } from "@global/store/useStore";
 import { playChime, POMODORO_PRESETS, type PomodoroMode, timerPrefs, useTimerPrefs } from "@global/timer/timerPrefs";
 import { timerStore, useNow, useTimerState } from "@global/timer/timerStore";
+import { relativeDay } from "@global/utils/format";
+import { extractSafeLinks } from "@global/utils/links";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -50,22 +57,27 @@ type Choice = {
 function initialChoice(data: AppData, examId: string, search: StudySearch): Choice {
   const blockId = search.bloco ?? (search.assunto ? undefined : cycleState(data, examId).next?.id);
   const block = blockId ? getCycleItems(data, examId).find((i) => i.id === blockId) : undefined;
-  if (block)
+  if (block) {
+    const topicId = suggestNextTopic(data, block.subjectId)?.id ?? "";
+    const suggestedType = topicId ? suggestStudyAction(data, examId, block.subjectId, topicId).type : "Teoria";
     return {
       subjectId: block.subjectId,
-      topicId: suggestNextTopic(data, block.subjectId)?.id ?? "",
-      type: "Teoria" as StudyType,
+      topicId,
+      type: asType(search.tipo) ?? suggestedType,
       cycleItemId: block.id,
       plannedMinutes: block.minutes,
     };
+  }
   const topic = search.assunto ? data.topics.find((t) => t.id === search.assunto) : undefined;
   if (topic)
     return { subjectId: topic.subjectId, topicId: topic.id, type: asType(search.tipo) ?? "Revisão" };
   const subject = subjectsInOrder(data, examId)[0];
+  const topicId = subject ? (suggestNextTopic(data, subject.id)?.id ?? "") : "";
+  const suggestedType = subject && topicId ? suggestStudyAction(data, examId, subject.id, topicId).type : "Teoria";
   return {
     subjectId: subject?.id ?? "",
-    topicId: subject ? (suggestNextTopic(data, subject.id)?.id ?? "") : "",
-    type: "Teoria" as StudyType,
+    topicId,
+    type: asType(search.tipo) ?? suggestedType,
   };
 }
 
@@ -109,7 +121,7 @@ export function useStudy(search: StudySearch) {
   const [submitting, setSubmitting] = useState(false);
   const [confirmingDiscard, setConfirmingDiscard] = useState(false);
 
-  const { subjects, subject, subjectIndex, topicLabels, topic, blockNumeral } = useMemo(() => {
+  const { subjects, subject, subjectIndex, topicLabels, topic, blockNumeral, guide } = useMemo(() => {
     const subjects = activeExamId ? subjectsInOrder(data, activeExamId) : [];
     const topicById = new Map(data.topics.map((t) => [t.id, t]));
     const topics = activeSubjectId ? topicsInOrder(data, activeSubjectId) : [];
@@ -119,6 +131,30 @@ export function useStudy(search: StudySearch) {
     const blockNumeral = activeCycleItemId
       ? getCycleItems(data, activeExamId).findIndex((i) => i.id === activeCycleItemId) + 1
       : 0;
+    const date = today();
+    const suggestion =
+      activeExamId && activeSubjectId && activeTopicId
+        ? suggestStudyAction(data, activeExamId, activeSubjectId, activeTopicId, date)
+        : null;
+    const rawLast = suggestion?.lastTopicSession ?? suggestion?.lastSubjectSession;
+    const lastTopic = rawLast ? topicById.get(rawLast.topicId) : undefined;
+    const lastSession = rawLast
+      ? {
+          isSameTopic: Boolean(suggestion?.lastTopicSession),
+          when: relativeDay(rawLast.date, date),
+          topicName: lastTopic ? topicPath(data, lastTopic, topicById) : "",
+          type: rawLast.type,
+          minutes: rawLast.minutes,
+          note: rawLast.note,
+          accuracy:
+            rawLast.questions && rawLast.questions > 0
+              ? Math.round((100 * (rawLast.correct ?? 0)) / rawLast.questions)
+              : undefined,
+        }
+      : null;
+    const subjectNote = subject?.note ?? "";
+    const topicNote = currentTopic?.note ?? "";
+    const isGenericOnly = topics.length === 1 && topics[0].name === GENERAL_TOPIC;
     return {
       subjects,
       subject,
@@ -126,6 +162,16 @@ export function useStudy(search: StudySearch) {
       topicLabels: topics.map((t) => ({ id: t.id, label: topicPath(data, t, topicById) })),
       topic: currentTopic ? topicPath(data, currentTopic, topicById) : undefined,
       blockNumeral,
+      guide: {
+        suggestion,
+        lastSession,
+        subjectNote,
+        subjectLinks: extractSafeLinks(subjectNote),
+        topicNote,
+        topicLinks: extractSafeLinks(topicNote),
+        isGenericOnly,
+        hasTopic: Boolean(currentTopic),
+      },
     };
   }, [data, activeExamId, activeSubjectId, activeTopicId, activeCycleItemId]);
 
@@ -301,6 +347,7 @@ export function useStudy(search: StudySearch) {
     topic,
     active,
     blockNumeral,
+    guide,
     clock: timer ? formatClock(elapsed) : "00:00",
     running: Boolean(timer?.runningSince),
     started: Boolean(timer),
@@ -317,15 +364,46 @@ export function useStudy(search: StudySearch) {
     endBreak: () => setBreakEndsAt(null),
     breakMinutes: preset.breakMinutes,
     changeType: (type: StudyType) => change({ type }),
-    changeTopic: (topicId: string) => change({ topicId }),
-    changeSubject: (subjectId: string) =>
+    changeTopic: (topicId: string) => {
+      const nextType =
+        !timer && activeExamId && activeSubjectId && topicId
+          ? suggestStudyAction(data, activeExamId, activeSubjectId, topicId).type
+          : undefined;
+      change(nextType ? { topicId, type: nextType } : { topicId });
+    },
+    changeSubject: (subjectId: string) => {
+      const nextTopicId = suggestNextTopic(data, subjectId)?.id ?? "";
+      const nextType =
+        !timer && activeExamId && nextTopicId
+          ? suggestStudyAction(data, activeExamId, subjectId, nextTopicId).type
+          : undefined;
       change({
         subjectId,
         subjectName: subjects.find((s) => s.id === subjectId)?.name,
-        topicId: suggestNextTopic(data, subjectId)?.id ?? "",
+        topicId: nextTopicId,
+        ...(nextType ? { type: nextType } : {}),
         cycleItemId: undefined,
         plannedMinutes: undefined,
-      }),
+      });
+    },
+    addQuickTopic: (name: string, note?: string) => {
+      const clean = name.trim();
+      if (!activeSubjectId || !clean) return;
+      const beforeIds = new Set(data.topics.filter((t) => t.subjectId === activeSubjectId).map((t) => t.id));
+      const next = update((d) => addTopic(d, activeSubjectId, clean, undefined, note));
+      const created = next.topics.find((t) => t.subjectId === activeSubjectId && !beforeIds.has(t.id));
+      if (created) {
+        change(!timer ? { topicId: created.id, type: "Teoria" } : { topicId: created.id });
+      }
+    },
+    saveSubjectNote: (note: string) => {
+      if (!activeSubjectId) return;
+      update((d) => updateSubject(d, activeSubjectId, { note }));
+    },
+    saveTopicNote: (note: string) => {
+      if (!activeTopicId) return;
+      update((d) => updateTopicNote(d, activeTopicId, note));
+    },
     goFree: () => change({ cycleItemId: undefined, plannedMinutes: undefined }),
     start,
     pause,

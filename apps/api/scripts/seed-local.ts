@@ -53,11 +53,18 @@ function buildDemoData(now: string): AppData {
       {
         name: "TypeScript e Node",
         weight: 4,
-        topics: ["Tipos genéricos e inferência", "Event Loop e Streams", "Tratamento de erros", "ESM e monorepos"],
+        note: "Documentação oficial: https://www.typescriptlang.org/docs/handbook/intro.html",
+        topics: [
+          { name: "Tipos genéricos e inferência", note: "Ler capítulo de Generics e fazer 3 exercícios de inferência condicional." },
+          "Event Loop e Streams",
+          "Tratamento de erros",
+          "ESM e monorepos",
+        ],
       },
       {
         name: "Bancos de Dados e SQL",
         weight: 3,
+        note: "Guia de SQLite e índices: https://www.sqlite.org/queryplanner.html",
         topics: ["Modelagem relacional", "Índices B-Tree e EXPLAIN", "Transações e ACID", "Migrações seguras"],
       },
       {
@@ -328,8 +335,8 @@ async function main() {
     sql.push(
       insert(
         "subjects",
-        ["id", "user_id", "updated_at", "deleted_at", "version", "exam_id", "name", "position", "weight", "questions", "points_per_question"],
-        [s.id, userId, nowMs, null, nextVer(), s.examId, s.name, s.position, s.weight ?? null, s.questions ?? null, s.pointsPerQuestion ?? null],
+        ["id", "user_id", "updated_at", "deleted_at", "version", "exam_id", "name", "note", "position", "weight", "questions", "points_per_question"],
+        [s.id, userId, nowMs, null, nextVer(), s.examId, s.name, s.note ?? null, s.position, s.weight ?? null, s.questions ?? null, s.pointsPerQuestion ?? null],
       ),
     );
   }
@@ -338,8 +345,8 @@ async function main() {
     sql.push(
       insert(
         "topics",
-        ["id", "user_id", "updated_at", "deleted_at", "version", "subject_id", "parent_id", "name", "position"],
-        [t.id, userId, nowMs, null, nextVer(), t.subjectId, t.parentId ?? null, t.name, t.position],
+        ["id", "user_id", "updated_at", "deleted_at", "version", "subject_id", "parent_id", "name", "note", "position"],
+        [t.id, userId, nowMs, null, nextVer(), t.subjectId, t.parentId ?? null, t.name, t.note ?? null, t.position],
       ),
     );
   }
