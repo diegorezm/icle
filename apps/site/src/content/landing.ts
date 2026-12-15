@@ -1,38 +1,209 @@
-export const pains = [
+export interface GuildBlockCard {
+  roman: string;
+  state: "done" | "now" | "locked" | "boss";
+  code: string;
+  color: string;
+  subject: string;
+  topic: string;
+  minutes: string;
+  xp: string;
+}
+
+export interface DailyContract {
+  text: string;
+  xp: string;
+  done: boolean;
+}
+
+export interface ReviewItem {
+  subject: string;
+  topic: string;
+  code: string;
+  color: string;
+  due: string;
+  overdue?: boolean;
+  xp: string;
+}
+
+export interface SubjectAttr {
+  code: string;
+  name: string;
+  color: string;
+  stars: number;
+  meta: string;
+}
+
+export interface RankShowcase {
+  rank: string;
+  level: string;
+  body: string;
+  hat: string;
+  alt: string;
+}
+
+export interface FaqItem {
+  q: string;
+  a: string;
+}
+
+export const journeyCards: GuildBlockCard[] = [
   {
-    title: "O plano dia a dia quebra na primeira falta",
-    text: "Perdeu a terça e a semana inteira desanda. Você passa mais tempo refazendo o cronograma do que estudando.",
+    roman: "I",
+    state: "done",
+    code: "PT",
+    color: "var(--teal)",
+    subject: "Português",
+    topic: "Crase e concordância",
+    minutes: "40 min",
+    xp: "+80 XP",
   },
   {
-    title: "A matéria que mais pesa fica para trás",
-    text: "Sem a conta feita, você estuda o que gosta. Na prova, o peso cobra a diferença.",
+    roman: "II",
+    state: "now",
+    code: "ED",
+    color: "var(--rose)",
+    subject: "Estruturas",
+    topic: "Árvores balanceadas",
+    minutes: "50 min",
+    xp: "+100 XP",
   },
   {
-    title: "Sem revisão, o que você estudou some",
-    text: "Um mês depois, aquele assunto parece novo, e você paga o tempo duas vezes.",
+    roman: "III",
+    state: "locked",
+    code: "IN",
+    color: "var(--gold)",
+    subject: "Inglês Técnico",
+    topic: "Leitura e fala ativa",
+    minutes: "30 min",
+    xp: "+60 XP",
+  },
+  {
+    roman: "CHEFE",
+    state: "boss",
+    code: "SM",
+    color: "var(--maroon)",
+    subject: "Simulado da volta",
+    topic: "Opcional por campanha",
+    minutes: "Prova",
+    xp: "+200 XP",
   },
 ];
 
-export const steps = [
-  { title: "Escolha o concurso", text: "Editais prontos dos concursos mais procurados, ou o seu, montado em um minuto." },
-  { title: "Diga quantas horas tem", text: "Uma volta da jornada soma a sua meta da semana. Nada de planilha." },
-  { title: "Parta para o próximo bloco", text: "O app sugere o assunto. Você aperta play e estuda." },
+export const dailyContracts: DailyContract[] = [
+  { text: "Concluir 1 bloco da jornada", xp: "+50 XP", done: true },
+  { text: "Fazer 2 revisões no prazo", xp: "+40 XP", done: false },
+  { text: "Registrar 30 min de prática ou 15 questões", xp: "+60 XP", done: false },
 ];
 
-export const game = [
-  { title: "XP e patente", text: "Cada minuto e cada acerto contam. De Estagiário a Ministro." },
-  { title: "Contratos do dia", text: "Três missões tiradas do que você mais precisa, cumpridas estudando." },
-  { title: "Ofensiva semanal", text: "Conta semanas na meta, não dias. Faltar um dia não pune." },
-  { title: "Chefe da volta", text: "Fechou a jornada? Um simulado mede sua força." },
-];
-
-export const faq = [
-  { q: "É grátis?", a: "Sim. Sem cartão e sem período de teste." },
-  { q: "Funciona sem internet?", a: "Funciona. O estudo fica salvo no aparelho e sincroniza quando a conexão volta." },
+export const reviewQueue: ReviewItem[] = [
   {
-    q: "Uso no celular e no computador?",
-    a: "Sim. A mesma conta funciona no navegador e, em breve, no app para Android e iPhone.",
+    code: "CO",
+    color: "var(--rose)",
+    subject: "Direito Constitucional",
+    topic: "Controle de constitucionalidade · 1 dia",
+    due: "Hoje",
+    overdue: true,
+    xp: "+20 XP",
   },
-  { q: "Ainda não saiu o edital. Dá para usar?", a: "Dá. Comece pelo edital anterior e ajuste quando o novo sair." },
-  { q: "O que acontece com meus dados?", a: "São seus. Dá para baixar tudo e excluir a conta a qualquer hora." },
+  {
+    code: "PT",
+    color: "var(--teal)",
+    subject: "Português",
+    topic: "Concordância verbal · 7 dias",
+    due: "Em 2 dias",
+    xp: "+20 XP",
+  },
+  {
+    code: "ED",
+    color: "var(--green)",
+    subject: "Estruturas de Dados",
+    topic: "Grafos e busca em largura · 30 dias",
+    due: "Em 6 dias",
+    xp: "+20 XP",
+  },
 ];
+
+export const weekBars = [
+  { day: "Seg", hours: "2h30", pct: 74, color: "var(--teal)" },
+  { day: "Ter", hours: "3h10", pct: 92, color: "var(--gold)" },
+  { day: "Qua", hours: "1h45", pct: 52, color: "var(--rose)" },
+  { day: "Qui", hours: "2h40", pct: 78, color: "var(--green)" },
+  { day: "Sex", hours: "2h15", pct: 66, color: "var(--teal)" },
+  { day: "Sáb", hours: "1h45", pct: 52, color: "var(--gold)" },
+];
+
+export const subjectAttributes: SubjectAttr[] = [
+  { code: "CO", name: "Concursos", color: "var(--rose)", stars: 4, meta: "Peso por questão" },
+  { code: "EN", name: "ENEM", color: "var(--teal)", stars: 3, meta: "Redação + áreas" },
+  { code: "CD", name: "Código", color: "var(--green)", stars: 5, meta: "Teoria e prática" },
+  { code: "ID", name: "Idiomas", color: "var(--gold)", stars: 3, meta: "Revisão 1-7-30" },
+];
+
+export const rankGallery: RankShowcase[] = [
+  {
+    rank: "Aprendiz",
+    level: "Nível 1",
+    body: "/art/axolote-rosa-parado.svg",
+    hat: "/art/chapeu-capelo.svg",
+    alt: "Axolote rosa com capelo representando a patente Aprendiz",
+  },
+  {
+    rank: "Mestre",
+    level: "Nível 30",
+    body: "/art/axolote-dourado-comemorando.svg",
+    hat: "/art/chapeu-mago.svg",
+    alt: "Axolote dourado com chapéu de mago representando a patente Mestre",
+  },
+  {
+    rank: "Lenda",
+    level: "Nível 80",
+    body: "/art/axolote-selvagem-parado.svg",
+    hat: "/art/chapeu-coroa.svg",
+    alt: "Axolote selvagem com coroa representando a patente Lenda",
+  },
+];
+
+export const oracleFacts = [
+  "Prévia antes e depois de cada alteração sugerida",
+  "Nenhuma mudança entra na sua jornada sem aprovação",
+  "Usa a sua conta de IA, sem cobrança extra no Icle",
+];
+
+export const faq: FaqItem[] = [
+  {
+    q: "O Icle é gratuito?",
+    a: "Sim. Você cria a conta sem cartão e sem período de teste, e o código-fonte é aberto sob licença FSL-1.1.",
+  },
+  {
+    q: "O ciclo serve para concursos, ENEM e código?",
+    a: "Sim. O ciclo funciona para concursos, ENEM, faculdade, certificações, programação e idiomas.",
+  },
+  {
+    q: "O app Icle funciona sem internet?",
+    a: "Sim. Blocos, cronômetro e sessões ficam salvos no aparelho e sincronizam quando a rede volta.",
+  },
+  {
+    q: "O Icle traz aulas ou banco de questões?",
+    a: "Não. O Icle organiza o ciclo, mede a semana e agenda revisões; o material de estudo é o seu.",
+  },
+  {
+    q: "Posso baixar meus dados do Icle e sair?",
+    a: "Sim. Na tela Conta você exporta tudo em JSON ou CSV e exclui a conta quando quiser.",
+  },
+];
+
+export const oracleDiagramSpec = {
+  layout: "hub",
+  alt: "O Oráculo MCP conecta o Icle ao Claude, ChatGPT, Perplexity, Gemini e Android para ler o contexto semanal e propor ajustes.",
+  center: {
+    label: "Oráculo MCP",
+    icon: "mcp",
+  },
+  spokes: [
+    { label: "Claude", icon: "claude" },
+    { label: "ChatGPT", icon: "openai" },
+    { label: "Perplexity", icon: "perplexity" },
+    { label: "Gemini", icon: "gemini" },
+    { label: "Android", icon: "android" },
+  ],
+};

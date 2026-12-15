@@ -1,0 +1,1269 @@
+/* ==========================================================================
+   Icle · Guilda de Pergaminho (RPG craft layer over tasteskill layout system)
+   Tokens alinhados a docs/design-system/tokens.css
+   ========================================================================== */
+
+:root {
+  /* Guilda de pergaminho */
+  --wall: #c2a09a;
+  --wood: #7a5548;
+  --wood-dark: #5d3f37;
+  --wood-deep: #3e2721;
+  --paper: #f1e3cc;
+  --paper-raised: #f8eedb;
+  --paper-sunken: #e7d5b8;
+  --rule: #d6bf9f;
+  --ink: #5b3b33;
+  --ink-muted: #6f5246;
+  --teal: #5f9aa0;
+  --teal-strong: #3f7379;
+  --gold: #e3b04b;
+  --gold-strong: #b9862b;
+  --maroon: #6e3b45;
+  --rose: #c9797a;
+  --rose-strong: #9c4a4f;
+  --green: #8aa776;
+  --green-strong: #4c6a3c;
+  --card-done: #e6e3c8;
+  --card-now: #fff7e3;
+  --card-boss: #edd3cc;
+  --shadow-sheet: 4px 5px 0 rgb(91 59 51 / 0.28);
+  --shadow-press: 0 3px 0 #5b3b33;
+  --inset-rule: inset 0 0 0 4px var(--paper), inset 0 0 0 5px var(--rule);
+  --font-rpg: "Amatic SC", "Alegreya Sans", sans-serif;
+
+  /* tasteskill palette tokens (brand) */
+  --p-bg: #f8eedb;
+  --p-surface: #f1e3cc;
+  --p-ink: #5b3b33;
+  --p-muted: #6f5246;
+  --p-accent: #3f7379;
+  --p-accent-ink: #f8eedb;
+  --p-action: #3f7379;
+  --p-action-ink: #f8eedb;
+  --p-inv-bg: #3e2721;
+  --p-inv-surface: #4f342c;
+  --p-inv-ink: #f8eedb;
+  --p-inv-muted: #d9c8b4;
+  --p-inv-accent: #e3b04b;
+  --p-inv-accent-ink: #3e2721;
+  --p-inv-action: #e3b04b;
+  --p-inv-action-ink: #3e2721;
+
+  /* Typography */
+  --font-display: "Alegreya", Georgia, serif;
+  --font-text: "Alegreya Sans", system-ui, sans-serif;
+  --font-mono: "Alegreya Sans", system-ui, sans-serif;
+  --display-weight: 700;
+  --display-tracking: -0.015em;
+  --display-tracking-xl: -0.02em;
+}
+
+/* Subtle paper & guild wood header */
+body {
+  background-color: var(--p-bg);
+}
+
+header.nav {
+  background: var(--wood-dark);
+  border-bottom: 3px solid var(--wood-deep);
+  color: var(--paper-raised);
+  --ink: var(--paper-raised);
+  --muted: #d9c8b4;
+  --bg: var(--wood-dark);
+  --surface: var(--wood);
+  --line: rgb(248 238 219 / 0.16);
+  --action: var(--gold);
+  --action-ink: var(--wood-deep);
+}
+header.nav .nav__menu {
+  background: var(--paper);
+  color: var(--p-ink);
+  --ink: var(--p-ink);
+  --muted: var(--p-muted);
+  border-bottom: 2px solid var(--p-ink);
+}
+header.nav .nav__toggle {
+  color: var(--paper-raised);
+  border-color: rgb(248 238 219 / 0.35);
+}
+.nav__logo img {
+  display: block;
+  width: 96px;
+  height: 42px;
+}
+@media (max-width: 639px) {
+  .nav__logo img {
+    width: 82px;
+    height: 36px;
+  }
+}
+.footer__logo img {
+  display: block;
+  width: 124px;
+  height: 54px;
+}
+
+/* Keep dealt bg-halo/bg-dots locked to full screen height at tablet */
+.section:is(.bg-halo, .bg-dots) {
+  --g-screen: calc(var(--h, 1) * 100svh);
+}
+
+/* Crisp accessible focus ring on every ground (>= 4.9:1 on light, 8.3:1 on dark) */
+:focus-visible {
+  outline: 3px solid var(--teal-strong);
+  outline-offset: 2px;
+}
+header.nav :focus-visible,
+.ground-inverse :focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Tactile ink border & hard shadow on buttons (preserving motion.css transform/transition!) */
+:root[data-buttons] .btn--primary {
+  background: var(--gold);
+  color: var(--wood-deep);
+  border: 2px solid var(--wood-deep);
+  box-shadow: 0 3px 0 var(--wood-deep);
+  font-weight: 700;
+}
+:root[data-buttons] .btn--secondary {
+  background: var(--paper-raised);
+  color: var(--p-ink);
+  border: 2px solid var(--p-ink);
+  box-shadow: 0 3px 0 var(--p-ink);
+  font-weight: 700;
+  text-decoration: none;
+  padding-inline: 22px;
+}
+.ground-inverse .btn--primary {
+  background: var(--gold);
+  color: var(--wood-deep);
+  border-color: var(--wood-deep);
+  box-shadow: 0 3px 0 var(--wood-deep);
+}
+
+/* RPG display helper (Amatic SC only for ribbons, Roman numerals, stamps, XP) */
+.rpg-hand {
+  font-family: var(--font-rpg);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Ink outline filter for clipped ribbons/pennants */
+.g-ol {
+  display: inline-block;
+  filter:
+    drop-shadow(1.5px 0 0 #5b3b33)
+    drop-shadow(-1.5px 0 0 #5b3b33)
+    drop-shadow(0 1.5px 0 #5b3b33)
+    drop-shadow(0 -1.5px 0 #5b3b33);
+}
+
+/* Parchment sheet */
+.g-sheet {
+  position: relative;
+  background: var(--paper);
+  border: 2px solid var(--p-ink);
+  border-radius: 8px;
+  box-shadow: var(--inset-rule), var(--shadow-sheet);
+  padding: 32px 24px 24px;
+  color: var(--p-ink);
+}
+
+.g-hang {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.g-ribbon-svg {
+  display: block;
+  width: 224px;
+  height: 38px;
+}
+.g-ribbon-svg text {
+  font-family: var(--font-rpg);
+  font-weight: 700;
+  font-size: 23px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.g-stamp-svg {
+  display: block;
+  width: 108px;
+  height: 36px;
+}
+.g-stamp-svg text {
+  font-family: var(--font-rpg);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  fill: var(--green-strong);
+}
+
+.g-pennant-svg {
+  display: block;
+  width: 112px;
+  height: 34px;
+  margin-top: -12px;
+  position: relative;
+  z-index: 2;
+}
+.g-pennant-svg text {
+  font-family: var(--font-rpg);
+  font-weight: 700;
+  font-size: 19px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  fill: var(--p-ink);
+}
+
+.g-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--paper-raised);
+  border: 1.5px solid var(--p-ink);
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--p-ink);
+  white-space: nowrap;
+}
+.g-tag--gold {
+  background: #f9e4b0;
+}
+.g-tag--rose {
+  background: #f6dfdc;
+  color: var(--rose-strong);
+  border-color: var(--rose-strong);
+}
+
+.g-ic {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+/* Stamp */
+.g-stamp {
+  display: inline-block;
+  border: 2px solid var(--green-strong);
+  color: var(--green-strong);
+  font-family: var(--font-rpg);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  font-size: 20px;
+  line-height: 1;
+  padding: 2px 10px 4px;
+  border-radius: 4px;
+  transform: rotate(-5deg);
+}
+
+/* Arch Portrait */
+.g-portrait {
+  position: relative;
+  width: 108px;
+  height: 116px;
+  flex: none;
+  border: 2px solid var(--p-ink);
+  border-radius: 54px 54px 6px 6px;
+  background: linear-gradient(180deg, #3f7379, #2a4e53);
+  box-shadow: inset 0 0 0 3px var(--gold), inset 0 0 0 5px var(--p-ink);
+  overflow: hidden;
+}
+.g-portrait img {
+  position: absolute;
+  left: 50%;
+  bottom: -4px;
+  width: 96px;
+  height: 101px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+.g-portrait--idle img {
+  animation: g-breathe 3.4s ease-in-out infinite;
+}
+@keyframes g-breathe {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(-3px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .g-portrait--idle img {
+    animation: none;
+  }
+}
+
+/* Segmented gold XP bar */
+.g-xp {
+  height: 14px;
+  border: 2px solid var(--p-ink);
+  border-radius: 4px;
+  background: var(--paper-sunken);
+  position: relative;
+  overflow: hidden;
+}
+.g-xp > i {
+  display: block;
+  height: 100%;
+  background: var(--gold);
+  border-right: 2px solid var(--p-ink);
+}
+.g-xp::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(10% - 1px),
+    rgb(91 59 51 / 0.32) calc(10% - 1px) 10%
+  );
+}
+
+/* Shield crest */
+.g-shield {
+  width: 44px;
+  height: 50px;
+  display: block;
+  margin: 0 auto;
+}
+.g-shield text {
+  font-family: var(--font-rpg);
+  font-weight: 700;
+  font-size: 22px;
+  fill: var(--p-ink);
+}
+
+/* Block Card */
+.g-bcard {
+  position: relative;
+  background: var(--paper-raised);
+  border: 2px solid var(--p-ink);
+  border-radius: 6px;
+  padding: 20px 12px 12px;
+  text-align: center;
+  box-shadow: inset 0 0 0 3px var(--paper-raised), inset 0 0 0 4px var(--rule);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-height: 186px;
+}
+.g-bcard__num {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--paper-sunken);
+  border: 2px solid var(--p-ink);
+  border-radius: 4px;
+  font-family: var(--font-rpg);
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  font-size: 19px;
+  line-height: 1;
+  padding: 1px 11px 3px;
+  white-space: nowrap;
+}
+.g-bcard__name {
+  font-weight: 800;
+  font-size: 15px;
+  line-height: 1.2;
+  color: var(--p-ink);
+}
+.g-bcard__topic {
+  font-size: 13px;
+  line-height: 1.25;
+  color: var(--ink-muted);
+}
+.g-bcard__foot {
+  margin-top: auto;
+  padding-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  justify-content: center;
+  align-items: center;
+}
+.g-bcard--done {
+  background: var(--card-done);
+  box-shadow: inset 0 0 0 3px var(--card-done), inset 0 0 0 4px #cdd0a8;
+}
+.g-bcard--now {
+  background: var(--card-now);
+  box-shadow: inset 0 0 0 3px var(--card-now), inset 0 0 0 5px var(--gold), 0 0 0 4px rgb(227 176 75 / 0.42);
+}
+.g-bcard--now .g-bcard__num {
+  background: var(--gold);
+  color: var(--p-ink);
+}
+.g-bcard--locked {
+  background: var(--paper-sunken);
+  box-shadow: inset 0 0 0 3px var(--paper-sunken), inset 0 0 0 4px #d2bd9b;
+}
+.g-bcard--locked .g-bcard__name {
+  color: var(--ink-muted);
+}
+.g-bcard--boss {
+  background: var(--card-boss);
+  box-shadow: inset 0 0 0 3px var(--card-boss), inset 0 0 0 4px #d9aea6;
+}
+.g-bcard--boss .g-bcard__num {
+  background: var(--maroon);
+  color: var(--paper-raised);
+}
+.g-bcard__boss-art {
+  width: 58px;
+  height: 61px;
+  display: block;
+}
+.g-bcard__lock {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: radial-gradient(#fff3cf 30%, transparent 70%);
+  display: grid;
+  place-items: center;
+}
+.g-bcard__lock svg {
+  width: 28px;
+  height: 28px;
+  stroke: var(--p-ink);
+  fill: var(--gold);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ==========================================================================
+   HERO SPLIT: Guild Board on the right
+   ========================================================================== */
+.hero--split .hero-text.grid,
+#lista .grid {
+  align-items: start;
+}
+.hero--split .hero-visual {
+  width: 100%;
+  justify-self: stretch;
+}
+.hero-notice-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  justify-self: start;
+  width: fit-content;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--p-ink);
+  padding: 0;
+  margin-bottom: var(--s-4);
+}
+.hero-notice-tag i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--gold);
+  border: 1.5px solid var(--p-ink);
+}
+
+.guild-hero-board {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+  padding-top: 58px;
+}
+.guild-player {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  padding-bottom: 16px;
+  border-bottom: 1.5px dashed var(--rule);
+}
+.guild-player__meta {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.guild-player__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.guild-player__name {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.1;
+}
+.guild-player__rank {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--teal-strong);
+}
+.guild-player__xprow {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.guild-player__res {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.guild-hero-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding-top: 8px;
+}
+.guild-hero-action {
+  display: inline-block;
+  margin-top: 4px;
+  background: var(--teal-strong);
+  color: var(--paper-raised);
+  border: 2px solid var(--p-ink);
+  border-radius: 5px;
+  padding: 2px 14px 4px;
+  font-family: var(--font-rpg);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 0 var(--p-ink);
+}
+
+@media (max-width: 1023px) {
+  .guild-hero-board {
+    padding: 54px 18px 18px;
+  }
+}
+@media (max-width: 639px) {
+  .hero--split .hero-facts {
+    display: none;
+  }
+  .guild-hero-board {
+    padding: 50px 14px 14px;
+    gap: 10px;
+  }
+  .guild-player {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 12px;
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .g-portrait {
+    width: 74px;
+    height: 82px;
+    border-radius: 37px 37px 6px 6px;
+  }
+  .g-portrait img {
+    width: 66px;
+    height: 70px;
+  }
+  .guild-hero-cards {
+    display: none;
+  }
+}
+
+/* ==========================================================================
+   SECTION 2: A JORNADA (Full-width Guild Table)
+   ========================================================================== */
+.guild-table {
+  margin-top: var(--s-6);
+  padding: 0;
+  overflow: hidden;
+}
+.guild-beam {
+  background: var(--wood);
+  border-bottom: 2px solid var(--p-ink);
+  padding: 12px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+.guild-res {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--paper);
+  border: 2px solid var(--p-ink);
+  border-radius: 5px;
+  padding: 2px 12px 3px 9px;
+  font-size: 13px;
+  color: var(--p-ink);
+}
+.guild-res b {
+  font-family: var(--font-rpg);
+  font-size: 22px;
+  line-height: 1.05;
+  letter-spacing: 0.05em;
+}
+.guild-beam__title {
+  margin-left: auto;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--paper-raised);
+}
+
+.guild-table__body {
+  padding: 28px 24px 24px;
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: 24px;
+  align-items: start;
+}
+.guild-cards-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  padding-top: 8px;
+}
+.guild-contracts {
+  background: var(--paper-raised);
+  border: 2px solid var(--p-ink);
+  border-radius: 6px;
+  padding: 16px 18px;
+}
+.guild-contracts__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.guild-contracts__head h3 {
+  font-family: var(--font-rpg);
+  font-size: 24px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  margin: 0;
+}
+.guild-contracts__head span {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.g-contract {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  gap: 10px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1.5px dashed var(--rule);
+  font-size: 14px;
+  font-weight: 700;
+}
+.g-contract__box {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--p-ink);
+  border-radius: 4px;
+  background: var(--paper);
+  display: grid;
+  place-items: center;
+}
+.g-contract--ok .g-contract__text {
+  text-decoration: line-through;
+  color: var(--ink-muted);
+}
+.g-contract--ok .g-contract__box {
+  background: var(--card-done);
+}
+.g-contract--ok .g-contract__box svg {
+  color: var(--green-strong);
+}
+
+@media (max-width: 1120px) {
+  .guild-table__body {
+    grid-template-columns: 1fr;
+  }
+  .guild-cards-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 639px) {
+  .guild-beam__title {
+    display: none;
+  }
+  .guild-table__body {
+    padding: 20px 14px 16px;
+    gap: 16px;
+  }
+  .guild-cards-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px 10px;
+  }
+  .g-bcard {
+    min-height: 164px;
+    padding: 18px 8px 10px;
+  }
+}
+
+/* ==========================================================================
+   SECTIONS 3-4: 2x2 RPG FEATURE CARDS
+   ========================================================================== */
+.guild-fcard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.guild-fcard h3 {
+  font-family: var(--font-display);
+  font-size: var(--t-card);
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+}
+.guild-fcard > p {
+  font-size: 16px;
+  line-height: 1.48;
+  color: var(--p-ink);
+  max-width: 46ch;
+}
+.guild-fpanel {
+  margin-top: 16px;
+  background: var(--paper);
+  border: 2px solid var(--p-ink);
+  border-radius: 8px;
+  box-shadow: var(--inset-rule), var(--shadow-sheet);
+  padding: 22px;
+  height: 296px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  .guild-fpanel {
+    height: 256px;
+    padding: 16px;
+  }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  #recursos .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
+    row-gap: var(--s-5);
+  }
+  #recursos .guild-fcard {
+    grid-column: auto;
+  }
+  .guild-fpanel {
+    height: 272px;
+    padding: 16px;
+  }
+}
+@media (max-width: 639px) {
+  #recursos {
+    --hm: 2;
+  }
+  #recursos .section-head {
+    margin-bottom: 16px;
+  }
+  .guild-fcard {
+    gap: 4px;
+  }
+  .guild-fcard > p {
+    font-size: 15px;
+    line-height: 1.38;
+  }
+  .guild-fpanel {
+    margin-top: 10px;
+    height: auto;
+    min-height: 0;
+    padding: 12px;
+  }
+  .g-reviews {
+    gap: 6px;
+  }
+  .g-review-row {
+    padding: 7px 9px;
+    gap: 8px;
+  }
+  .g-review-row:nth-child(3) {
+    display: none;
+  }
+  .g-bars {
+    height: 104px;
+    gap: 6px;
+  }
+  .g-week-head {
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+  }
+  .g-week-head__big {
+    font-size: 28px;
+  }
+  .g-attrs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+  .g-attr__frame {
+    height: 48px;
+  }
+  .g-attr__frame .g-shield {
+    width: 30px;
+    height: 34px;
+  }
+  .g-attr__plate {
+    font-size: 16px;
+  }
+  .g-attr__meta,
+  .g-modes {
+    display: none;
+  }
+}
+
+/* Card 1: Review queue */
+.g-reviews {
+  display: grid;
+  gap: 10px;
+}
+.g-review-row {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  background: var(--paper-raised);
+  border: 2px solid var(--p-ink);
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.g-review-row__sigil {
+  width: 36px;
+  height: 36px;
+  border-radius: 5px;
+  border: 2px solid var(--p-ink);
+  display: grid;
+  place-items: center;
+  font-family: var(--font-rpg);
+  font-weight: 700;
+  font-size: 21px;
+  color: var(--p-ink);
+}
+.g-review-row__info b {
+  display: block;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+.g-review-row__info span {
+  display: block;
+  font-size: 13px;
+  color: var(--ink-muted);
+}
+.g-review-row__right {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+/* Card 2: Weekly chart */
+.g-week-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding-bottom: 10px;
+  border-bottom: 1.5px dashed var(--rule);
+}
+.g-week-head__big {
+  font-family: var(--font-rpg);
+  font-size: 36px;
+  line-height: 0.95;
+  font-weight: 700;
+}
+.g-week-head__sub {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+.g-bars {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
+  align-items: end;
+  height: 146px;
+}
+.g-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.g-bar__val {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+.g-bar__track {
+  width: 100%;
+  max-width: 44px;
+  flex: 1;
+  background: var(--paper-sunken);
+  border: 2px solid var(--p-ink);
+  border-radius: 4px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+}
+.g-bar__fill {
+  width: 100%;
+  border-top: 2px solid var(--p-ink);
+}
+.g-bar__day {
+  font-size: 13px;
+  font-weight: 800;
+}
+
+/* Card 3: Subject attributes (any study campaign) */
+.g-attrs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.g-attr {
+  text-align: center;
+}
+.g-attr__frame {
+  height: 70px;
+  border: 2px solid var(--p-ink);
+  border-radius: 6px 6px 0 0;
+  display: grid;
+  place-items: center;
+}
+.g-attr__plate {
+  display: block;
+  background: var(--paper-raised);
+  border: 2px solid var(--p-ink);
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+  padding: 2px 4px 4px;
+  font-family: var(--font-rpg);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+.g-stars {
+  display: flex;
+  justify-content: center;
+  gap: 2px;
+  margin-top: 6px;
+}
+.g-stars svg {
+  width: 14px;
+  height: 14px;
+  stroke: var(--p-ink);
+  stroke-width: 1.6;
+  fill: var(--paper-raised);
+}
+.g-stars svg.is-on {
+  fill: var(--gold);
+}
+.g-attr__meta {
+  display: block;
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 2px;
+}
+.g-modes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1.5px dashed var(--rule);
+  justify-content: center;
+}
+@media (max-width: 639px) {
+  .g-attrs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Card 4: Axolotl Ranks Gallery */
+.g-ranks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.g-rank-card {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.g-rank-card .g-portrait {
+  width: 104px;
+  height: 112px;
+}
+.g-rank-card .g-portrait img {
+  width: 92px;
+  height: 97px;
+}
+.g-pennant {
+  display: inline-block;
+  margin-top: -14px;
+  position: relative;
+  z-index: 2;
+  background: var(--paper-raised);
+  color: var(--p-ink);
+  font-family: var(--font-rpg);
+  font-weight: 700;
+  font-size: 20px;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 1px 14px 9px;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 7px), 0 100%);
+}
+.g-rank-card small {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+@media (max-width: 639px) {
+  .g-ranks {
+    gap: 8px;
+  }
+  .g-rank-card .g-portrait {
+    width: 82px;
+    height: 90px;
+  }
+  .g-rank-card .g-portrait img {
+    width: 74px;
+    height: 78px;
+  }
+}
+
+/* ==========================================================================
+   SECTION 5: O ORÁCULO (Dark guild chamber + iris-opens + real MCP hub)
+   ========================================================================== */
+.oracle-tag {
+  display: inline-block;
+  font-family: var(--font-rpg);
+  font-weight: 700;
+  font-size: 22px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: var(--gold);
+  color: var(--wood-deep);
+  border: 2px solid #241511;
+  border-radius: 4px;
+  padding: 1px 14px 3px;
+  margin-bottom: var(--s-3);
+}
+.oracle-facts {
+  list-style: none;
+  padding: 0;
+  margin: var(--s-5) 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.oracle-facts li {
+  padding-top: var(--s-3);
+  border-top: 1.5px dashed rgb(248 238 219 / 0.2);
+  font-size: var(--t-body);
+  line-height: 1.5;
+}
+#oraculo .frame--split {
+  background: var(--p-inv-surface);
+  border: 2px solid rgb(227 176 75 / 0.45);
+  box-shadow: 4px 5px 0 rgb(0 0 0 / 0.35);
+}
+#oraculo .frame--split > .dg {
+  width: 100%;
+  height: 100%;
+}
+
+/* ==========================================================================
+   SECTION 6: FAQ & WAITLIST & SUBPAGES
+   ========================================================================== */
+#faq .faq__item {
+  border-bottom: 1.5px dashed var(--rule);
+}
+#faq .faq__item h3 {
+  font-family: var(--font-display);
+  font-size: var(--t-card);
+  font-weight: 700;
+}
+
+.waitlist-panel {
+  background: var(--paper);
+  border: 2px solid var(--p-ink);
+  border-radius: 8px;
+  box-shadow: var(--inset-rule), var(--shadow-sheet);
+  padding: 64px 32px 32px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 516px;
+}
+.waitlist-panel .form {
+  max-width: none;
+  width: 100%;
+  display: grid;
+  gap: var(--s-5);
+}
+.waitlist-panel .field {
+  max-width: none;
+  width: 100%;
+}
+.waitlist-panel .field input {
+  width: 100%;
+  background: var(--paper-raised);
+  border: 2px solid var(--p-ink);
+}
+.waitlist-panel__head {
+  display: grid;
+  gap: 6px;
+  margin-bottom: var(--s-5);
+}
+.waitlist-panel__head h3 {
+  font-family: var(--font-display);
+  font-size: var(--t-card);
+  font-weight: 700;
+  line-height: 1.25;
+  margin: 0;
+}
+.waitlist-panel__head p {
+  font-size: 16px;
+  color: var(--p-ink);
+  margin: 0;
+}
+.waitlist-panel__perks {
+  margin-top: var(--s-6);
+  padding-top: var(--s-4);
+  border-top: 1.5px dashed var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.waitlist-list {
+  list-style: none;
+  padding: 0;
+  margin: var(--s-5) 0 0;
+  display: grid;
+  gap: var(--s-3);
+}
+.waitlist-list li {
+  display: grid;
+  grid-template-columns: 22px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  padding-top: var(--s-3);
+  border-top: 1.5px dashed var(--rule);
+  font-size: 16px;
+  line-height: 1.45;
+}
+.waitlist-list .g-contract__box {
+  margin-top: 2px;
+  background: var(--card-done);
+}
+.waitlist-list .g-contract__box svg {
+  color: var(--green-strong);
+}
+.waitlist-guild-note {
+  display: grid;
+  gap: 16px;
+  margin-top: var(--s-4);
+  background: var(--paper);
+  border: 2px solid var(--p-ink);
+  border-radius: 8px;
+  box-shadow: var(--inset-rule), var(--shadow-sheet);
+  padding: 20px;
+}
+.waitlist-guild-note__top {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+.waitlist-guild-note .g-portrait {
+  width: 108px;
+  height: 116px;
+  border-radius: 54px 54px 6px 6px;
+}
+.waitlist-guild-note .g-portrait img {
+  width: 96px;
+  height: 101px;
+}
+.waitlist-guild-note p {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--p-ink);
+  margin: 0;
+}
+.waitlist-guild-note .waitlist-list {
+  margin-top: 0;
+}
+@media (max-width: 639px) {
+  .waitlist-panel {
+    min-height: 0;
+    padding: 58px 18px 22px;
+  }
+  .waitlist-guild-note {
+    gap: 12px;
+    padding: 16px;
+  }
+  .waitlist-guild-note .g-portrait {
+    width: 84px;
+    height: 92px;
+    border-radius: 42px 42px 6px 6px;
+  }
+  .waitlist-guild-note .g-portrait img {
+    width: 74px;
+    height: 78px;
+  }
+}
+
+.prose-section {
+  padding-top: var(--padt);
+  padding-bottom: var(--padb);
+  min-height: 100svh;
+}
+.prose-body {
+  margin-top: var(--s-6);
+  display: grid;
+  gap: var(--s-4);
+  max-width: 62ch;
+}
+.prose-body h2 {
+  margin-top: var(--s-5);
+  font-size: var(--t-h3);
+  line-height: 1.2;
+}
+.prose-body ul {
+  padding-left: var(--s-5);
+  display: grid;
+  gap: var(--s-2);
+}

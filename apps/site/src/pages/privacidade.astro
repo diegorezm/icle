@@ -2,51 +2,56 @@
 import Base from "../layouts/Base.astro";
 ---
 
-<Base title="Privacidade · Icle" description="Como o Icle trata os seus dados.">
-  <main class="wrap">
-    <article class="sheet prose">
-      <div class="hang ol"><h1 class="ribbon">Privacidade</h1></div>
-      <p class="muted">Última atualização: 13 de novembro de 2026.</p>
+<Base title="Privacidade · Icle" description="Como o aplicativo de ciclo de estudos Icle trata os seus dados.">
+  <section class="prose-section">
+    <div class="wrap">
+      <div class="section-head">
+        <h1>Privacidade</h1>
+        <p class="muted">Última atualização: 14 de dezembro de 2026.</p>
+      </div>
 
-      <h2>O que guardamos</h2>
-      <ul>
-        <li>Conta: nome, e-mail e senha (guardada só como hash).</li>
-        <li>
-          Estudo: concursos, matérias, assuntos, jornada, sessões, revisões, simulados e preferências que você cria no app.
-        </li>
-        <li>Avisos: se você ligar, o endereço de entrega das notificações do seu navegador.</li>
-        <li>Lista de espera: o e-mail que você deixou para ser avisado da abertura, até as vagas abrirem.</li>
-        <li>Conexões com IA: o nome da IA conectada e as propostas que ela enviou, por até 7 dias.</li>
-      </ul>
+      <div class="prose-body">
+        <h2>O que guardamos</h2>
+        <ul>
+          <li>Conta: nome, e-mail e senha (guardada só como hash).</li>
+          <li>
+            Estudo: campanhas, matérias, assuntos, ciclo, sessões, revisões, simulados e preferências que você cria no app.
+          </li>
+          <li>Avisos: se você ligar, o endereço de entrega das notificações do seu navegador.</li>
+          <li>Lista de espera: o e-mail que você deixou para ser avisado da abertura, até as vagas abrirem.</li>
+          <li>Conexões com IA: o nome da IA conectada e as propostas que ela enviou, por até 7 dias.</li>
+        </ul>
 
-      <h2>Para que usamos</h2>
-      <p>
-        Só para o app funcionar: montar sua jornada, sincronizar entre seus aparelhos, mandar os avisos que você ligou e, para quem está na lista de espera, avisar da abertura das vagas.
-        Não vendemos dados, não mostramos anúncios e não usamos seus dados para treinar IA.
-      </p>
+        <h2>Para que usamos</h2>
+        <p>
+          Só para o app funcionar: montar sua jornada, sincronizar entre seus aparelhos, mandar os avisos que você ligou e,
+          para quem está na lista de espera, avisar da abertura das vagas. Não vendemos dados, não mostramos anúncios e não
+          usamos seus dados para treinar IA.
+        </p>
 
-      <h2>Com quem compartilhamos</h2>
-      <p>
-        Os dados ficam na infraestrutura da Cloudflare, que hospeda o app. Uma IA só acessa seu estudo se você conectá-la
-        no Oráculo, e só para ler o contexto e propor mudanças; dá para desconectar a qualquer hora.
-      </p>
+        <h2>Com quem compartilhamos</h2>
+        <p>
+          Os dados ficam na infraestrutura da Cloudflare, que hospeda o app. Uma IA só acessa seu estudo se você conectá-la
+          no Oráculo, e só para ler o contexto e propor mudanças; dá para desconectar a qualquer hora.
+        </p>
 
-      <h2>Seus direitos (LGPD)</h2>
-      <ul>
-        <li>Baixar todos os seus dados, em JSON ou CSV, na tela Conta.</li>
-        <li>Excluir a conta na tela Conta, o que apaga todos os seus dados de forma definitiva.</li>
-        <li>Desligar os avisos e desconectar IAs quando quiser.</li>
-        <li>Sair da lista de espera: responda o e-mail de aviso pedindo a remoção.</li>
-      </ul>
+        <h2>Seus direitos (LGPD)</h2>
+        <ul>
+          <li>Baixar todos os seus dados, em JSON ou CSV, na tela Conta.</li>
+          <li>Excluir a conta na tela Conta, o que apaga todos os seus dados de forma definitiva.</li>
+          <li>Desligar os avisos e desconectar IAs quando quiser.</li>
+          <li>Sair da lista de espera: responda o e-mail de aviso pedindo a remoção.</li>
+        </ul>
 
-      <h2>Segurança</h2>
-      <p>
-        A conexão é sempre cifrada (HTTPS), a sessão fica em cookie protegido ou no armazenamento seguro do aparelho, e cada
-        pessoa só acessa os próprios dados.
-      </p>
+        <h2>Segurança</h2>
+        <p>
+          A conexão é sempre cifrada (HTTPS), a sessão fica em cookie protegido ou no armazenamento seguro do aparelho, e cada
+          pessoa só acessa os próprios dados.
+        </p>
 
-      <h2>Contato</h2>
-      <p>Dúvidas sobre privacidade: pelo canal de contato indicado no app.</p>
-    </article>
-  </main>
+        <h2>Contato</h2>
+        <p>Dúvidas sobre privacidade: pelo canal de contato indicado no app.</p>
+      </div>
+    </div>
+  </section>
 </Base>
