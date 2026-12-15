@@ -86,7 +86,7 @@ type AddSubject = Extract<Change, { op: "addSubject" }>;
 function addSubject(data: AppData, examId: string, change: AddSubject): AppData {
   const siblings = data.subjects.filter((item) => item.examId === examId);
   if (siblings.some((item) => sameName(item.name, change.subject)))
-    throw new Error(`A matéria '${change.subject}' já existe neste concurso.`);
+    throw new Error(`A matéria '${change.subject}' já existe nesta campanha.`);
   const subject: Subject = {
     id: uid(),
     examId,
@@ -196,7 +196,7 @@ export function previewChanges(
   examId: string,
   changes: Change[],
 ): ChangePreview[] {
-  if (!data.exams.some((item) => item.id === examId)) throw new Error("Concurso não encontrado.");
+  if (!data.exams.some((item) => item.id === examId)) throw new Error("Campanha não encontrada.");
   const previews: ChangePreview[] = [];
   changes.reduce<AppData>((current, change) => {
     previews.push(previewOne(current, examId, change));
@@ -210,6 +210,6 @@ export function applyChanges(
   examId: string,
   changes: Change[],
 ): AppData {
-  if (!data.exams.some((item) => item.id === examId)) throw new Error("Concurso não encontrado.");
+  if (!data.exams.some((item) => item.id === examId)) throw new Error("Campanha não encontrada.");
   return changes.reduce<AppData>((current, change) => applyOne(current, examId, change), data);
 }

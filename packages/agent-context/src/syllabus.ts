@@ -7,10 +7,10 @@ const topicSchema = z.strictObject({
   subtopics: z.array(z.strictObject({ name: nameSchema })).max(100).optional(),
 });
 
-/** Resposta da tarefa de importação do edital. */
+/** Resposta da tarefa de importação de plano de estudos, ementa, roadmap ou edital. */
 export const SyllabusImportSchema = z.strictObject({
   exam: nameSchema,
-  role: nameSchema,
+  role: z.string().trim().max(1024).optional(),
   subjects: z
     .array(
       z.strictObject({
@@ -34,7 +34,7 @@ export function validateSyllabusImport(
   const exam = data.exams.find((item) => item.id === examId);
   if (!exam || normName(value.exam) !== normName(exam.name)) {
     throw new Error(
-      "O nome do concurso na resposta não corresponde ao concurso ativo.",
+      "O nome da campanha na resposta não corresponde à campanha ativa.",
     );
   }
 }

@@ -36,22 +36,23 @@ export type WeeklyReview = z.infer<typeof WeeklyReviewSchema>;
 
 export const syllabusTask: AgentTask<z.infer<typeof SyllabusImportSchema>> = {
   id: "importar-edital",
-  title: "Importar edital",
-  role: "Você extrai a estrutura de editais de concursos públicos brasileiros.",
+  title: "Importar plano ou edital",
+  role: "Você extrai a estrutura de planos de estudo: editais de concursos, ementas de faculdade, roadmaps de tecnologia, programas de idiomas ou syllabus de certificações e cursos.",
   instructions: [
-    "Analise o edital anexado ou colado nesta conversa.",
-    "Extraia APENAS as matérias e os assuntos do cargo informado no contexto. Não invente conteúdo.",
-    "Para cada matéria, inclua questions (número de questões) e pointsPerQuestion (pontos por questão) quando o edital informar ambos.",
-    "Se o edital informar apenas um peso ou a pontuação total da matéria, use weight (número positivo).",
-    "Omita questions, pointsPerQuestion e weight quando não constarem no edital; não estime.",
+    "Analise o documento, ementa, roadmap, syllabus ou edital anexado ou colado nesta conversa.",
+    "Extraia APENAS as matérias/módulos e os assuntos do material fornecido (considerando o foco/cargo do contexto, se informado). Não invente conteúdo.",
+    "Para cada matéria, inclua questions (número de questões) e pointsPerQuestion (pontos por questão) quando o material informar ambos.",
+    "Se o material informar apenas um peso, carga horária relativa ou prioridade da matéria, use weight (número positivo).",
+    "Omita questions, pointsPerQuestion e weight quando não constarem no material; não estime.",
     "Cada matéria deve ter ao menos um assunto. Use subtopics para itens dentro de um assunto.",
-    "Use em exam e role exatamente os nomes do contexto.",
+    "Use em exam exatamente o nome da campanha do contexto. Inclua role apenas se existir no contexto.",
   ],
   context: (data, examId) => {
     const exam = data.exams.find((item) => item.id === examId);
     return {
       exam: exam?.name,
-      role: exam?.role,
+      ...(exam?.role ? { role: exam.role } : {}),
+      ...(exam?.kind ? { kind: exam.kind } : {}),
       existingSubjects: data.subjects
         .filter((item) => item.examId === examId)
         .map((item) => item.name),
@@ -59,16 +60,14 @@ export const syllabusTask: AgentTask<z.infer<typeof SyllabusImportSchema>> = {
   },
   response: SyllabusImportSchema,
   example: {
-    exam: "Nome do concurso",
-    role: "Cargo",
+    exam: "Nome da campanha",
     subjects: [
       {
-        name: "Português",
-        questions: 10,
-        pointsPerQuestion: 2,
+        name: "Fundamentos",
+        weight: 2,
         topics: [
-          { name: "Interpretação de textos", subtopics: [{ name: "Tipos de texto" }] },
-          { name: "Crase" },
+          { name: "Conceitos principais", subtopics: [{ name: "Exemplos práticos" }] },
+          { name: "Exercícios guiados" },
         ],
       },
     ],
@@ -78,22 +77,23 @@ export const syllabusTask: AgentTask<z.infer<typeof SyllabusImportSchema>> = {
 export const weeklyReviewTask: AgentTask<WeeklyReview> = {
   id: "revisar-semana",
   title: "Revisar a semana",
-  role: "Você é um mentor de estudos para concursos públicos que trabalha com ciclo de estudos.",
+  role: "Você é um mentor de estudos que trabalha com ciclo de estudos.",
   instructions: [
     "Analise as semanas em weeks comparando minutes com targetMinutes, no total e por matéria. A semana com current=true ainda está em andamento.",
-    "Considere o peso das matérias, a cobertura do edital (coverage), o aproveitamento nas questões (accuracy), as revisões vencidas e a data da prova.",
+    "Considere o peso das matérias, a cobertura dos assuntos (coverage), as revisões vencidas e, quando presentes no contexto, o aproveitamento nas questões (accuracy) e a data alvo (examDate).",
+    "Se não houver questões registradas (accuracy=null) nem data alvo, foque na constância, no equilíbrio de horas entre matérias, na cobertura e nas revisões.",
     "Escreva um resumo honesto e curto em summary e até 8 recomendações práticas em recommendations.",
-    "Proponha alterações em changes apenas quando houver motivo claro, explicando-o em reason. Opções: setSubjectWeight, setHoursPerWeek e setCycle.",
+    "Proponha alterações em changes apenas quando houver motivo claro, explicando-o em reason. Opções: setSubjectWeight, setHoursPerWeek, addSubject e setCycle.",
     "Em setCycle, envie o ciclo completo na ordem desejada, intercalando matérias. Uma volta do ciclo deve somar aproximadamente hoursPerWeek.",
     "Use os nomes EXATOS das matérias do contexto. Não invente matérias.",
   ],
   context: (data, examId) => buildStudyContext(data, examId),
   response: WeeklyReviewSchema,
   example: {
-    summary: "Você cumpriu 80% da meta, mas Matemática ficou abaixo do previsto.",
-    recommendations: ["Comece a semana pelo bloco de Matemática."],
+    summary: "Você cumpriu 80% da meta, mas a matéria de maior peso ficou abaixo do previsto.",
+    recommendations: ["Comece a semana pelo próximo bloco da matéria mais atrasada."],
     changes: [
-      { op: "setSubjectWeight", subject: "Matemática", weight: 3, reason: "Aproveitamento abaixo de 50%." },
+      { op: "setSubjectWeight", subject: "Matemática", weight: 3, reason: "Cobertura baixa nas últimas semanas." },
     ],
   },
 };

@@ -10,20 +10,8 @@ import {
 } from "@icle/agent-context";
 import { type Db, proposals, type StudyTableName, studyTables } from "@icle/db";
 import { type AppData, uid } from "@icle/domain";
-import { assemble, type Row, SETTINGS_ID, type TableName } from "@icle/sync";
-
-const META = new Set(["userId", "updatedAt", "deletedAt", "version"]);
-
-function toActiveRow(table: TableName, row: Record<string, unknown>): Row & { id: string } {
-  const clean: Record<string, unknown> = {};
-  for (const [key, value] of Object.entries(row))
-    if (!META.has(key) && value !== null) clean[key] = value;
-  if (table === "userSettings") {
-    clean.id = SETTINGS_ID;
-    if (!("activeExamId" in clean)) clean.activeExamId = null;
-  }
-  return clean as Row & { id: string };
-}
+import { assemble, type Row, type TableName } from "@icle/sync";
+import { toProtocolRow } from "./rows";
 
 /**
  * Dados ativos de estudo do usuário montados diretamente em um único `db.batch()`,
@@ -45,7 +33,7 @@ export async function loadAppData(db: Db, userId: string): Promise<AppData> {
   for (let i = 0; i < names.length; i += 1) {
     byTable.set(
       names[i],
-      (results[i] ?? []).map((row) => toActiveRow(names[i], row)),
+      (results[i] ?? []).map((row) => toProtocolRow(names[i], row)),
     );
   }
   return assemble((table) => byTable.get(table) ?? []);
@@ -85,9 +73,9 @@ export function proposalsData(db: Db, userId: string) {
         throw new ProposalError("A caixa de propostas está cheia (limite de 50). Aplique ou descarte algumas antes.");
       const data = await loadAppData(db, userId);
       const examId = meta.examId ?? data.activeExamId ?? "";
-      // Um concurso novo não depende do ativo; o resto precisa de um concurso.
+      // Uma campanha nova não depende da ativa; o resto precisa de uma campanha ativa.
       if (input.payload.kind !== "exam" && !data.exams.some((e) => e.id === examId))
-        throw new ProposalError("O estudante ainda não tem um concurso ativo.");
+        throw new ProposalError("O estudante ainda não tem uma campanha de estudo ativa.");
       try {
         previewProposal(data, examId, input.payload);
       } catch (error) {

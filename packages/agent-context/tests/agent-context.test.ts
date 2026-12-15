@@ -13,15 +13,15 @@ import {
   weeklyReviewTask,
 } from "../src";
 
-test("aceita nomes longos de resoluções na importação do edital", () => {
+test("aceita nomes longos de resoluções na importação do plano e dispensa role", () => {
   const title =
     "Resolução CONTRAN nº 985/2022, com alterações das Resoluções nº 1.003/2023, nº 1.009/2024, nº 1.012/2024, nº 1.013/2024 e nº 1.031/2026";
   const parsed = parseTaskResponse(syllabusTask, {
     exam: "DETRAN-SP",
-    role: "Agente",
     subjects: [{ name: "Resoluções do CONTRAN", topics: [{ name: title }] }],
   });
   assert.equal(parsed.subjects[0].topics[0].name, title);
+  assert.equal(parsed.role, undefined);
 });
 
 test("limita os campos de texto a 1024 caracteres", () => {

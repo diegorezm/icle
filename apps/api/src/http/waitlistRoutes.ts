@@ -8,6 +8,7 @@ import { jsonBody } from "./validate";
 const EntrySchema = z.object({
   email: z.email().max(254),
   source: z.enum(["site", "app"]).default("site"),
+  studyGoal: z.string().trim().max(120).optional(),
 });
 
 /** Confere o token do Turnstile na Cloudflare. Sem segredo, não há captcha. */
@@ -43,7 +44,12 @@ export const waitlistRoutes = new Hono<AppContext>()
       return c.json({ error: "Confirme que você não é um robô." }, 400);
     await createDb(c.env.DB)
       .insert(waitlist)
-      .values({ email: parsed.email.trim().toLowerCase(), source: parsed.source, createdAt: Date.now() })
+      .values({
+        email: parsed.email.trim().toLowerCase(),
+        source: parsed.source,
+        studyGoal: parsed.studyGoal || null,
+        createdAt: Date.now(),
+      })
       .onConflictDoNothing();
     return c.json({ ok: true });
   });
