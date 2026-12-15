@@ -1,0 +1,11 @@
+{
+ "page": "apps/site/dist/index.html",
+ "url": null,
+ "root": "apps/site/dist",
+ "kind": "software",
+ "category": "ciclo de estudos",
+ "primary": "Entrar na lista",
+ "rounds": 3,
+ "start": "2026-12-15T00:38:56.937Z",
+ "by": "gate.mjs --start"
+}
