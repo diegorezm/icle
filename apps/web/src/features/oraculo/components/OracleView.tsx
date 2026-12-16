@@ -71,18 +71,23 @@ export function OracleView({ oracle }: { oracle: Oracle }) {
 
   const paste = (
     <div className="flex flex-col gap-3">
-      <div className="grid grid-cols-2 gap-1.5" role="group" aria-label="Tarefa">
+      <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Tarefa">
         <Chip pressed={oracle.task === "semana"} onClick={() => oracle.setTask("semana")}>
-          Revisar a semana
+          Revisar semana
+        </Chip>
+        <Chip pressed={oracle.task === "agenda"} onClick={() => oracle.setTask("agenda")}>
+          Organizar agenda
         </Chip>
         <Chip pressed={oracle.task === "edital"} onClick={() => oracle.setTask("edital")}>
-          Importar plano ou edital
+          Importar plano
         </Chip>
       </div>
       <p className="text-xs text-ink-muted">
         {oracle.task === "semana"
           ? "A IA analisa suas últimas semanas e propõe ajustes de peso, meta ou jornada."
-          : "Anexe o edital, ementa, syllabus ou roadmap na sua IA junto com o pedido; ela devolve matérias e assuntos."}
+          : oracle.task === "agenda"
+            ? "A IA encaixa os próximos blocos do ciclo e revisões nos melhores horários da sua semana."
+            : "Anexe o edital, ementa, syllabus ou roadmap na sua IA junto com o pedido; ela devolve matérias e assuntos."}
       </p>
       <div className="flex flex-wrap gap-2">
         <Button variant="quiet" disabled={!oracle.hasExam} onClick={() => void oracle.copyPrompt()}>

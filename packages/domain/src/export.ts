@@ -46,6 +46,7 @@ export function exportJson(data: AppData) {
       revisoes: data.reviews.filter((r) => r.examId === exam.id),
       simulados: data.mockExams.filter((m) => m.examId === exam.id),
       metasSemanais: data.weekTargets.filter((w) => w.examId === exam.id),
+      agenda: data.scheduleBlocks.filter((b) => b.examId === exam.id),
     })),
     preferencias: {
       concursoAtivo: data.activeExamId,

@@ -8,6 +8,7 @@ export * from "./reviews";
 export * from "./topics";
 export * from "./tracking";
 export * from "./weekTargets";
+export * from "./schedule";
 export * from "./seed";
 export * from "./catalog";
 export * from "./onboarding";

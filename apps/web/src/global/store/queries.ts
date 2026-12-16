@@ -4,6 +4,7 @@ import {
   emptyData,
   type Exam,
   type Review,
+  type ScheduleBlock,
   type StudySession,
   type Subject,
   type Topic,
@@ -102,6 +103,15 @@ export function useExamReviews(examId: string | null): Review[] {
   return (data as Review[] | undefined) ?? EMPTY;
 }
 
+/** Blocos planejados na agenda semanal de uma campanha. */
+export function useExamSchedule(examId: string | null): ScheduleBlock[] {
+  const { scheduleBlocks } = useCollections();
+  const { data } = useLiveQuery((q) =>
+    examId ? q.from({ s: scheduleBlocks }).where(({ s }) => eq(s.examId, examId)) : null,
+  );
+  return (data as ScheduleBlock[] | undefined) ?? EMPTY;
+}
+
 /**
  * Monta um recorte mínimo de `AppData` só com as linhas consultadas pela tela,
  * para reutilizar as funções puras do domínio sem ler tabelas irrelevantes.
@@ -114,6 +124,7 @@ export function sliceAppData(slice: {
   reviews?: Review[];
   cycle?: CycleItem[];
   weekTargets?: WeekTarget[];
+  scheduleBlocks?: ScheduleBlock[];
 }): AppData {
   const base = emptyData();
   return {
@@ -126,5 +137,6 @@ export function sliceAppData(slice: {
     reviews: slice.reviews ?? [],
     cycle: slice.cycle ?? [],
     weekTargets: slice.weekTargets ?? [],
+    scheduleBlocks: slice.scheduleBlocks ?? [],
   };
 }

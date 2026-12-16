@@ -14,6 +14,7 @@ export function BottomSheet({
   title,
   description,
   dismissible = true,
+  wide = false,
   children,
 }: {
   open: boolean;
@@ -22,6 +23,8 @@ export function BottomSheet({
   description?: string;
   /** Falso para uma decisão obrigatória: sem botão de fechar, Esc nem clique fora. */
   dismissible?: boolean;
+  /** Diálogo largo no desktop (ex.: agenda semanal completa). */
+  wide?: boolean;
   children: ReactNode;
 }) {
   return (
@@ -36,7 +39,9 @@ export function BottomSheet({
             "inset-x-0 bottom-0 rounded-t-[10px]",
             "data-[state=open]:animate-[sheet-up_240ms_var(--ease-out-soft)] data-[state=closed]:animate-[sheet-down_180ms_ease-in]",
             "md:data-[state=open]:animate-[dialog-in_200ms_var(--ease-out-soft)] md:data-[state=closed]:animate-[dialog-out_150ms_ease-in]",
-            "md:inset-auto md:top-1/2 md:left-1/2 md:w-[min(32rem,calc(100vw-2rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded",
+            wide
+              ? "md:inset-auto md:top-1/2 md:left-1/2 md:w-[min(64rem,calc(100vw-2rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded"
+              : "md:inset-auto md:top-1/2 md:left-1/2 md:w-[min(32rem,calc(100vw-2rem))] md:-translate-x-1/2 md:-translate-y-1/2 md:rounded",
           )}
         >
           <Dialog.Title className="absolute -top-4 left-1/2 -translate-x-1/2 whitespace-nowrap">

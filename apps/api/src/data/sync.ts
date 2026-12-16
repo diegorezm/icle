@@ -24,6 +24,7 @@ const TABLE_QUOTAS: Partial<Record<TableName, number>> = {
   reviews: 25_000,
   mockExams: 1_000,
   weekTargets: 1_000,
+  scheduleBlocks: 10_000,
 };
 
 function chunks<T>(items: T[], size = MAX_SQL_IN): T[][] {
