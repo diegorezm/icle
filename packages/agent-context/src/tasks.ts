@@ -83,7 +83,7 @@ export const weeklyReviewTask: AgentTask<WeeklyReview> = {
     "Considere o peso das matérias, a cobertura dos assuntos (coverage), as revisões vencidas e, quando presentes no contexto, o aproveitamento nas questões (accuracy) e a data alvo (examDate).",
     "Se não houver questões registradas (accuracy=null) nem data alvo, foque na constância, no equilíbrio de horas entre matérias, na cobertura e nas revisões.",
     "Escreva um resumo honesto e curto em summary e até 8 recomendações práticas em recommendations.",
-    "Proponha alterações em changes apenas quando houver motivo claro, explicando-o em reason. Opções: setSubjectWeight, setHoursPerWeek, addSubject, setSubjectNote, addTopics, setTopicNote e setCycle.",
+    "Proponha alterações em changes apenas quando houver motivo claro, explicando-o em reason. Opções: setSubjectWeight, setHoursPerWeek, addSubject, setSubjectNote, addTopics, setTopicNote, setCycle e ajustes na agenda (addScheduleBlock, moveScheduleBlock, removeScheduleBlock, setWeekSchedule).",
     "Se uma matéria estiver vaga (ex.: só 'Conteúdo geral') ou sem roteiro, você pode usar addTopics, setSubjectNote e setTopicNote para deixar claro o que estudar e indicar materiais/links.",
     "Em setCycle, envie o ciclo completo na ordem desejada, intercalando matérias. Uma volta do ciclo deve somar aproximadamente hoursPerWeek.",
     "Use os nomes EXATOS das matérias do contexto. Não invente matérias.",
@@ -95,6 +95,37 @@ export const weeklyReviewTask: AgentTask<WeeklyReview> = {
     recommendations: ["Comece a semana pelo próximo bloco da matéria mais atrasada."],
     changes: [
       { op: "setSubjectWeight", subject: "Matemática", weight: 3, reason: "Cobertura baixa nas últimas semanas." },
+    ],
+  },
+};
+
+export const organizeWeekTask: AgentTask<WeeklyReview> = {
+  id: "organizar-agenda",
+  title: "Organizar agenda da semana",
+  role: "Você é um mentor de estudos que ajuda a encaixar blocos do ciclo de estudos na semana de forma realista e sem culpa.",
+  instructions: [
+    "Olhe schedule.weekStart, schedule.blocks (o que já está agendado ou concluído), cycle.nextBlock, cycle.blocks e reviews.due.",
+    "Respeite a rotina e disponibilidade informada pelo estudante (se ele não informou, distribua de forma equilibrada entre manhã e noite sem sobrecarregar nenhum dia).",
+    "Use setWeekSchedule (ou addScheduleBlock / moveScheduleBlock / removeScheduleBlock) em changes para montar a grade da semana usando os nomes EXATOS das matérias do contexto.",
+    "Blocos já concluídos (completed=true) são sempre preservados automaticamente; não tente movê-los ou removê-los.",
+    "Escreva em summary um resumo breve do plano da semana e até 4 dicas práticas em recommendations.",
+  ],
+  context: (data, examId) => buildStudyContext(data, examId),
+  response: WeeklyReviewSchema,
+  example: {
+    summary: "Encaixei os próximos 6 blocos do ciclo entre terça e sábado e reservei 25 min para suas revisões vencidas.",
+    recommendations: ["Comece hoje pelas revisões curtas antes do bloco principal."],
+    changes: [
+      {
+        op: "setWeekSchedule",
+        fromDate: "2026-12-14",
+        toDate: "2026-12-20",
+        blocks: [
+          { date: "2026-12-16", start: "08:00", durationMinutes: 50, kind: "cycle", subject: "Direito Constitucional" },
+          { date: "2026-12-16", start: "19:00", durationMinutes: 25, kind: "review", title: "Revisões vencidas" },
+        ],
+        reason: "Distribuir a volta sem acumular carga num só dia.",
+      },
     ],
   },
 };

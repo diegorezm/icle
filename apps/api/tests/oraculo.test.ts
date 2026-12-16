@@ -158,6 +158,7 @@ describe("Oráculo por MCP", () => {
     expect(tools.status).toBe(200);
     expect(tools.body.result.tools.map((t: { name: string }) => t.name).sort()).toEqual([
       "contexto_de_estudo",
+      "gerenciar_agenda",
       "listar_propostas",
       "propor_alteracoes",
       "propor_concurso",
@@ -565,5 +566,66 @@ describe("hardening OAuth e exclusão de conta", () => {
     });
     expect(deleted.status).toBe(200);
     expect((await mcp(token, "tools/list")).status).toBe(401);
+  });
+
+  it("gerenciar_agenda altera a agenda diretamente no sync e isola entre usuários", async () => {
+    const student = await studentWithExam();
+    const other = await studentWithExam();
+    const token = await connect(student.cookie);
+    const otherToken = await connect(other.cookie);
+
+    const listed = await mcp(token, "tools/list");
+    const listBody = listed.body as { result: { tools: { name: string }[] } };
+    expect(listBody.result.tools.map((t) => t.name)).toContain("gerenciar_agenda");
+
+    // Cria bloco direto pela tool MCP
+    const created = await mcp(token, "tools/call", {
+      name: "gerenciar_agenda",
+      arguments: {
+        acoes: [
+          {
+            op: "addScheduleBlock",
+            date: "2026-12-16",
+            start: "08:00",
+            durationMinutes: 50,
+            kind: "cycle",
+            subject: "Português",
+          },
+          {
+            op: "addScheduleBlock",
+            date: "2026-12-16",
+            start: "19:00",
+            durationMinutes: 30,
+            kind: "review",
+            title: "Revisões",
+          },
+        ],
+      },
+    });
+    expect(created.status).toBe(200);
+    const createdBody = created.body as { result: { content: { text: string }[]; isError?: boolean } };
+    expect(createdBody.result.isError).toBeFalsy();
+    expect(createdBody.result.content[0].text).toContain("Agenda atualizada");
+
+    // Aparece imediatamente no sync pull do estudante
+    const pull = await fetchWorker("/api/sync/pull?since=0", { headers: { cookie: student.cookie } });
+    const pullData = (await pull.json()) as { changes: { table: string; row: { id: string; date?: string } }[] };
+    const blocks = pullData.changes.filter((c) => c.table === "scheduleBlocks");
+    expect(blocks).toHaveLength(2);
+
+    // Isolamento cross-tenant: outro usuário não consegue ver nem remover o bloco do primeiro
+    const foreignRemove = await mcp(otherToken, "tools/call", {
+      name: "gerenciar_agenda",
+      arguments: {
+        acoes: [{ op: "removeScheduleBlock", blockId: blocks[0].row.id }],
+      },
+    });
+    const foreignBody = foreignRemove.body as { result: { isError?: boolean } };
+    expect(foreignBody.result.isError).toBe(true);
+
+    // Outro usuário não recebe blocos do primeiro no pull
+    const otherPull = await fetchWorker("/api/sync/pull?since=0", { headers: { cookie: other.cookie } });
+    const otherPullData = (await otherPull.json()) as { changes: { table: string }[] };
+    expect(otherPullData.changes.filter((c) => c.table === "scheduleBlocks")).toHaveLength(0);
   });
 });

@@ -1,10 +1,14 @@
 import { z } from "zod";
 import {
+  addDays,
   type AppData,
   cycleState,
   daysUntil,
   dueReviews,
   examProgress,
+  formatStartMinute,
+  SCHEDULE_BLOCK_KINDS,
+  scheduleForRange,
   studiedTopicIds,
   STUDY_KINDS,
   subjectsInOrder,
@@ -113,6 +117,26 @@ export const StudyContextSchema = z.object({
       note: z.string().optional(),
     }),
   ),
+  schedule: z
+    .object({
+      weekStart: z.string().describe("Segunda-feira da semana atual (AAAA-MM-DD)."),
+      blocks: z.array(
+        z.object({
+          id: z.string(),
+          date: z.string(),
+          start: z.string().describe("Horário de início HH:MM."),
+          durationMinutes: z.number(),
+          kind: z.enum(SCHEDULE_BLOCK_KINDS),
+          subject: z.string().optional(),
+          topic: z.string().optional(),
+          title: z.string().optional(),
+          note: z.string().optional(),
+          completed: z.boolean(),
+        }),
+      ),
+    })
+    .optional()
+    .describe("Blocos planejados na agenda da semana atual e da próxima (14 dias)."),
 });
 export type StudyContext = z.infer<typeof StudyContextSchema>;
 
@@ -149,7 +173,9 @@ export function buildStudyContext(
   const performanceByTopic = new Map(topicPerformance(data, examId).map((item) => [item.topic.id, item]));
   const cycle = cycleState(data, examId);
   const due = dueReviews(data, examId, date);
-  const history = weekHistory(data, examId, weeks, weekStartOf(date), date);
+  const weekStart = weekStartOf(date);
+  const history = weekHistory(data, examId, weeks, weekStart, date);
+  const scheduled = scheduleForRange(data, examId, weekStart, addDays(weekStart, 13));
   const examSessions = data.sessions.filter((item) => item.examId === examId);
   const sessionTotalsBySubject = new Map<string, { minutes: number; questions: number; correct: number }>();
   for (const item of examSessions) {
@@ -259,5 +285,20 @@ export function buildStudyContext(
         correct: session.correct,
         note: session.note,
       })),
+    schedule: {
+      weekStart,
+      blocks: scheduled.map((block) => ({
+        id: block.id,
+        date: block.date,
+        start: formatStartMinute(block.startMinute),
+        durationMinutes: block.durationMinutes,
+        kind: block.kind,
+        ...(block.subjectId ? { subject: subjectName(block.subjectId) } : {}),
+        ...(block.topicId ? { topic: topicName(block.topicId) } : {}),
+        ...(block.title ? { title: block.title } : {}),
+        ...(block.note ? { note: block.note } : {}),
+        completed: Boolean(block.completedBySessionId),
+      })),
+    },
   };
 }

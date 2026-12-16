@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import { index, integer, primaryKey, real, sqliteTable, text, uniqueIndex } from "drizzle-orm/sqlite-core";
-import type { SkinId, StudyKind, StudyType } from "@icle/domain";
+import type { ScheduleBlockKind, SkinId, StudyKind, StudyType } from "@icle/domain";
 
 const now = sql`(cast(unixepoch('subsecond') * 1000 as integer))`;
 const timestamp = (name: string) => integer(name, { mode: "timestamp_ms" });
@@ -234,6 +234,29 @@ export const mockExams = sqliteTable(
   (t) => [index("mock_exams_user_version_idx").on(t.userId, t.version)],
 );
 
+/** Blocos planejados na agenda semanal (guia opcional de time-blocking, sem culpa). */
+export const scheduleBlocks = sqliteTable(
+  "schedule_blocks",
+  {
+    ...owned(),
+    examId: text("exam_id").notNull(),
+    date: text("date").notNull(),
+    startMinute: integer("start_minute").notNull(),
+    durationMinutes: integer("duration_minutes").notNull(),
+    kind: text("kind").$type<ScheduleBlockKind>().notNull(),
+    subjectId: text("subject_id"),
+    topicId: text("topic_id"),
+    cycleItemId: text("cycle_item_id"),
+    title: text("title"),
+    note: text("note"),
+    completedBySessionId: text("completed_by_session_id"),
+  },
+  (t) => [
+    index("schedule_blocks_user_version_idx").on(t.userId, t.version),
+    index("schedule_blocks_user_exam_date_idx").on(t.userId, t.examId, t.date),
+  ],
+);
+
 /** Preferências do usuário. Uma linha por usuário; o id é o próprio `userId`. */
 export const userSettings = sqliteTable(
   "user_settings",
@@ -346,6 +369,7 @@ export const studyTables = {
   reviews,
   weekTargets,
   mockExams,
+  scheduleBlocks,
   userSettings,
 } as const;
 export type StudyTableName = keyof typeof studyTables;
