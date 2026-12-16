@@ -9,7 +9,7 @@ export const contextoDeEstudo = defineTool({
   name: "contexto_de_estudo",
   title: "Contexto de estudo",
   description:
-    "Retrato do estudo da campanha ativa: matérias com peso, cobertura e aproveitamento (quando houver questões), jornada (ciclo), últimas semanas contra a meta, revisões vencidas e sessões recentes. Use antes de propor alterações.",
+    "Retrato do estudo da campanha ativa: matérias com peso, cobertura e aproveitamento (quando houver questões), jornada (ciclo), agenda semanal (schedule.blocks), últimas semanas contra a meta, revisões vencidas e sessões recentes. Use antes de propor alterações ou chamar gerenciar_agenda.",
   inputSchema: z.object({
     semanas: z.number().int().min(1).max(12).optional().describe("Quantas semanas de histórico (padrão 4)."),
     incluirAssuntos: z.boolean().optional().describe("Incluir a lista de assuntos de cada matéria (padrão sim)."),

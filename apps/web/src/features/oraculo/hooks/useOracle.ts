@@ -1,6 +1,7 @@
 import {
   applyProposal,
   type ChangePreview,
+  organizeWeekTask,
   parseTaskResponse,
   previewProposal,
   type Proposal,
@@ -15,7 +16,7 @@ import { useStoreActions, useStudyData } from "@global/store/useStore";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 
-export type TaskId = "semana" | "edital";
+export type TaskId = "semana" | "agenda" | "edital";
 type Connection = { id: string; name: string; scope: string[]; createdAt: number | null };
 
 const DAY = 86_400_000;
@@ -109,7 +110,11 @@ export function useOracle() {
   const copyPrompt = async () => {
     if (!examId) return;
     const text =
-      task === "semana" ? renderPrompt(weeklyReviewTask, data, examId) : renderPrompt(syllabusTask, data, examId);
+      task === "semana"
+        ? renderPrompt(weeklyReviewTask, data, examId)
+        : task === "agenda"
+          ? renderPrompt(organizeWeekTask, data, examId)
+          : renderPrompt(syllabusTask, data, examId);
     try {
       await navigator.clipboard.writeText(text);
       setNotice("Pedido copiado. Cole na sua IA e traga a resposta de volta.");
@@ -125,8 +130,8 @@ export function useOracle() {
     let payload: ProposalPayload;
     let reason: string;
     try {
-      if (task === "semana") {
-        const review = parseTaskResponse(weeklyReviewTask, pasted);
+      if (task === "semana" || task === "agenda") {
+        const review = parseTaskResponse(task === "agenda" ? organizeWeekTask : weeklyReviewTask, pasted);
         if (!review.changes.length) {
           setPasting(false);
           setNotice(`A IA não propôs mudanças. Resumo: ${review.summary}`);

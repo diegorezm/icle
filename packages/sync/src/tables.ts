@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isDateKey, SKINS, STUDY_KINDS, STUDY_TYPES } from "@icle/domain";
+import { isDateKey, SCHEDULE_BLOCK_KINDS, SKINS, STUDY_KINDS, STUDY_TYPES } from "@icle/domain";
 import { SETTINGS_ID, type TableName } from "./meta";
 
 export { collectionOf, type Row, SETTINGS_ID, settingsRow, TABLES, type TableName } from "./meta";
@@ -120,5 +120,19 @@ export const rowSchemas = {
       )
       .min(1)
       .max(100),
+  }),
+  scheduleBlocks: z.strictObject({
+    id,
+    examId: id,
+    date,
+    startMinute: z.number().int().min(0).max(23 * 60 + 59),
+    durationMinutes: z.number().int().min(15).max(360),
+    kind: z.enum(SCHEDULE_BLOCK_KINDS),
+    subjectId: optional(id),
+    topicId: optional(id),
+    cycleItemId: optional(id),
+    title: optional(text(120)),
+    note: optional(text(500)),
+    completedBySessionId: optional(id),
   }),
 } satisfies Record<TableName, z.ZodType>;

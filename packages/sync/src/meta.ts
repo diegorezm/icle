@@ -4,6 +4,7 @@ import type {
   Exam,
   MockExam,
   Review,
+  ScheduleBlock,
   StudySession,
   Subject,
   Topic,
@@ -24,6 +25,7 @@ export const TABLES = [
   "reviews",
   "weekTargets",
   "mockExams",
+  "scheduleBlocks",
 ] as const;
 export type TableName = (typeof TABLES)[number];
 
@@ -48,6 +50,7 @@ export type RowByTable = {
   reviews: Review;
   weekTargets: WeekTarget;
   mockExams: MockExam;
+  scheduleBlocks: ScheduleBlock;
 };
 
 export type Row<T extends TableName = TableName> = RowByTable[T];
@@ -62,6 +65,7 @@ export const collectionOf = {
   reviews: "reviews",
   weekTargets: "weekTargets",
   mockExams: "mockExams",
+  scheduleBlocks: "scheduleBlocks",
 } as const satisfies Record<Exclude<TableName, "userSettings">, keyof AppData>;
 
 export const settingsRow = (data: AppData): Row<"userSettings"> => ({

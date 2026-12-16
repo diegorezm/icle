@@ -15,6 +15,7 @@ export function removeExam(data: AppData, id: string): AppData {
     cycle: data.cycle.filter((item) => item.examId !== id),
     weekTargets: data.weekTargets.filter((item) => item.examId !== id),
     mockExams: data.mockExams.filter((item) => item.examId !== id),
+    scheduleBlocks: data.scheduleBlocks.filter((item) => item.examId !== id),
     activeExamId:
       data.activeExamId === id
         ? data.exams.find((item) => item.id !== id)?.id || null
@@ -55,6 +56,13 @@ export function removeSubject(data: AppData, id: string): AppData {
     sessions: data.sessions.filter((item) => item.subjectId !== id),
     cycle: nextCycle,
     reviews: data.reviews.filter((item) => !topicIds.has(item.topicId)),
+    scheduleBlocks: data.scheduleBlocks
+      .filter((item) => item.subjectId !== id)
+      .map((item) =>
+        item.completedBySessionId && removedSessionIds.has(item.completedBySessionId)
+          ? { ...item, completedBySessionId: undefined }
+          : item,
+      ),
   };
 }
 
@@ -75,5 +83,12 @@ export function removeTopicTree(data: AppData, id: string): AppData {
     topics: data.topics.filter((item) => !ids.has(item.id)),
     sessions: data.sessions.filter((item) => !ids.has(item.topicId)),
     reviews: data.reviews.filter((item) => !ids.has(item.topicId)),
+    scheduleBlocks: data.scheduleBlocks.map((item) => {
+      let next = item;
+      if (next.topicId && ids.has(next.topicId)) next = { ...next, topicId: undefined };
+      if (next.completedBySessionId && removedSessionIds.has(next.completedBySessionId))
+        next = { ...next, completedBySessionId: undefined };
+      return next;
+    }),
   };
 }

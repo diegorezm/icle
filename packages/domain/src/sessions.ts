@@ -20,6 +20,7 @@ export function recordSession(
   data: AppData,
   session: SessionInput,
   date = today(),
+  options?: { scheduleBlockId?: string },
 ): AppData {
   const entry: StudySession = { ...session, id: uid(), date };
   const alreadyStudied = data.sessions.some(
@@ -50,6 +51,13 @@ export function recordSession(
       ),
       ...reviews,
     ],
+    scheduleBlocks: options?.scheduleBlockId
+      ? data.scheduleBlocks.map((block) =>
+          block.id === options.scheduleBlockId && !block.completedBySessionId
+            ? { ...block, completedBySessionId: entry.id }
+            : block,
+        )
+      : data.scheduleBlocks,
   };
   const adapted = adaptNextReviews(next, entry);
   if (!session.cycleItemId) return adapted;
@@ -152,6 +160,9 @@ export function deleteSession(data: AppData, id: string): AppData {
           };
         return next;
       }),
+    scheduleBlocks: data.scheduleBlocks.map((block) =>
+      block.completedBySessionId === id ? { ...block, completedBySessionId: undefined } : block,
+    ),
   };
   const exam = next.exams.find((e) => e.id === session.examId);
   if (!exam || exam.lastCycleSessionId !== id || !session.cycleItemId) return next;

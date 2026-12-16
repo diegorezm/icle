@@ -1,0 +1,458 @@
+import {
+  DndContext,
+  type DragEndEvent,
+  DragOverlay,
+  type DragStartEvent,
+  KeyboardSensor,
+  PointerSensor,
+  TouchSensor,
+  useDraggable,
+  useDroppable,
+  useSensor,
+  useSensors,
+} from "@dnd-kit/core";
+import { clampDurationMinutes, formatStartMinute } from "@icle/domain";
+import { useLayout } from "@global/hooks/useLayout";
+import { Button, Icon, IconButton, subjectBackground } from "@icle/ui";
+import clsx from "clsx";
+import { useRef, useState } from "react";
+import { ScheduleBlockDialog } from "./ScheduleBlockDialog";
+import {
+  CALENDAR_HOURS,
+  type CalendarBlockView,
+  type ScheduleCalendarController,
+  type TrayItem,
+} from "./useScheduleCalendar";
+
+type DragPayload =
+  | { source: "tray"; item: TrayItem }
+  | { source: "block"; view: CalendarBlockView };
+
+function blockSurfaceClass(view: CalendarBlockView) {
+  if (view.done) return "border-green-strong bg-card-done text-green-strong";
+  if (view.block.kind === "mock") return "border-maroon bg-card-boss text-maroon";
+  if (view.isCurrentCycle) return "border-ink bg-gold text-ink";
+  return "border-ink bg-paper-raised text-ink";
+}
+
+function TrayChip({
+  item,
+  picked,
+  onPick,
+}: {
+  item: TrayItem;
+  picked: boolean;
+  onPick: () => void;
+}) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: `tray:${item.key}`,
+    data: { source: "tray", item } satisfies DragPayload,
+  });
+  return (
+    <button
+      ref={setNodeRef}
+      type="button"
+      onClick={onPick}
+      {...listeners}
+      {...attributes}
+      className={clsx(
+        "inline-flex min-h-9 flex-none touch-none items-center gap-1.5 rounded-control border-2 border-ink px-2.5 py-1 text-xs font-extrabold shadow-[0_2px_0_var(--color-ink)] transition select-none",
+        picked ? "bg-gold text-ink" : "bg-paper-raised text-ink hover:bg-card-now",
+        isDragging && "opacity-40",
+      )}
+    >
+      <span
+        className="size-2.5 flex-none rounded-full border border-ink"
+        style={{ background: subjectBackground(item.subjectIndex) }}
+      />
+      <span>{item.shortLabel}</span>
+      <span className="text-[11px] font-bold opacity-75">({item.durationMinutes}m)</span>
+    </button>
+  );
+}
+
+function DraggableEvent({
+  view,
+  onClick,
+  onResize,
+}: {
+  view: CalendarBlockView;
+  onClick: () => void;
+  onResize: (minutes: number) => void;
+}) {
+  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
+    id: `block:${view.block.id}`,
+    data: { source: "block", view } satisfies DragPayload,
+    disabled: view.done,
+  });
+
+  const [resizingMin, setResizingMin] = useState<number | null>(null);
+  const startYRef = useRef(0);
+  const baseMinRef = useRef(view.block.durationMinutes);
+
+  const onResizeDown = (e: React.PointerEvent<HTMLSpanElement>) => {
+    if (view.done) return;
+    e.stopPropagation();
+    e.currentTarget.setPointerCapture(e.pointerId);
+    startYRef.current = e.clientY;
+    baseMinRef.current = view.block.durationMinutes;
+    setResizingMin(view.block.durationMinutes);
+  };
+  const onResizeMove = (e: React.PointerEvent<HTMLSpanElement>) => {
+    if (resizingMin === null) return;
+    e.stopPropagation();
+    const deltaSlots = Math.round((e.clientY - startYRef.current) / 14);
+    setResizingMin(clampDurationMinutes(baseMinRef.current + deltaSlots * 15));
+  };
+  const onResizeUp = (e: React.PointerEvent<HTMLSpanElement>) => {
+    if (resizingMin === null) return;
+    e.stopPropagation();
+    const finalMin = resizingMin;
+    setResizingMin(null);
+    if (finalMin !== view.block.durationMinutes) onResize(finalMin);
+  };
+
+  const displayDur = resizingMin ?? view.block.durationMinutes;
+
+  return (
+    <div
+      ref={setNodeRef}
+      {...(!view.done ? listeners : {})}
+      {...(!view.done ? attributes : {})}
+      onClick={(e) => {
+        e.stopPropagation();
+        onClick();
+      }}
+      role="button"
+      tabIndex={0}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+      title={view.done ? `${view.label} (concluído)` : `${view.label} · arraste para mover ou clique para editar`}
+      className={clsx(
+        "relative flex min-h-10 cursor-pointer flex-col justify-between rounded-[5px] border-2 px-1.5 py-1 text-left text-[11px] leading-tight shadow-[0_2px_0_color-mix(in_srgb,var(--color-ink)_25%,transparent)] select-none",
+        !view.done && "touch-none",
+        blockSurfaceClass(view),
+        isDragging && "opacity-35",
+      )}
+    >
+      <div className="flex items-center gap-1">
+        {!view.done && view.block.kind === "cycle" && (
+          <span
+            className="size-2 flex-none rounded-full border border-ink"
+            style={{ background: subjectBackground(view.subjectIndex) }}
+          />
+        )}
+        <strong className="truncate font-extrabold">
+          {view.done ? "✓ " : ""}
+          {view.shortLabel}
+        </strong>
+      </div>
+      <span className="text-[10px] font-bold opacity-80">
+        {view.timeLabel} · {displayDur}m
+      </span>
+      {!view.done && (
+        <span
+          aria-label="Arrastar para ajustar duração"
+          onPointerDown={onResizeDown}
+          onPointerMove={onResizeMove}
+          onPointerUp={onResizeUp}
+          onClick={(e) => e.stopPropagation()}
+          className="mt-0.5 block h-1.5 w-full cursor-ns-resize rounded-full bg-ink/20 hover:bg-ink/45"
+        />
+      )}
+    </div>
+  );
+}
+
+function DropCell({
+  date,
+  hour,
+  isToday,
+  blocks,
+  onEmptyClick,
+  onBlockClick,
+  onResize,
+}: {
+  date: string;
+  hour: number;
+  isToday: boolean;
+  blocks: CalendarBlockView[];
+  onEmptyClick: () => void;
+  onBlockClick: (id: string) => void;
+  onResize: (id: string, minutes: number) => void;
+}) {
+  const { setNodeRef, isOver } = useDroppable({
+    id: `slot:${date}:${hour}`,
+    data: { date, startMinute: hour * 60 },
+  });
+  return (
+    <div
+      ref={setNodeRef}
+      onClick={() => {
+        if (!blocks.length) onEmptyClick();
+      }}
+      className={clsx(
+        "group relative flex min-h-[52px] flex-col gap-1 border-r border-b border-dashed border-rule p-1 transition",
+        isToday && "bg-gold/10",
+        isOver && "bg-gold/30 ring-2 ring-ink ring-inset",
+        !blocks.length && "cursor-pointer hover:bg-card-now/70",
+      )}
+    >
+      {blocks.map((view) => (
+        <DraggableEvent
+          key={view.block.id}
+          view={view}
+          onClick={() => onBlockClick(view.block.id)}
+          onResize={(mins) => onResize(view.block.id, mins)}
+        />
+      ))}
+      {!blocks.length && (
+        <span className="pointer-events-none m-auto hidden text-[10px] font-extrabold text-ink-muted group-hover:block">
+          + Encaixar
+        </span>
+      )}
+    </div>
+  );
+}
+
+/**
+ * Agenda semanal estilo Google Calendar compartilhada entre o Modal da Home e `/semana`.
+ * Suporta arrastar e soltar (mouse, touch e teclado), redimensionamento de duração,
+ * clique rápido, auto-encaixe, cópia da semana anterior e desfazer (Ctrl+Z).
+ */
+export function WeekCalendar({
+  cal,
+  onStartStudy,
+}: {
+  cal: ScheduleCalendarController;
+  onStartStudy?: () => void;
+}) {
+  const { mobile } = useLayout();
+  const [dragging, setDragging] = useState<DragPayload | null>(null);
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
+    useSensor(KeyboardSensor),
+  );
+
+  const model = cal.model;
+  if (!model) return null;
+
+  const handleDragStart = (event: DragStartEvent) => {
+    setDragging((event.active.data.current as DragPayload | undefined) ?? null);
+  };
+
+  const handleDragEnd = (event: DragEndEvent) => {
+    const payload = dragging;
+    setDragging(null);
+    const drop = event.over?.data.current as { date: string; startMinute: number } | undefined;
+    if (!payload || !drop) return;
+    if (payload.source === "tray") {
+      cal.placeTrayItem(payload.item, drop.date, drop.startMinute);
+    } else {
+      cal.moveBlock(payload.view.block.id, drop.date, drop.startMinute);
+    }
+  };
+
+  const selectedDayView =
+    model.days.find((d) => d.date === cal.selectedDay) ??
+    model.days.find((d) => d.isToday) ??
+    model.days[0];
+
+  return (
+    <div className="flex flex-col gap-2.5">
+      {/* Barra de controles e QoL */}
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="flex items-center gap-1.5">
+          <IconButton icon="back" label="Semana anterior" onClick={cal.previousWeek} />
+          <Button variant="quiet" className="min-h-9 px-2.5 py-1 text-xs" onClick={cal.goToday}>
+            Hoje
+          </Button>
+          <IconButton icon="back" className="rotate-180" label="Próxima semana" onClick={cal.nextWeek} />
+          <span className="ml-1 text-sm font-extrabold">
+            {model.rangeLabel}{" "}
+            <span className="font-bold text-ink-muted">· {model.totalPlannedLabel}</span>
+          </span>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Button variant="quiet" className="min-h-9 px-2.5 py-1 text-xs" onClick={cal.autoFill}>
+            Encaixar fila
+          </Button>
+          <Button variant="quiet" className="min-h-9 px-2.5 py-1 text-xs" onClick={cal.copyPreviousWeek}>
+            Copiar sem. anterior
+          </Button>
+          {model.pastPendingCount > 0 && (
+            <Button variant="quiet" className="min-h-9 px-2.5 py-1 text-xs" onClick={cal.clearPastPending}>
+              Limpar passados ({model.pastPendingCount})
+            </Button>
+          )}
+          {cal.canUndo && (
+            <Button variant="gold" className="min-h-9 px-2.5 py-1 text-xs" onClick={cal.undo}>
+              Desfazer
+            </Button>
+          )}
+        </div>
+      </div>
+
+      {cal.toast && (
+        <div className="flex items-center justify-between rounded-control border-2 border-ink bg-card-now px-3 py-1.5 text-xs font-bold">
+          <span>{cal.toast}</span>
+          {cal.canUndo && (
+            <button type="button" onClick={cal.undo} className="font-extrabold text-teal-strong underline">
+              Desfazer
+            </button>
+          )}
+        </div>
+      )}
+
+      <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+        {/* Bandeja da fila do ciclo (arrastável ou clique rápido) */}
+        <div className="flex items-center gap-1.5 overflow-x-auto rounded-control border-2 border-ink bg-paper-sunken p-2">
+          <span className="flex-none text-[11px] font-extrabold text-ink-muted">
+            Fila (arraste ou toque):
+          </span>
+          {model.trayItems.map((item) => (
+            <TrayChip
+              key={item.key}
+              item={item}
+              picked={cal.activeTray?.key === item.key}
+              onPick={() => cal.pickTray(item.key)}
+            />
+          ))}
+        </div>
+
+        {mobile ? (
+          <div className="flex flex-col gap-2">
+            {/* Seletor de dias mobile */}
+            <div className="grid grid-cols-7 gap-1">
+              {model.days.map((day) => {
+                const active = day.date === selectedDayView.date;
+                return (
+                  <button
+                    key={day.date}
+                    type="button"
+                    onClick={() => cal.setSelectedDay(day.date)}
+                    className={clsx(
+                      "flex min-h-11 flex-col items-center justify-center rounded-control border-2 border-ink px-1 py-1 text-center",
+                      active ? "bg-maroon text-paper-raised shadow-[0_2px_0_var(--color-ink)]" : "bg-paper-raised text-ink",
+                    )}
+                  >
+                    <b className="text-[10px] leading-none font-extrabold">{day.label}</b>
+                    <span className={clsx("mt-0.5 text-[9.5px] font-bold", active ? "opacity-85" : "text-ink-muted")}>
+                      {day.blocks.length} bl.
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Grade horária do dia selecionado no mobile */}
+            <div className="max-h-[46dvh] overflow-y-auto rounded-control border-2 border-ink bg-paper-raised">
+              {CALENDAR_HOURS.map((hour) => {
+                const blocks = selectedDayView.blocks.filter(
+                  (b) => Math.floor(b.block.startMinute / 60) === hour,
+                );
+                return (
+                  <div
+                    key={hour}
+                    className="grid grid-cols-[44px_minmax(0,1fr)] border-b border-dashed border-rule last:border-b-0"
+                  >
+                    <div className="grid place-items-center border-r-2 border-ink bg-paper text-[11px] font-extrabold text-ink-muted">
+                      {formatStartMinute(hour * 60)}
+                    </div>
+                    <DropCell
+                      date={selectedDayView.date}
+                      hour={hour}
+                      isToday={selectedDayView.isToday}
+                      blocks={blocks}
+                      onEmptyClick={() =>
+                        cal.activeTray && cal.placeTrayItem(cal.activeTray, selectedDayView.date, hour * 60)
+                      }
+                      onBlockClick={cal.openBlock}
+                      onResize={cal.resizeBlock}
+                    />
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        ) : (
+          /* Grade 7 dias × horários no desktop */
+          <div className="max-h-[56dvh] overflow-auto rounded-control border-2 border-ink bg-paper-raised">
+            <div className="grid min-w-[660px] grid-cols-[46px_repeat(7,minmax(0,1fr))]">
+              <div className="sticky top-0 z-10 border-r-2 border-b-2 border-ink bg-paper-sunken p-1.5 text-center text-[11px] font-extrabold text-ink-muted">
+                Hora
+              </div>
+              {model.days.map((day) => (
+                <div
+                  key={day.date}
+                  className={clsx(
+                    "sticky top-0 z-10 border-r border-b-2 border-ink p-1.5 text-center text-xs font-extrabold last:border-r-0",
+                    day.isToday ? "bg-gold text-ink" : "bg-paper-sunken text-ink",
+                  )}
+                >
+                  <div>{day.label}</div>
+                  <div className="text-[10.5px] font-bold opacity-80">
+                    {day.dayNum} · {day.totalLabel}
+                  </div>
+                </div>
+              ))}
+
+              {CALENDAR_HOURS.map((hour) => (
+                <div key={hour} className="contents">
+                  <div className="grid min-h-[52px] place-items-center border-r-2 border-b border-dashed border-ink/30 bg-paper text-[11px] font-extrabold text-ink-muted">
+                    {String(hour).padStart(2, "0")}h
+                  </div>
+                  {model.days.map((day) => {
+                    const blocks = day.blocks.filter(
+                      (b) => Math.floor(b.block.startMinute / 60) === hour,
+                    );
+                    return (
+                      <DropCell
+                        key={`${day.date}-${hour}`}
+                        date={day.date}
+                        hour={hour}
+                        isToday={day.isToday}
+                        blocks={blocks}
+                        onEmptyClick={() =>
+                          cal.activeTray && cal.placeTrayItem(cal.activeTray, day.date, hour * 60)
+                        }
+                        onBlockClick={cal.openBlock}
+                        onResize={cal.resizeBlock}
+                      />
+                    );
+                  })}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <DragOverlay>
+          {dragging && (
+            <div className="rounded-control border-2 border-ink bg-gold px-3 py-1.5 text-xs font-extrabold text-ink shadow-[4px_4px_0_var(--color-ink)]">
+              <span className="inline-flex items-center gap-1.5">
+                <Icon name="glass" className="size-3.5" />
+                {dragging.source === "tray" ? dragging.item.label : dragging.view.label}
+              </span>
+            </div>
+          )}
+        </DragOverlay>
+      </DndContext>
+
+      {cal.editingBlock && (
+        <ScheduleBlockDialog
+          key={cal.editingBlock.block.id}
+          view={cal.editingBlock}
+          cal={cal}
+          onStartComplete={onStartStudy}
+        />
+      )}
+    </div>
+  );
+}
