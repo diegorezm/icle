@@ -51,6 +51,7 @@ export type StudySearch = {
   minutos?: string;
   data?: string;
   pendentes?: string;
+  agenda?: string;
 };
 
 function parsePositiveMinutes(value?: string): string {
@@ -79,8 +80,37 @@ type Choice = {
   plannedMinutes?: number;
 };
 
-/** Ponto de partida pedido pela URL: um bloco, um assunto (revisão) ou estudo livre. */
+/** Ponto de partida pedido pela URL: bloco da agenda, bloco do ciclo, assunto (revisão) ou estudo livre. */
 function initialChoice(data: AppData, examId: string, search: StudySearch): Choice {
+  const scheduled = search.agenda
+    ? data.scheduleBlocks.find((b) => b.id === search.agenda && b.examId === examId)
+    : undefined;
+  if (scheduled) {
+    const subjectId =
+      scheduled.subjectId ??
+      (scheduled.cycleItemId
+        ? getCycleItems(data, examId).find((i) => i.id === scheduled.cycleItemId)?.subjectId
+        : undefined) ??
+      subjectsInOrder(data, examId)[0]?.id ??
+      "";
+    const topicId =
+      scheduled.topicId ?? (subjectId ? (suggestNextTopic(data, subjectId)?.id ?? "") : "");
+    const fallbackType: StudyType =
+      scheduled.kind === "review"
+        ? "Revisão"
+        : scheduled.kind === "practice"
+          ? "Prática"
+          : subjectId && topicId
+            ? suggestStudyAction(data, examId, subjectId, topicId).type
+            : "Teoria";
+    return {
+      subjectId,
+      topicId,
+      type: asType(search.tipo) ?? fallbackType,
+      ...(scheduled.cycleItemId ? { cycleItemId: scheduled.cycleItemId } : {}),
+      plannedMinutes: scheduled.durationMinutes,
+    };
+  }
   const blockId = search.bloco ?? (search.assunto ? undefined : cycleState(data, examId).next?.id);
   const block = blockId ? getCycleItems(data, examId).find((i) => i.id === blockId) : undefined;
   if (block) {
@@ -345,7 +375,12 @@ export function useStudy(search: StudySearch) {
       const date = today();
       let payload: Parameters<typeof celebrationStore.show>[0] | null = null;
       update((before) => {
-        const after = recordSession(before, input, form.date);
+        const after = recordSession(
+          before,
+          input,
+          form.date,
+          search.agenda ? { scheduleBlockId: search.agenda } : undefined,
+        );
         const events = celebrationsBetween(before, after, date);
         const contractsBefore = new Set(
           dailyContracts(before, activeExamId, date).filter((c) => c.done).map((c) => c.id),

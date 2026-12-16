@@ -14,8 +14,11 @@ import {
   XpBar,
 } from "@icle/ui";
 import { useLayout } from "@global/hooks/useLayout";
+import { useScheduleCalendar } from "@global/schedule/useScheduleCalendar";
+import { WeekCalendar } from "@global/schedule/WeekCalendar";
 import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
+import { useState } from "react";
 import type { WeekScreen } from "../hooks/useWeek";
 import { SessionForm } from "./SessionForm";
 
@@ -24,6 +27,8 @@ const DOW = ["S", "T", "Q", "Q", "S", "S", "D"];
 export function WeekView({ week }: { week: WeekScreen }) {
   const { mobile } = useLayout();
   const { view } = week;
+  const [tab, setTab] = useState<"agenda" | "resumo">("agenda");
+  const cal = useScheduleCalendar();
   if (!view)
     return (
       <Sheet title="Semana" headingLevel="h1" className="mx-auto max-w-xl">
@@ -165,8 +170,21 @@ export function WeekView({ week }: { week: WeekScreen }) {
   );
 
   return (
-    <>
-      {mobile ? (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center gap-2" role="tablist" aria-label="Visões da semana">
+        <Chip pressed={tab === "agenda"} onClick={() => setTab("agenda")}>
+          Agenda de blocos
+        </Chip>
+        <Chip pressed={tab === "resumo"} onClick={() => setTab("resumo")}>
+          Resumo e sessões
+        </Chip>
+      </div>
+
+      {tab === "agenda" ? (
+        <Sheet title="Agenda da Semana" headingLevel="h1" className="pt-7">
+          <WeekCalendar cal={cal} />
+        </Sheet>
+      ) : mobile ? (
         <div className="flex flex-col gap-[26px]">
           {summary}
           {sessions}
@@ -199,6 +217,6 @@ export function WeekView({ week }: { week: WeekScreen }) {
           </Button>
         </div>
       </BottomSheet>
-    </>
+    </div>
   );
 }

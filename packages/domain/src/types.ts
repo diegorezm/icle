@@ -6,6 +6,9 @@ export type StudyType = (typeof STUDY_TYPES)[number];
 export const STUDY_KINDS = ["general", "exam", "course", "certification"] as const;
 export type StudyKind = (typeof STUDY_KINDS)[number];
 
+export const SCHEDULE_BLOCK_KINDS = ["cycle", "review", "practice", "mock"] as const;
+export type ScheduleBlockKind = (typeof SCHEDULE_BLOCK_KINDS)[number];
+
 export type Exam = {
   id: string;
   name: string;
@@ -137,6 +140,28 @@ export type MockExam = {
   subjects: { subjectId: string; questions: number; correct: number }[];
 };
 
+/** Bloco planejado na agenda semanal (guia opcional de time-blocking, sem punição). */
+export type ScheduleBlock = {
+  id: string;
+  examId: string;
+  /** Data local AAAA-MM-DD. */
+  date: string;
+  /** Minuto de início no dia (0..1425, ex.: 480 = 08:00). */
+  startMinute: number;
+  /** Duração planejada em minutos (15..360). */
+  durationMinutes: number;
+  kind: ScheduleBlockKind;
+  subjectId?: string;
+  topicId?: string;
+  cycleItemId?: string;
+  /** Rótulo curto opcional (ex.: "Revisões vencidas", "Simulado"). */
+  title?: string;
+  /** Observação curta opcional. */
+  note?: string;
+  /** Sessão que concluiu este bloco planejado; excluí-la reabre o bloco. */
+  completedBySessionId?: string;
+};
+
 export type AppData = {
   version: 3;
   exams: Exam[];
@@ -147,6 +172,7 @@ export type AppData = {
   cycle: CycleItem[];
   weekTargets: WeekTarget[];
   mockExams: MockExam[];
+  scheduleBlocks: ScheduleBlock[];
   activeExamId: string | null;
   reviewOffsets: number[];
   /** Skin escolhida para o mascote (cosmético). */
@@ -165,6 +191,7 @@ export const emptyData = (): AppData => ({
   cycle: [],
   weekTargets: [],
   mockExams: [],
+  scheduleBlocks: [],
   activeExamId: null,
   reviewOffsets: [1, 7, 30],
   skin: "rosa",

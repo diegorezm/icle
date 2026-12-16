@@ -1,20 +1,29 @@
-import { PendingCompletionsCard } from "@global/timer/PendingCompletionsCard";
-import { buttonClass, Mascot, Sheet, textLinkClass } from "@icle/ui";
-import { Link } from "@tanstack/react-router";
 import { useLayout } from "@global/hooks/useLayout";
-import type { useHome } from "../hooks/useHome";
-import { JourneySheet } from "./JourneySheet";
-import { ContractsSheet, GuildSheet, ReviewsSheet, SubjectsSheet, WeekSheet } from "./SidePanels";
+import { useScheduleCalendar } from "@global/schedule/useScheduleCalendar";
+import { WeekCalendar } from "@global/schedule/WeekCalendar";
+import { PendingCompletionsCard } from "@global/timer/PendingCompletionsCard";
+import { BottomSheet, Button, buttonClass, Mascot, Sheet, textLinkClass } from "@icle/ui";
+import { Link } from "@tanstack/react-router";
+import { useState } from "react";
+import type { RoadCard, useHome } from "../hooks/useHome";
+import { CampaignPulseStrip } from "./CampaignPulseStrip";
+import { ContractsAndReviews } from "./ContractsAndReviews";
+import { MissionPoster } from "./MissionPoster";
+import { RoadDiorama } from "./RoadDiorama";
+import { WeekOverviewCard } from "./WeekOverviewCard";
 
 /**
- * Início. Desktop largo: jornada e matérias no centro, contratos, revisões,
- * semana e guilda à direita.
- * Desktop estreito: a coluna da direita desce em duas colunas. Celular:
- * jornada em fileira e as folhas empilhadas.
+ * Início (Dashboard 5A): Estrada do Reino ilustrada no topo + duas folhas
+ * niveladas no desktop (Missão/Contratos/Revisões à esquerda e Resumo da Semana
+ * de altura travada à direita) + modal/sheet da Agenda Completa.
  */
 export function HomeView({ home }: { home: ReturnType<typeof useHome> }) {
-  const { mobile, wide } = useLayout();
+  const { mobile } = useLayout();
   const { view } = home;
+  const [selectedKey, setSelectedKey] = useState<string | null>(null);
+  const [skipping, setSkipping] = useState<RoadCard | null>(null);
+  const [agendaOpen, setAgendaOpen] = useState(false);
+  const cal = useScheduleCalendar();
 
   if (!view)
     return (
@@ -32,47 +41,104 @@ export function HomeView({ home }: { home: ReturnType<typeof useHome> }) {
       </Sheet>
     );
 
-  const center = (
-    <>
-      <PendingCompletionsCard />
-      <JourneySheet view={view} mobile={mobile} onStart={home.start} onSkip={home.skipTo} />
-      <SubjectsSheet view={view} />
-    </>
-  );
-  const side = (
-    <>
-      <ContractsSheet view={view} />
-      <ReviewsSheet view={view} onReview={home.review} />
-      <WeekSheet view={view} />
-      <GuildSheet />
-    </>
-  );
+  const currentCard =
+    view.cards.find((c) => c.key === selectedKey) ??
+    view.cards.find((c) => c.state === "now") ??
+    view.cards[0];
 
-  if (mobile)
-    return (
-      <div className="flex flex-col gap-[26px]">
-        <PendingCompletionsCard />
-        <JourneySheet view={view} mobile onStart={home.start} onSkip={home.skipTo} />
-        <ContractsSheet view={view} />
-        <ReviewsSheet view={view} onReview={home.review} />
-        <WeekSheet view={view} />
-        <SubjectsSheet view={view} />
-        <GuildSheet />
-      </div>
-    );
+  const openAgenda = (date?: string) => {
+    if (date) cal.setSelectedDay(date);
+    setAgendaOpen(true);
+  };
 
-  if (wide)
-    return (
-      <div className="grid grid-cols-[minmax(0,1fr)_282px] items-start gap-[18px]">
-        <div className="flex min-w-0 flex-col gap-[22px]">{center}</div>
-        <div className="flex flex-col gap-[22px]">{side}</div>
-      </div>
-    );
+  const missionSection = currentCard ? (
+    <MissionPoster
+      card={currentCard}
+      usesMockExams={view.usesMockExams}
+      canOpenPomolotl={home.canOpenPomolotl}
+      onStart={home.start}
+      onSkip={(cycleItemId) => {
+        const target = view.cards.find((c) => c.cycleItemId === cycleItemId);
+        if (target) setSkipping(target);
+      }}
+      onOpenMockExams={home.openMockExams}
+      onOpenPomolotl={home.openInPomolotl}
+    />
+  ) : null;
 
   return (
-    <div className="flex flex-col gap-[22px]">
-      {center}
-      <div className="stagger grid grid-cols-2 items-start gap-[18px] gap-y-[26px]">{side}</div>
+    <div className="flex flex-col gap-4">
+      <PendingCompletionsCard />
+
+      {view.cards.length > 0 && (
+        <RoadDiorama
+          view={view}
+          mobile={mobile}
+          selectedKey={currentCard?.key ?? ""}
+          onSelect={(card) => setSelectedKey(card.key)}
+        />
+      )}
+
+      {mobile ? (
+        <div className="flex flex-col gap-3.5">
+          {missionSection && <Sheet className="pt-4">{missionSection}</Sheet>}
+          <Sheet className="pt-3.5">
+            <WeekOverviewCard view={view} mobile onExpand={openAgenda} onAutoFill={home.autoFillWeek} />
+          </Sheet>
+          <Sheet className="pt-3.5">
+            <ContractsAndReviews view={view} onReview={home.review} />
+          </Sheet>
+          <CampaignPulseStrip view={view} />
+        </div>
+      ) : (
+        <>
+          <div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)] items-stretch gap-4">
+            <Sheet className="flex flex-col gap-3.5 pt-4">
+              {missionSection}
+              <ContractsAndReviews view={view} onReview={home.review} />
+            </Sheet>
+            <Sheet className="flex flex-col pt-3.5">
+              <WeekOverviewCard view={view} mobile={false} onExpand={openAgenda} onAutoFill={home.autoFillWeek} />
+            </Sheet>
+          </div>
+          <CampaignPulseStrip view={view} />
+        </>
+      )}
+
+      <BottomSheet
+        open={agendaOpen}
+        onOpenChange={setAgendaOpen}
+        title="Agenda da Semana"
+        description="Arraste blocos da fila ou clique em qualquer horário vazio. Sem culpa se precisar mover."
+        wide
+      >
+        <WeekCalendar cal={cal} onStartStudy={() => setAgendaOpen(false)} />
+      </BottomSheet>
+
+      <BottomSheet
+        open={Boolean(skipping)}
+        onOpenChange={(open) => !open && setSkipping(null)}
+        title="Pular para cá?"
+        description="Você pode pular os blocos do meio e seguir daqui sem perder nada."
+      >
+        {skipping?.cycleItemId && (
+          <div className="flex gap-2">
+            <Button variant="quiet" className="flex-1" onClick={() => setSkipping(null)}>
+              Ficar
+            </Button>
+            <Button
+              className="flex-1"
+              onClick={() => {
+                home.skipTo(skipping.cycleItemId!);
+                setSelectedKey(null);
+                setSkipping(null);
+              }}
+            >
+              Pular
+            </Button>
+          </div>
+        )}
+      </BottomSheet>
     </div>
   );
 }
