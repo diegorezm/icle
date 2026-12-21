@@ -8,7 +8,13 @@ import { platform } from "@platform/index";
 import { routeTree } from "./routeTree.gen";
 import "./styles.css";
 
-const router = createRouter({ routeTree });
+const router = createRouter({
+  routeTree,
+  defaultPreload: "intent",
+  defaultPreloadDelay: 50,
+  defaultViewTransition: true,
+  scrollRestoration: true,
+});
 
 declare module "@tanstack/react-router" {
   interface Register {

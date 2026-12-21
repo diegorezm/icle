@@ -51,7 +51,7 @@ export function AppShell({ userName, children }: { userName?: string | null; chi
   const hasSubNav = !isOnboarding && visibleSubEntries(codexTabForPath(path), view.usesMockExams).length > 1;
 
   const page = (
-    <div key={path} className={mobile ? "animate-rise" : "animate-rise flex min-h-0 flex-1 flex-col"}>
+    <div key={path} className={mobile ? "codex-page-stage" : "codex-page-stage flex min-h-0 flex-1 flex-col"}>
       <SyncBanner />
       {children}
     </div>

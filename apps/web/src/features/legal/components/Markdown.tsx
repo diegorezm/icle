@@ -1,4 +1,5 @@
 import { textLinkClass } from "@icle/ui";
+import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 
 /**
@@ -13,6 +14,13 @@ function inline(text: string): ReactNode[] {
     if (link) {
       const [, label, href] = link;
       const doc = href!.match(/^(\w+)\.md$/);
+      if (doc && (doc[1] === "termos" || doc[1] === "privacidade")) {
+        return (
+          <Link key={i} to={`/${doc[1]}`} className={textLinkClass}>
+            {label}
+          </Link>
+        );
+      }
       return (
         <a key={i} href={doc ? `/${doc[1]}` : href} className={textLinkClass} rel="noreferrer">
           {label}
