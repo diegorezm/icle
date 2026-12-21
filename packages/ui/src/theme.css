@@ -131,6 +131,11 @@
       animation-duration: 0ms !important;
       animation-delay: 0ms !important;
     }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
+    }
   }
 }
 
@@ -174,6 +179,26 @@
 /* Entrada de tela e de itens: sobe 8 px e aparece. */
 @keyframes rise {
   from { opacity: 0; transform: translateY(8px); }
+}
+
+/* Transição nativa (View Transitions API) só no miolo do Códice. */
+@keyframes codex-fade-out {
+  to { opacity: 0; transform: translateY(-4px); }
+}
+@keyframes codex-fade-in {
+  from { opacity: 0; transform: translateY(6px); }
+}
+@utility codex-page-stage {
+  view-transition-name: codex-page;
+  @supports not (view-transition-name: codex-page) {
+    animation: var(--animate-rise);
+  }
+}
+::view-transition-old(codex-page) {
+  animation: codex-fade-out 110ms ease-in both;
+}
+::view-transition-new(codex-page) {
+  animation: codex-fade-in 180ms var(--ease-out-soft) both;
 }
 
 /* Carimbo de "Concluída": cai na carta. */
