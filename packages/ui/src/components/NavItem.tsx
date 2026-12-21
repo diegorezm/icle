@@ -54,3 +54,42 @@ export function TabItemContent({ icon, label }: { icon: IconName; label: string 
     </>
   );
 }
+
+/** Aba trapezoidal do Códice da Guilda (desktop). */
+export const codexTabClass = (active: boolean, variant: "default" | "play" | "live" = "default") =>
+  clsx(
+    "relative inline-flex min-h-11 items-center justify-center gap-2 rounded-t-[9px] border-2 border-b-0 border-ink px-3.5 pt-2 pb-2.5 text-sm font-extrabold no-underline transition",
+    active
+      ? clsx(
+          "z-10 translate-y-[2px] bg-paper text-ink",
+          variant === "live"
+            ? "shadow-[inset_0_4px_0_var(--color-rose-strong)]"
+            : variant === "play"
+              ? "shadow-[inset_0_4px_0_var(--color-teal-strong)]"
+              : "shadow-[inset_0_4px_0_var(--color-maroon)]",
+        )
+      : variant === "live"
+        ? "translate-y-[2px] bg-rose-strong text-paper-raised hover:translate-y-0 hover:brightness-105"
+        : variant === "play"
+          ? "translate-y-[2px] bg-teal-strong text-paper-raised hover:translate-y-0 hover:brightness-105"
+          : "translate-y-[3px] bg-paper-sunken text-ink-muted hover:translate-y-[1px] hover:bg-paper-raised hover:text-ink",
+  );
+
+/** Seta dourada de seleção estilo JRPG para listas do Códice. */
+export function CodexCursor({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 16"
+      className={clsx("h-3.5 w-5 flex-none", className)}
+      aria-hidden="true"
+    >
+      <path
+        d="M2 6h9V2l11 6-11 6v-4H2z"
+        fill="var(--color-gold)"
+        stroke="var(--color-ink)"
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}

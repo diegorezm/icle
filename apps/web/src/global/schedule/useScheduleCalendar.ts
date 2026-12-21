@@ -406,6 +406,9 @@ export function useScheduleCalendar(initialDate?: string) {
       commit("Bloco atualizado.", (d) => updateScheduleBlock(d, blockId, patch));
       setEditingId(null);
     },
+    patchBlock: (blockId: string, patch: ScheduleBlockPatch) => {
+      commit("Bloco atualizado.", (d) => updateScheduleBlock(d, blockId, patch));
+    },
     removeBlock: (blockId: string) => {
       commit("Bloco removido da agenda.", (d) => deleteScheduleBlock(d, blockId));
       setEditingId(null);

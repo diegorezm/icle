@@ -90,6 +90,36 @@
     background: var(--color-wall);
     min-height: 100dvh;
   }
+  /* Firefox: scrollbar fina nas cores do tema (sem sobrescrever ::-webkit-scrollbar no Chromium) */
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-wood) transparent;
+    }
+  }
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--color-rule);
+    border: 1.5px solid var(--color-ink);
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background: var(--color-wood);
+  }
+  *::-webkit-scrollbar-corner {
+    background: transparent;
+  }
   :focus-visible {
     outline: 3px solid var(--color-ink);
     outline-offset: 2px;
@@ -176,6 +206,8 @@
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes sheet-up { from { transform: translateY(100%); } }
 @keyframes sheet-down { to { transform: translateY(100%); } }
+@keyframes sheet-right-in { from { transform: translateX(100%); } }
+@keyframes sheet-right-out { to { transform: translateX(100%); } }
 @keyframes dialog-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
 @keyframes dialog-out { to { opacity: 0; transform: translateY(12px) scale(0.97); } }
 

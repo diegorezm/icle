@@ -24,6 +24,12 @@ const paths = {
     </>
   ),
   book: <><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z" /><path d="M4 21V5M8 7h7" /></>,
+  bag: (
+    <>
+      <path d="M6 10c0-3 2-5 6-5s6 2 6 5l2 8a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3l2-8Z" />
+      <path d="M9 5l1-2h4l1 2M8 10h8" />
+    </>
+  ),
   chart: <path d="M4 4v16h16M8 16v-5M12 16V8M16 16v-9" />,
   cup: <path d="M7 4h10v5a5 5 0 0 1-10 0ZM7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 14v4M8 20h8" />,
   people: (
