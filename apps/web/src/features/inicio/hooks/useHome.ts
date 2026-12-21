@@ -201,11 +201,12 @@ export function useHome() {
     const xp = playerXp(data, date).total;
     const hat = levelInfo(xp).hat as Hat;
 
-    // Overview semanal fixo (SEG..DOM): junta blocos planejados + sessões feitas sem vínculo.
+    // Overview semanal fixo (SEG..DOM): tempo real vence o previsto, sem somar em dobro.
     const weekStart = weekStartOf(date);
     const weekEnd = addDays(weekStart, 6);
     const weekBlocks = scheduleForRange(data, exam.id, weekStart, weekEnd);
     const weekSessions = sessionsBetween(data, exam.id, weekStart, weekEnd);
+    const sessionById = new Map(weekSessions.map((s) => [s.id, s]));
     const linkedSessionIds = new Set(
       weekBlocks.map((b) => b.completedBySessionId).filter((id): id is string => Boolean(id)),
     );
@@ -214,11 +215,18 @@ export function useHome() {
 
     const overviewDays: OverviewDay[] = Array.from({ length: 7 }, (_, i) => {
       const dayDate = addDays(weekStart, i);
-      const planned = weekBlocks
-        .filter((b) => b.date === dayDate)
+      const isPast = dayDate < date;
+      const isToday = dayDate === date;
+      const dayBlocks = weekBlocks.filter((b) => b.date === dayDate);
+      const daySessions = weekSessions.filter((s) => s.date === dayDate);
+
+      const completedFromBlocks = dayBlocks
+        .filter((b) => Boolean(b.completedBySessionId))
         .map<OverviewBlockChip>((b) => {
           const sub = b.subjectId ? subjectById.get(b.subjectId) : undefined;
           const num = b.cycleItemId ? cycleOrderById.get(b.cycleItemId) : undefined;
+          const linked = b.completedBySessionId ? sessionById.get(b.completedBySessionId) : undefined;
+          const actualMinutes = linked?.minutes ?? b.durationMinutes;
           const rawName =
             b.title ??
             sub?.name ??
@@ -227,20 +235,14 @@ export function useHome() {
           return {
             id: b.id,
             title,
-            sublabel: `${formatStartMinute(b.startMinute)} · ${b.durationMinutes}m`,
-            tone: b.completedBySessionId
-              ? "done"
-              : b.kind === "mock"
-                ? "boss"
-                : currentCycleId && b.cycleItemId === currentCycleId
-                  ? "now"
-                  : "planned",
+            sublabel: `${formatStartMinute(b.startMinute)} · ${actualMinutes}m`,
+            tone: "done",
             subjectIndex: sub?.index ?? 0,
           };
         });
 
-      const unlinkedDone = weekSessions
-        .filter((s) => s.date === dayDate && !linkedSessionIds.has(s.id))
+      const unlinkedDone = daySessions
+        .filter((s) => !linkedSessionIds.has(s.id))
         .map<OverviewBlockChip>((s) => {
           const sub = subjectById.get(s.subjectId);
           return {
@@ -252,19 +254,62 @@ export function useHome() {
           };
         });
 
-      const items = [...unlinkedDone, ...planned];
-      const totalMinutes =
-        weekBlocks.filter((b) => b.date === dayDate).reduce((sum, b) => sum + b.durationMinutes, 0) +
-        weekSessions
-          .filter((s) => s.date === dayDate && !linkedSessionIds.has(s.id))
-          .reduce((sum, s) => sum + s.minutes, 0);
+      // Dias passados mostram apenas o que foi realmente estudado (sem culpa nem inflação).
+      const pendingPlanned = isPast
+        ? []
+        : dayBlocks
+            .filter((b) => !b.completedBySessionId)
+            .map<OverviewBlockChip>((b) => {
+              const sub = b.subjectId ? subjectById.get(b.subjectId) : undefined;
+              const num = b.cycleItemId ? cycleOrderById.get(b.cycleItemId) : undefined;
+              const rawName =
+                b.title ??
+                sub?.name ??
+                (b.kind === "review" ? "Revisões" : b.kind === "mock" ? "Simulado" : "Estudo");
+              const title = num ? `${toRoman(num)} · ${shorten(rawName, 7)}` : shorten(rawName, 10);
+              return {
+                id: b.id,
+                title,
+                sublabel: `${formatStartMinute(b.startMinute)} · ${b.durationMinutes}m`,
+                tone:
+                  b.kind === "mock"
+                    ? "boss"
+                    : currentCycleId && b.cycleItemId === currentCycleId
+                      ? "now"
+                      : "planned",
+                subjectIndex: sub?.index ?? 0,
+              };
+            });
+
+      const items = [...completedFromBlocks, ...unlinkedDone, ...pendingPlanned];
+      const studiedMinutes = daySessions.reduce((sum, s) => sum + s.minutes, 0);
+      const pendingMinutes = isPast
+        ? 0
+        : dayBlocks
+            .filter((b) => !b.completedBySessionId)
+            .reduce((sum, b) => sum + b.durationMinutes, 0);
+      const totalMinutes = isPast ? studiedMinutes : studiedMinutes + pendingMinutes;
+
+      const totalLabel = isPast
+        ? studiedMinutes > 0
+          ? formatDuration(studiedMinutes)
+          : "livre"
+        : isToday
+          ? studiedMinutes > 0 && pendingMinutes > 0
+            ? `${formatDuration(studiedMinutes)} / ${formatDuration(studiedMinutes + pendingMinutes)}`
+            : totalMinutes > 0
+              ? formatDuration(totalMinutes)
+              : "livre"
+          : pendingMinutes > 0
+            ? formatDuration(pendingMinutes)
+            : "livre";
 
       return {
         date: dayDate,
         label: DAY_LABELS[i],
-        isToday: dayDate === date,
+        isToday,
         totalMinutes,
-        totalLabel: totalMinutes ? formatDuration(totalMinutes) : "livre",
+        totalLabel,
         loadPercent: Math.min(100, Math.round((totalMinutes / 180) * 100)),
         items,
       };

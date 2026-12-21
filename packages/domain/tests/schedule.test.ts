@@ -112,6 +112,76 @@ describe("agenda de blocos (schedule)", () => {
     expect(undone.scheduleBlocks[0].completedBySessionId).toBeUndefined();
   });
 
+  it("faz auto-match no recordSession com o bloco pendente mais cedo do mesmo dia", () => {
+    const { data, examId, subject, topic } = seeded();
+    let state = addScheduleBlock(data, {
+      examId,
+      date: "2026-12-16",
+      startMinute: 19 * 60,
+      durationMinutes: 60,
+      kind: "cycle",
+      subjectId: subject.id,
+    });
+    state = addScheduleBlock(state, {
+      examId,
+      date: "2026-12-16",
+      startMinute: 8 * 60,
+      durationMinutes: 60,
+      kind: "cycle",
+      subjectId: subject.id,
+    });
+    state = addScheduleBlock(state, {
+      examId,
+      date: "2026-12-16",
+      startMinute: 16 * 60,
+      durationMinutes: 15,
+      kind: "review",
+      title: "Revisão",
+    });
+    state = addScheduleBlock(state, {
+      examId,
+      date: "2026-12-17",
+      startMinute: 8 * 60,
+      durationMinutes: 60,
+      kind: "cycle",
+      subjectId: subject.id,
+    });
+
+    // 1ª sessão da matéria (sem scheduleBlockId) casa com o bloco mais cedo (08:00) do mesmo dia
+    const after1 = recordSession(
+      state,
+      { examId, subjectId: subject.id, topicId: topic.id, type: "Teoria", minutes: 29 },
+      "2026-12-16",
+    );
+    const s1 = after1.sessions[0].id;
+    expect(after1.scheduleBlocks.find((b) => b.date === "2026-12-16" && b.startMinute === 8 * 60)?.completedBySessionId).toBe(s1);
+    expect(after1.scheduleBlocks.find((b) => b.date === "2026-12-16" && b.startMinute === 19 * 60)?.completedBySessionId).toBeUndefined();
+    expect(after1.scheduleBlocks.find((b) => b.date === "2026-12-17")?.completedBySessionId).toBeUndefined();
+
+    // 2ª sessão da mesma matéria no mesmo dia casa com o próximo pendente (19:00)
+    const after2 = recordSession(
+      after1,
+      { examId, subjectId: subject.id, topicId: topic.id, type: "Questões", minutes: 30 },
+      "2026-12-16",
+    );
+    const s2 = after2.sessions[0].id;
+    expect(after2.scheduleBlocks.find((b) => b.date === "2026-12-16" && b.startMinute === 19 * 60)?.completedBySessionId).toBe(s2);
+
+    // Sessão do tipo Revisão casa com o bloco kind="review" (16:00)
+    const afterRev = recordSession(
+      after2,
+      { examId, subjectId: subject.id, topicId: topic.id, type: "Revisão", minutes: 15 },
+      "2026-12-16",
+    );
+    const sRev = afterRev.sessions[0].id;
+    expect(afterRev.scheduleBlocks.find((b) => b.kind === "review")?.completedBySessionId).toBe(sRev);
+
+    // Excluir a 1ª sessão reabre apenas o bloco das 08:00
+    const undone = deleteSession(afterRev, s1);
+    expect(undone.scheduleBlocks.find((b) => b.date === "2026-12-16" && b.startMinute === 8 * 60)?.completedBySessionId).toBeUndefined();
+    expect(undone.scheduleBlocks.find((b) => b.date === "2026-12-16" && b.startMinute === 19 * 60)?.completedBySessionId).toBe(s2);
+  });
+
   it("auto-preenche, copia semana anterior e limpa pendentes passados", () => {
     const { data, examId } = seeded();
     const filled = autoFillWeekSchedule(data, examId, "2026-12-14", "2026-12-16");

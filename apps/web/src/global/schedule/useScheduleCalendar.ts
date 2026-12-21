@@ -15,6 +15,7 @@ import {
   type ScheduleBlockKind,
   type ScheduleBlockPatch,
   scheduleForRange,
+  sessionsBetween,
   subjectsInOrder,
   suggestNextTopic,
   today,
@@ -64,9 +65,19 @@ export type CalendarBlockView = {
   topicLabel?: string;
   timeLabel: string;
   durationLabel: string;
+  /** Minutos reais da sessão vinculada, quando o bloco foi concluído. */
+  actualMinutes?: number;
   subjectIndex: number;
   done: boolean;
   isCurrentCycle: boolean;
+};
+
+export type UnlinkedSessionView = {
+  id: string;
+  label: string;
+  shortLabel: string;
+  minutes: number;
+  type: string;
 };
 
 export type CalendarDayView = {
@@ -79,6 +90,7 @@ export type CalendarDayView = {
   totalLabel: string;
   loadPercent: number;
   blocks: CalendarBlockView[];
+  unlinkedSessions: UnlinkedSessionView[];
 };
 
 const shorten = (text: string, max = 14) =>
@@ -172,6 +184,11 @@ export function useScheduleCalendar(initialDate?: string) {
 
     const weekEnd = addDays(weekStart, 6);
     const weekBlocks = scheduleForRange(data, examId, weekStart, weekEnd);
+    const weekSessions = sessionsBetween(data, examId, weekStart, weekEnd);
+    const sessionById = new Map(weekSessions.map((s) => [s.id, s]));
+    const linkedSessionIds = new Set(
+      weekBlocks.map((b) => b.completedBySessionId).filter((id): id is string => Boolean(id)),
+    );
     const pastPendingCount = data.scheduleBlocks.filter(
       (b) => b.examId === examId && b.date < nowDate && !b.completedBySessionId,
     ).length;
@@ -186,13 +203,16 @@ export function useScheduleCalendar(initialDate?: string) {
       const label = num ? `${toRoman(num)} · ${baseName}` : baseName;
       const shortLabel = num ? `${toRoman(num)} · ${shorten(baseName, 9)}` : shorten(baseName, 11);
       const topic = block.topicId ? topicById.get(block.topicId) : undefined;
+      const linked = block.completedBySessionId ? sessionById.get(block.completedBySessionId) : undefined;
+      const actualMinutes = linked?.minutes;
       return {
         block,
         label,
         shortLabel,
         topicLabel: topic ? topicPath(data, topic, topicById) : undefined,
         timeLabel: formatStartMinute(block.startMinute),
-        durationLabel: formatDuration(block.durationMinutes),
+        durationLabel: formatDuration(actualMinutes ?? block.durationMinutes),
+        actualMinutes,
         subjectIndex: sub?.index ?? 0,
         done: Boolean(block.completedBySessionId),
         isCurrentCycle: Boolean(currentCycleId && block.cycleItemId === currentCycleId && !block.completedBySessionId),
@@ -201,18 +221,56 @@ export function useScheduleCalendar(initialDate?: string) {
 
     const days: CalendarDayView[] = Array.from({ length: 7 }, (_, i) => {
       const date = addDays(weekStart, i);
+      const isPast = date < nowDate;
+      const isToday = date === nowDate;
       const dayBlocks = weekBlocks.filter((b) => b.date === date).map(toView);
-      const totalMinutes = dayBlocks.reduce((sum, b) => sum + b.block.durationMinutes, 0);
+      const daySessions = weekSessions.filter((s) => s.date === date);
+      const unlinkedSessions: UnlinkedSessionView[] = daySessions
+        .filter((s) => !linkedSessionIds.has(s.id))
+        .map((s) => {
+          const name = subjectById.get(s.subjectId)?.subject.name ?? "Estudo";
+          return {
+            id: s.id,
+            label: `${name} (${s.type})`,
+            shortLabel: shorten(name, 10),
+            minutes: s.minutes,
+            type: s.type,
+          };
+        });
+
+      const studiedMinutes = daySessions.reduce((sum, s) => sum + s.minutes, 0);
+      const pendingMinutes = dayBlocks
+        .filter((b) => !b.done)
+        .reduce((sum, b) => sum + b.block.durationMinutes, 0);
+      const totalMinutes = isPast ? studiedMinutes : studiedMinutes + pendingMinutes;
+
+      const totalLabel = isPast
+        ? studiedMinutes > 0
+          ? formatDuration(studiedMinutes)
+          : "livre"
+        : isToday
+          ? studiedMinutes > 0 && pendingMinutes > 0
+            ? `${formatDuration(studiedMinutes)} / ${formatDuration(studiedMinutes + pendingMinutes)}`
+            : totalMinutes > 0
+              ? formatDuration(totalMinutes)
+              : "livre"
+          : pendingMinutes > 0
+            ? formatDuration(pendingMinutes)
+            : studiedMinutes > 0
+              ? formatDuration(studiedMinutes)
+              : "livre";
+
       return {
         date,
         label: DAY_LABELS[i],
         fullLabel: `${DAY_FULL[i]} (${formatShortDate(date)})`,
         dayNum: date.slice(8, 10),
-        isToday: date === nowDate,
+        isToday,
         totalMinutes,
-        totalLabel: totalMinutes ? formatDuration(totalMinutes) : "livre",
+        totalLabel,
         loadPercent: Math.min(100, Math.round((totalMinutes / 180) * 100)),
         blocks: dayBlocks,
+        unlinkedSessions,
       };
     });
 
@@ -270,7 +328,14 @@ export function useScheduleCalendar(initialDate?: string) {
     ];
 
     const rangeLabel = `${formatShortDate(weekStart)} – ${formatShortDate(weekEnd)}`;
-    const totalPlanned = weekBlocks.reduce((sum, b) => sum + b.durationMinutes, 0);
+    const totalStudied = weekSessions.reduce((sum, s) => sum + s.minutes, 0);
+    const totalPendingFuture = weekBlocks
+      .filter((b) => !b.completedBySessionId && b.date >= nowDate)
+      .reduce((sum, b) => sum + b.durationMinutes, 0);
+    const hasUnlinkedSessions = days.some((d) => d.unlinkedSessions.length > 0);
+    const earliestBlockHour = weekBlocks.length
+      ? Math.min(...weekBlocks.map((b) => Math.floor(b.startMinute / 60)))
+      : Math.max(6, Math.min(20, new Date().getHours() - 1));
 
     return {
       exam,
@@ -279,7 +344,14 @@ export function useScheduleCalendar(initialDate?: string) {
       allBlocks: weekBlocks.map(toView),
       trayItems,
       rangeLabel,
-      totalPlannedLabel: formatDuration(totalPlanned),
+      totalPlannedLabel:
+        totalStudied > 0 && totalPendingFuture > 0
+          ? `${formatDuration(totalStudied)} feitos · ${formatDuration(totalPendingFuture)} planejados`
+          : totalStudied > 0
+            ? `${formatDuration(totalStudied)} feitos`
+            : formatDuration(totalPendingFuture),
+      hasUnlinkedSessions,
+      initialScrollHour: Math.max(6, earliestBlockHour),
       pastPendingCount,
       isCurrentWeek: weekStart === weekStartOf(nowDate),
     };

@@ -15,7 +15,7 @@ import { clampDurationMinutes, formatStartMinute } from "@icle/domain";
 import { useLayout } from "@global/hooks/useLayout";
 import { Button, Icon, IconButton, subjectBackground } from "@icle/ui";
 import clsx from "clsx";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ScheduleBlockDialog } from "./ScheduleBlockDialog";
 import {
   CALENDAR_HOURS,
@@ -112,7 +112,7 @@ function DraggableEvent({
     if (finalMin !== view.block.durationMinutes) onResize(finalMin);
   };
 
-  const displayDur = resizingMin ?? view.block.durationMinutes;
+  const displayDur = resizingMin ?? (view.done && view.actualMinutes !== undefined ? view.actualMinutes : view.block.durationMinutes);
 
   return (
     <div
@@ -233,6 +233,7 @@ export function WeekCalendar({
 }) {
   const { mobile } = useLayout();
   const [dragging, setDragging] = useState<DragPayload | null>(null);
+  const gridScrollRef = useRef<HTMLDivElement>(null);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
@@ -240,6 +241,16 @@ export function WeekCalendar({
   );
 
   const model = cal.model;
+  const initialScrollHour = model?.initialScrollHour ?? 8;
+
+  // Rola automaticamente para o primeiro bloco da semana (ou hora atual) ao abrir/trocar semana.
+  useEffect(() => {
+    const el = gridScrollRef.current;
+    if (!el) return;
+    const rowIndex = Math.max(0, initialScrollHour - CALENDAR_HOURS[0]);
+    el.scrollTop = rowIndex * 52;
+  }, [initialScrollHour, cal.weekStart, mobile]);
+
   if (!model) return null;
 
   const handleDragStart = (event: DragStartEvent) => {
@@ -351,8 +362,28 @@ export function WeekCalendar({
               })}
             </div>
 
+            {/* Faixa "Feito" mobile (sessões concluídas fora de um bloco agendado) */}
+            {selectedDayView.unlinkedSessions.length > 0 && (
+              <div className="rounded-control border-2 border-green-strong bg-card-done px-2.5 py-1.5">
+                <div className="mb-1 text-[10.5px] font-extrabold text-green-strong">
+                  Estudado fora de horário fixo
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {selectedDayView.unlinkedSessions.map((s) => (
+                    <span
+                      key={s.id}
+                      title={s.label}
+                      className="rounded-chip border border-green-strong bg-paper-raised px-1.5 py-0.5 text-[10.5px] font-extrabold text-green-strong"
+                    >
+                      ✓ {s.shortLabel} · {s.minutes}m
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Grade horária do dia selecionado no mobile */}
-            <div className="max-h-[46dvh] overflow-y-auto rounded-control border-2 border-ink bg-paper-raised">
+            <div ref={gridScrollRef} className="max-h-[46dvh] overflow-y-auto rounded-control border-2 border-ink bg-paper-raised">
               {CALENDAR_HOURS.map((hour) => {
                 const blocks = selectedDayView.blocks.filter(
                   (b) => Math.floor(b.block.startMinute / 60) === hour,
@@ -383,7 +414,7 @@ export function WeekCalendar({
           </div>
         ) : (
           /* Grade 7 dias × horários no desktop */
-          <div className="max-h-[56dvh] overflow-auto rounded-control border-2 border-ink bg-paper-raised">
+          <div ref={gridScrollRef} className="max-h-[56dvh] overflow-auto rounded-control border-2 border-ink bg-paper-raised">
             <div className="grid min-w-[660px] grid-cols-[46px_repeat(7,minmax(0,1fr))]">
               <div className="sticky top-0 z-10 border-r-2 border-b-2 border-ink bg-paper-sunken p-1.5 text-center text-[11px] font-extrabold text-ink-muted">
                 Hora
@@ -402,6 +433,34 @@ export function WeekCalendar({
                   </div>
                 </div>
               ))}
+
+              {/* Faixa "Feito" estilo all-day para sessões registradas sem horário fixo */}
+              {model.hasUnlinkedSessions && (
+                <div className="contents">
+                  <div className="grid place-items-center border-r-2 border-b-2 border-ink bg-card-done px-1 py-1.5 text-center text-[10px] font-extrabold text-green-strong">
+                    Feito
+                  </div>
+                  {model.days.map((day) => (
+                    <div
+                      key={`unlinked-${day.date}`}
+                      className={clsx(
+                        "flex flex-col gap-1 border-r border-b-2 border-ink/40 bg-card-done/35 p-1 last:border-r-0",
+                        day.isToday && "bg-gold/10",
+                      )}
+                    >
+                      {day.unlinkedSessions.map((s) => (
+                        <div
+                          key={s.id}
+                          title={`${s.label} · ${s.minutes} min`}
+                          className="truncate rounded-[4px] border border-green-strong bg-card-done px-1.5 py-0.5 text-[10px] font-extrabold text-green-strong"
+                        >
+                          ✓ {s.shortLabel} · {s.minutes}m
+                        </div>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
 
               {CALENDAR_HOURS.map((hour) => (
                 <div key={hour} className="contents">

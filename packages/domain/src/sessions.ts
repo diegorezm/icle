@@ -2,9 +2,48 @@ import { advanceCycle, getCycleItems } from "./cycle";
 import { addDays, daysUntil, isDateKey, today } from "./dates";
 import { uid } from "./ids";
 import { isReviewDone } from "./reviews";
-import type { AppData, Review, StudySession } from "./types";
+import type { AppData, Review, ScheduleBlock, StudySession } from "./types";
 
 export type SessionInput = Omit<StudySession, "id" | "date">;
+
+/**
+ * Escolhe qual bloco pendente da agenda esta sessão conclui:
+ * 1) o `scheduleBlockId` explícito (quando o estudo começou pelo bloco);
+ * 2) senão, o bloco pendente mais cedo do mesmo dia compatível por:
+ *    cycleItemId -> revisão (`kind="review"`) -> mesma matéria (`cycle`/`practice`).
+ */
+function matchScheduleBlockId(
+  blocks: ScheduleBlock[],
+  session: SessionInput,
+  date: string,
+  explicitId?: string,
+): string | undefined {
+  if (explicitId) {
+    const explicit = blocks.find((b) => b.id === explicitId && !b.completedBySessionId);
+    if (explicit) return explicit.id;
+  }
+  const candidates = blocks
+    .filter((b) => b.examId === session.examId && b.date === date && !b.completedBySessionId)
+    .sort((a, b) => a.startMinute - b.startMinute || a.id.localeCompare(b.id));
+  if (!candidates.length) return undefined;
+
+  if (session.cycleItemId) {
+    const byCycle = candidates.find((b) => b.cycleItemId === session.cycleItemId);
+    if (byCycle) return byCycle.id;
+  }
+  if (session.type === "Revisão") {
+    const byReview = candidates.find(
+      (b) => b.kind === "review" && (!b.subjectId || b.subjectId === session.subjectId),
+    );
+    if (byReview) return byReview.id;
+  } else {
+    const bySubject = candidates.find(
+      (b) => b.subjectId === session.subjectId && (b.kind === "cycle" || b.kind === "practice"),
+    );
+    if (bySubject) return bySubject.id;
+  }
+  return undefined;
+}
 
 /** Campos que podem ser corrigidos depois do registro. */
 export type SessionChange = Partial<
@@ -14,7 +53,8 @@ export type SessionChange = Partial<
 /**
  * Registra a sessão. É a única forma de salvar estudo: agenda revisões na
  * primeira vez que o assunto é estudado, conclui revisões vencidas quando a
- * sessão é de revisão e avança o ciclo quando a sessão veio de um bloco.
+ * sessão é de revisão, avança o ciclo quando a sessão veio de um bloco e
+ * vincula automaticamente ao bloco pendente compatível da agenda do mesmo dia.
  */
 export function recordSession(
   data: AppData,
@@ -37,6 +77,12 @@ export function recordSession(
           stage: stage + 1,
         }))
       : [];
+  const matchedBlockId = matchScheduleBlockId(
+    data.scheduleBlocks,
+    session,
+    date,
+    options?.scheduleBlockId,
+  );
   const next: AppData = {
     ...data,
     sessions: [entry, ...data.sessions],
@@ -51,11 +97,9 @@ export function recordSession(
       ),
       ...reviews,
     ],
-    scheduleBlocks: options?.scheduleBlockId
+    scheduleBlocks: matchedBlockId
       ? data.scheduleBlocks.map((block) =>
-          block.id === options.scheduleBlockId && !block.completedBySessionId
-            ? { ...block, completedBySessionId: entry.id }
-            : block,
+          block.id === matchedBlockId ? { ...block, completedBySessionId: entry.id } : block,
         )
       : data.scheduleBlocks,
   };
