@@ -56,7 +56,9 @@ export function ScheduleBlockDialog({
       <div className="flex flex-col gap-3">
         {view.done ? (
           <p className="rounded-control border-2 border-green-strong bg-card-done px-3 py-2 text-sm font-bold text-green-strong">
-            Bloco já concluído nesta semana.
+            {view.actualMinutes !== undefined && view.actualMinutes !== block.durationMinutes
+              ? `Bloco concluído: ${view.actualMinutes} min estudados (${block.durationMinutes} min previstos).`
+              : `Bloco concluído (${view.actualMinutes ?? block.durationMinutes} min).`}
           </p>
         ) : (
           <div className="flex flex-wrap gap-2">
