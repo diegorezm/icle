@@ -100,6 +100,8 @@ Antes de escrever código que toque em Workers, D1, Durable Objects ou Wrangler,
 - Arte pela chave do manifesto (`<Art name="mascote.rosa.parado" />`), nunca pelo caminho.
 - Fontes servidas pelo próprio app (Fontsource), sem CDN.
 - Desktop e celular são desenhos diferentes. Confira as duas larguras antes de dar uma tela por pronta.
+- No desktop, o shell do Códice trava a altura na viewport (`h-dvh overflow-hidden`): nenhum elemento deve quebrar ou empurrar a página externa, evitando sempre duas scrollbars aninhadas. A scrollbar estilizada do tema aparece só dentro de containers específicos que precisam rolar (ex.: grade horária, listas de blocos/revisões/assuntos), e telas principais como `/estudar` devem caber inteiras sem scroll.
+- Para detalhes ricos com ações contextuais (como blocos da agenda), prefira `BottomSheet` com `side` (gaveta lateral direita no desktop, folha pela base no celular) em vez de modal estreito.
 - **Telas novas precisam de desenho aprovado antes de serem construídas.** Proponha com os componentes existentes.
 - Textos em português do Brasil, curtos e amigáveis, sem emoji e sem culpa por ausência.
 - Respeite `prefers-reduced-motion`. Foco sempre visível. Área de toque de pelo menos 44 px.

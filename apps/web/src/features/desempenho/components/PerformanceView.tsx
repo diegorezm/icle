@@ -103,20 +103,22 @@ export function PerformanceView({ perf }: { perf: Performance }) {
   );
 
   return (
-    <Sheet title="Desempenho" headingLevel="h1">
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b-2 border-ink text-left text-xs text-ink-muted">
-            <th className="py-1 font-bold">Matéria</th>
-            <th className="py-1 font-bold">Tempo</th>
-            <th className="py-1 font-bold">Sessões</th>
-            <th className="py-1 font-bold">Questões</th>
-            <th className="py-1 font-bold">Acertos</th>
-            <th className="py-1 font-bold">Último estudo</th>
-          </tr>
-        </thead>
-        <tbody>{perf.subjects.map(row)}</tbody>
-      </table>
+    <Sheet title="Desempenho" headingLevel="h1" className="flex h-full min-h-0 flex-col">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
+        <table className="w-full text-sm">
+          <thead className="sticky top-0 z-10 bg-paper">
+            <tr className="border-b-2 border-ink text-left text-xs text-ink-muted">
+              <th className="py-1 font-bold">Matéria</th>
+              <th className="py-1 font-bold">Tempo</th>
+              <th className="py-1 font-bold">Sessões</th>
+              <th className="py-1 font-bold">Questões</th>
+              <th className="py-1 font-bold">Acertos</th>
+              <th className="py-1 font-bold">Último estudo</th>
+            </tr>
+          </thead>
+          <tbody>{perf.subjects.map(row)}</tbody>
+        </table>
+      </div>
     </Sheet>
   );
 }

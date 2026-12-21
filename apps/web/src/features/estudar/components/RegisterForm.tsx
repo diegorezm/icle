@@ -3,7 +3,7 @@ import type { FormEvent } from "react";
 import type { Study } from "../hooks/useStudy";
 
 /** Registro da sessão: minutos, data, anotação e questões (destaque em "Questões", discreto nos demais tipos). */
-export function RegisterForm({ study }: { study: Study }) {
+export function RegisterForm({ study, onCancel }: { study: Study; onCancel?: () => void }) {
   const submit = (event: FormEvent) => {
     event.preventDefault();
     void study.register();
@@ -68,14 +68,22 @@ export function RegisterForm({ study }: { study: Study }) {
       <TextAreaField
         label="Onde parei / próximo passo"
         placeholder="Ex.: Parei na aula 4 — próximo passo: fazer exercícios 10 a 20 (opcional)"
+        rows={2}
         value={form.note}
         onChange={(e) => study.setField("note", e.target.value)}
       />
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Tag icon="coin">+{study.preview} XP</Tag>
-        <Button type="submit" disabled={study.submitting}>
-          Registrar
-        </Button>
+        <div className="flex items-center gap-2">
+          {onCancel && (
+            <Button variant="quiet" onClick={onCancel}>
+              Voltar
+            </Button>
+          )}
+          <Button type="submit" disabled={study.submitting}>
+            Registrar
+          </Button>
+        </div>
       </div>
     </form>
   );

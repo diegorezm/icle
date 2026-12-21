@@ -1,4 +1,4 @@
-import { BottomSheet, Button, buttonClass, Crest, Field, IconButton, Mascot, Sheet, XpBar } from "@icle/ui";
+import { BottomSheet, Button, buttonClass, CodexCursor, Crest, Field, IconButton, Mascot, Sheet } from "@icle/ui";
 import { useLayout } from "@global/hooks/useLayout";
 import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
@@ -32,18 +32,19 @@ export function SyllabusView({ syllabus }: { syllabus: Syllabus }) {
     );
 
   const list = (
-    <div className="flex flex-col gap-1">
+    <div className="flex min-h-0 flex-1 flex-col gap-1">
       {view.subjects.length > 1 && (
-        <div className="mb-1 flex justify-end">
+        <div className="mb-1 flex flex-none justify-end">
           <button
             type="button"
             onClick={() => setReordering((v) => !v)}
-            className="min-h-11 px-2 text-xs font-extrabold text-ink-muted underline hover:text-ink"
+            className="min-h-9 px-2 text-xs font-extrabold text-ink-muted underline hover:text-ink"
           >
             {reordering ? "Concluir ordem" : "Reordenar"}
           </button>
         </div>
       )}
+      <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain pr-1">
       {view.subjects.map((subject) => {
         const active = view.current?.id === subject.id && !mobile;
         return (
@@ -51,7 +52,9 @@ export function SyllabusView({ syllabus }: { syllabus: Syllabus }) {
             key={subject.id}
             className={clsx(
               "group flex min-w-0 items-center rounded-control border-2 transition-colors",
-              active ? "border-ink bg-paper-raised" : "border-transparent hover:bg-paper-raised/60",
+              active
+                ? "border-ink bg-card-now shadow-[inset_0_0_0_2px_var(--color-gold),0_2px_0_var(--color-ink)]"
+                : "border-transparent hover:border-rule hover:bg-paper-raised/70",
             )}
           >
             <button
@@ -62,16 +65,38 @@ export function SyllabusView({ syllabus }: { syllabus: Syllabus }) {
               }}
               className="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 px-2.5 py-2 text-left"
             >
-              <Crest name={subject.name} index={subject.index} size={26} showInitials={false} />
+              <Crest name={subject.name} index={subject.index} size={36} />
               <span className="min-w-0 flex-1">
-                <span className={clsx("line-clamp-2 leading-snug", active ? "font-extrabold text-ink" : "font-bold text-ink")} title={subject.name}>
-                  {subject.name}
+                <span className="flex items-baseline justify-between gap-2">
+                  <span
+                    className={clsx("truncate leading-snug", active ? "font-extrabold text-ink" : "font-bold text-ink")}
+                    title={subject.name}
+                  >
+                    {subject.name}
+                  </span>
+                  <span className="shrink-0 text-[11px] font-bold text-ink-muted">peso {subject.weight}</span>
                 </span>
-                <span className="mt-1 flex items-center gap-2">
-                  <XpBar value={subject.coverage / 100} label={`${subject.coverage}% estudado`} className="h-2 min-w-0 flex-1" />
-                  <span className="shrink-0 text-xs text-ink-muted">peso {subject.weight}</span>
+                <span className="mt-1 grid grid-cols-[auto_1fr] items-center gap-x-2 gap-y-1 text-[11px] font-extrabold">
+                  <span className="text-green-strong">COB {subject.coverage}%</span>
+                  <span className="h-2 overflow-hidden rounded-sm border border-ink bg-paper-sunken">
+                    <span className="block h-full bg-green-strong" style={{ width: `${subject.coverage}%` }} />
+                  </span>
+                  {subject.accuracy !== null && (
+                    <>
+                      <span className={subject.accuracy < 70 ? "text-rose-strong" : "text-teal-strong"}>
+                        APR {subject.accuracy}%
+                      </span>
+                      <span className="h-2 overflow-hidden rounded-sm border border-ink bg-paper-sunken">
+                        <span
+                          className={clsx("block h-full", subject.accuracy < 70 ? "bg-rose-strong" : "bg-teal-strong")}
+                          style={{ width: `${subject.accuracy}%` }}
+                        />
+                      </span>
+                    </>
+                  )}
                 </span>
               </span>
+              {active && !reordering && <CodexCursor className="ml-1" />}
             </button>
             {reordering && (
               <span className="flex flex-none items-center pr-0.5">
@@ -93,13 +118,14 @@ export function SyllabusView({ syllabus }: { syllabus: Syllabus }) {
           </div>
         );
       })}
+      </div>
       <form
         onSubmit={(e) => {
           e.preventDefault();
           syllabus.addSubject(newSubject);
           setNewSubject("");
         }}
-        className="mt-3 flex items-end gap-2 border-t-[1.5px] border-dashed border-rule pt-3"
+        className="mt-2 flex flex-none items-end gap-2 border-t-[1.5px] border-dashed border-rule pt-2.5"
       >
         <Field className="flex-1" label="Nova matéria" value={newSubject} onChange={(e) => setNewSubject(e.target.value)} />
         <Button type="submit" variant="quiet">
@@ -132,8 +158,8 @@ export function SyllabusView({ syllabus }: { syllabus: Syllabus }) {
   );
 
   return (
-    <div className="flex flex-col gap-[22px]">
-      <Sheet title={view.exam.name} headingLevel="h1">
+    <div className={mobile ? "flex flex-col gap-5" : "flex h-full min-h-0 flex-col gap-3.5"}>
+      <Sheet title={view.exam.name} headingLevel="h1" className="flex-none">
         <ExamForm key={view.exam.id} exam={view.exam} syllabus={syllabus} />
       </Sheet>
       {mobile ? (
@@ -146,13 +172,15 @@ export function SyllabusView({ syllabus }: { syllabus: Syllabus }) {
           </BottomSheet>
         </>
       ) : (
-        <div className="grid grid-cols-[300px_minmax(0,1fr)] items-start gap-[18px]">
-          <Sheet title="Matérias" tone="gold" ribbonSize="sm" className="pt-[26px]">
+        <div className="grid min-h-0 flex-1 grid-cols-[310px_minmax(0,1fr)] gap-4">
+          <Sheet title="Matérias" tone="gold" ribbonSize="sm" className="flex h-full min-h-0 flex-col pt-[26px]">
             {list}
           </Sheet>
           {view.current ? (
-            <Sheet title={view.current.name}>
-              <SubjectPanel key={view.current.id} view={view} syllabus={syllabus} />
+            <Sheet title={view.current.name} className="flex h-full min-h-0 flex-col">
+              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
+                <SubjectPanel key={view.current.id} view={view} syllabus={syllabus} />
+              </div>
             </Sheet>
           ) : (
             <Sheet>Acrescente a primeira matéria à esquerda.</Sheet>

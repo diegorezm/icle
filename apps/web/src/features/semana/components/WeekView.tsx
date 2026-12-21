@@ -74,25 +74,37 @@ export function WeekView({ week }: { week: WeekScreen }) {
   );
 
   const subjects = (
-    <Sheet title="Matérias" tone="gold" ribbonSize="sm" className="pt-[26px]">
-      {view.subjects.map((s) => (
-        <ListRow key={s.id} aside={<span className="text-xs text-ink-muted">{s.studied} / {s.target}</span>}>
-          <span className="flex items-center gap-2">
-            <Crest name={s.name} index={s.index} size={24} showInitials={false} />
-            <span className="min-w-0 flex-1">
-              {s.name} {s.behind && <b className="text-xs text-rose-strong">atrasada</b>}
-              <XpBar value={s.progress} label={`${s.name}: ${s.studied} de ${s.target}`} className="mt-0.5 h-3" />
+    <Sheet
+      title="Matérias"
+      tone="gold"
+      ribbonSize="sm"
+      className={mobile ? "pt-[26px]" : "flex min-h-0 flex-1 flex-col pt-[26px]"}
+    >
+      <div className={mobile ? undefined : "min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1"}>
+        {view.subjects.map((s) => (
+          <ListRow key={s.id} aside={<span className="text-xs text-ink-muted">{s.studied} / {s.target}</span>}>
+            <span className="flex items-center gap-2">
+              <Crest name={s.name} index={s.index} size={24} showInitials={false} />
+              <span className="min-w-0 flex-1">
+                {s.name} {s.behind && <b className="text-xs text-rose-strong">atrasada</b>}
+                <XpBar value={s.progress} label={`${s.name}: ${s.studied} de ${s.target}`} className="mt-0.5 h-3" />
+              </span>
             </span>
-          </span>
-        </ListRow>
-      ))}
+          </ListRow>
+        ))}
+      </div>
     </Sheet>
   );
 
   const sessions = (
-    <Sheet title="Sessões" tone="gold" ribbonSize="sm" className="pt-[26px]">
+    <Sheet
+      title="Sessões"
+      tone="gold"
+      ribbonSize="sm"
+      className={mobile ? "pt-[26px]" : "flex h-full min-h-0 flex-col pt-[26px]"}
+    >
       {view.totalSessions > 0 && (
-        <div className="mb-3 flex flex-col gap-2 border-b-[1.5px] border-dashed border-rule pb-3">
+        <div className="mb-3 flex flex-none flex-col gap-2 border-b-[1.5px] border-dashed border-rule pb-3">
           <div className="grid gap-2 sm:grid-cols-2">
             <Field
               label="Buscar nas sessões"
@@ -136,42 +148,44 @@ export function WeekView({ week }: { week: WeekScreen }) {
           </div>
         </div>
       )}
-      {view.sessions.length ? (
-        view.sessions.map((s) => (
-          <ListRow
-            key={s.id}
-            aside={
-              <span className="flex items-center">
-                <Tag icon="glass">{s.minutes} min</Tag>
-                <IconButton icon="pencil" label="Corrigir sessão" onClick={() => week.edit(s.id)} />
-                <IconButton icon="trash" tone="danger" label="Excluir sessão" onClick={() => week.askDelete(s.id)} />
-              </span>
-            }
-          >
-            <span className="flex gap-2">
-              <span className="w-8 text-xs text-ink-muted">{s.weekday}</span>
-              <span className="min-w-0">
-                <b className="font-extrabold">{s.subject}</b> · {s.topic}
-                <span className="block text-xs text-ink-muted">
-                  {s.type}
-                  {s.questions ? ` · ${s.correct ?? 0}/${s.questions} acertos` : ""}
+      <div className={mobile ? undefined : "min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1"}>
+        {view.sessions.length ? (
+          view.sessions.map((s) => (
+            <ListRow
+              key={s.id}
+              aside={
+                <span className="flex items-center">
+                  <Tag icon="glass">{s.minutes} min</Tag>
+                  <IconButton icon="pencil" label="Corrigir sessão" onClick={() => week.edit(s.id)} />
+                  <IconButton icon="trash" tone="danger" label="Excluir sessão" onClick={() => week.askDelete(s.id)} />
                 </span>
-                {s.note && <span className="mt-0.5 block text-xs text-ink-muted italic">{s.note}</span>}
+              }
+            >
+              <span className="flex gap-2">
+                <span className="w-8 text-xs text-ink-muted">{s.weekday}</span>
+                <span className="min-w-0">
+                  <b className="font-extrabold">{s.subject}</b> · {s.topic}
+                  <span className="block text-xs text-ink-muted">
+                    {s.type}
+                    {s.questions ? ` · ${s.correct ?? 0}/${s.questions} acertos` : ""}
+                  </span>
+                  {s.note && <span className="mt-0.5 block text-xs text-ink-muted italic">{s.note}</span>}
+                </span>
               </span>
-            </span>
-          </ListRow>
-        ))
-      ) : (
-        <p className="text-sm text-ink-muted">
-          {week.hasFilters ? "Nenhuma sessão corresponde a esse filtro." : "Nenhuma sessão nesta semana."}
-        </p>
-      )}
+            </ListRow>
+          ))
+        ) : (
+          <p className="text-sm text-ink-muted">
+            {week.hasFilters ? "Nenhuma sessão corresponde a esse filtro." : "Nenhuma sessão nesta semana."}
+          </p>
+        )}
+      </div>
     </Sheet>
   );
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex items-center gap-2" role="tablist" aria-label="Visões da semana">
+    <div className={mobile ? "flex flex-col gap-5" : "flex h-full min-h-0 flex-col gap-5"}>
+      <div className="flex flex-none items-center gap-2" role="tablist" aria-label="Visões da semana">
         <Chip pressed={tab === "agenda"} onClick={() => setTab("agenda")}>
           Agenda de blocos
         </Chip>
@@ -181,8 +195,12 @@ export function WeekView({ week }: { week: WeekScreen }) {
       </div>
 
       {tab === "agenda" ? (
-        <Sheet title="Agenda da Semana" headingLevel="h1" className="pt-7">
-          <WeekCalendar cal={cal} />
+        <Sheet
+          title="Agenda da Semana"
+          headingLevel="h1"
+          className={mobile ? "pt-7" : "flex min-h-0 flex-1 flex-col pt-7"}
+        >
+          <WeekCalendar cal={cal} fillHeight />
         </Sheet>
       ) : mobile ? (
         <div className="flex flex-col gap-[26px]">
@@ -191,9 +209,9 @@ export function WeekView({ week }: { week: WeekScreen }) {
           {subjects}
         </div>
       ) : (
-        <div className="grid items-start gap-[18px] lg:grid-cols-2">
-          <div className="flex flex-col gap-[26px]">
-            {summary}
+        <div className="grid min-h-0 flex-1 gap-[18px] lg:grid-cols-2">
+          <div className="flex min-h-0 flex-col gap-5">
+            <div className="flex-none">{summary}</div>
             {subjects}
           </div>
           {sessions}

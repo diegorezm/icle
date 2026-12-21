@@ -4,6 +4,7 @@ import {
   type ExamChange,
   moveSubject,
   moveTopic,
+  performanceBySubject,
   removeExam,
   removeSubject,
   removeTopicTree,
@@ -41,6 +42,7 @@ export function useSyllabus() {
   const view = useMemo(() => {
     if (!exam) return null;
     const studied = studiedTopicIds(data);
+    const perfBySubject = new Map(performanceBySubject(data, exam.id).map((p) => [p.subjectId, p]));
     const topicById = new Map(data.topics.map((t) => [t.id, t]));
     const coverageBySubject = new Map<string, { studied: number; total: number }>();
     for (const topic of data.topics) {
@@ -51,6 +53,7 @@ export function useSyllabus() {
     }
     const subjects = subjectsInOrder(data, exam.id).map((subject, index) => {
       const cov = coverageBySubject.get(subject.id);
+      const perf = perfBySubject.get(subject.id);
       return {
         id: subject.id,
         name: subject.name,
@@ -61,6 +64,7 @@ export function useSyllabus() {
         directWeight: subject.weight,
         note: subject.note ?? "",
         coverage: cov?.total ? Math.round((100 * cov.studied) / cov.total) : 0,
+        accuracy: perf?.accuracy != null ? Math.round(perf.accuracy * 100) : null,
       };
     });
     const current = subjects.find((s) => s.id === selectedId) ?? subjects[0] ?? null;

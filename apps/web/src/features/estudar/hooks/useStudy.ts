@@ -14,6 +14,7 @@ import {
   levelInfo,
   markCelebrationsSeen,
   pauseTimer,
+  playerProfile,
   playerXp,
   recordSession,
   resumeTimer,
@@ -246,6 +247,7 @@ export function useStudy(search: StudySearch) {
   };
 
   const elapsed = timer ? elapsedMs(timer, now) : 0;
+  const profile = useMemo(() => playerProfile(data, today()), [data]);
   const minutesValue = Number(form.minutes) || (timer ? elapsedMinutes(timer, now) : (active?.plannedMinutes ?? 0));
   const preview = useMemo(
     () => sessionXp({ minutes: minutesValue, correct: Number(form.correct) || 0 }),
@@ -426,6 +428,10 @@ export function useStudy(search: StudySearch) {
     active,
     blockNumeral,
     guide,
+    elapsedMs: elapsed,
+    playerSkin: profile.skin,
+    playerHat: profile.hat,
+    playerLevel: profile.level,
     clock: timer ? formatClock(elapsed) : "00:00",
     running: Boolean(timer?.runningSince),
     started: Boolean(timer),

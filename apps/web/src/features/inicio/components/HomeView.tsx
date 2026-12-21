@@ -67,16 +67,18 @@ export function HomeView({ home }: { home: ReturnType<typeof useHome> }) {
   ) : null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={mobile ? "flex flex-col gap-3.5" : "flex h-full min-h-0 flex-col gap-3"}>
       <PendingCompletionsCard />
 
       {view.cards.length > 0 && (
-        <RoadDiorama
-          view={view}
-          mobile={mobile}
-          selectedKey={currentCard?.key ?? ""}
-          onSelect={(card) => setSelectedKey(card.key)}
-        />
+        <div className="flex-none">
+          <RoadDiorama
+            view={view}
+            mobile={mobile}
+            selectedKey={currentCard?.key ?? ""}
+            onSelect={(card) => setSelectedKey(card.key)}
+          />
+        </div>
       )}
 
       {mobile ? (
@@ -92,16 +94,18 @@ export function HomeView({ home }: { home: ReturnType<typeof useHome> }) {
         </div>
       ) : (
         <>
-          <div className="grid grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)] items-stretch gap-4">
-            <Sheet className="flex flex-col gap-3.5 pt-4">
+          <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,0.9fr)_minmax(0,1.35fr)] items-stretch gap-3.5">
+            <Sheet className="flex h-full min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain pt-3.5">
               {missionSection}
               <ContractsAndReviews view={view} onReview={home.review} />
             </Sheet>
-            <Sheet className="flex flex-col pt-3.5">
+            <Sheet className="flex h-full min-h-0 flex-col overflow-y-auto overscroll-contain pt-3.5">
               <WeekOverviewCard view={view} mobile={false} onExpand={openAgenda} onAutoFill={home.autoFillWeek} />
             </Sheet>
           </div>
-          <CampaignPulseStrip view={view} />
+          <div className="flex-none">
+            <CampaignPulseStrip view={view} />
+          </div>
         </>
       )}
 

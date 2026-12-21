@@ -22,8 +22,13 @@ export function JourneyView({ journey }: { journey: Journey }) {
     );
 
   return (
-    <Sheet title={`Jornada · volta ${view.lap}`} ribbonSize="lg" headingLevel="h1" className="pt-[30px]">
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-2">
+    <Sheet
+      title={`Jornada · volta ${view.lap}`}
+      ribbonSize="lg"
+      headingLevel="h1"
+      className={mobile ? "pt-[30px]" : "flex h-full min-h-0 flex-col pt-[30px]"}
+    >
+      <div className="mb-4 flex flex-none flex-wrap items-center justify-between gap-2">
         <span className="text-sm text-ink-muted">
           {view.cards.length} blocos · {view.lapTime} por volta (meta {view.target})
           {view.cards.length ? ` · bloco ${view.position + 1} agora` : ""}
@@ -57,7 +62,7 @@ export function JourneyView({ journey }: { journey: Journey }) {
           ))}
         </div>
       ) : (
-        <div className="stagger grid grid-cols-[repeat(auto-fill,minmax(140px,1fr))] gap-x-3 gap-y-[22px]">
+        <div className="stagger grid min-h-0 flex-1 grid-cols-[repeat(auto-fill,minmax(140px,1fr))] content-start gap-x-3 gap-y-[22px] overflow-y-auto overscroll-contain pt-3 pr-1">
           {view.cards.map((card) => (
             <div key={card.id} className="grid">
               <BlockCard

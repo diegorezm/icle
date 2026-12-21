@@ -1,19 +1,16 @@
-import { POMODORO_PRESETS, type PomodoroMode } from "@global/timer/timerPrefs";
-import { Badge, Button, Chip, Crest, Field, Icon, Notice, SelectField, Sheet, toRoman } from "@icle/ui";
+import { POMODORO_PRESETS } from "@global/timer/timerPrefs";
+import { Badge, Button, Crest, Icon, Notice, Sheet, toRoman } from "@icle/ui";
 import clsx from "clsx";
-import { type FormEvent, useState } from "react";
+import { useState } from "react";
 import type { Study } from "../hooks/useStudy";
-import { StudyGuideCard } from "./StudyGuideCard";
+import { StudySetupPanel } from "./StudySetupPanel";
 
-const MODES: PomodoroMode[] = ["off", "25-5", "50-10"];
-
-/** Folha do cronômetro: foco no relógio e nas ações principais; guia e ajustes sob demanda. */
-export function TimerSheet({ study }: { study: Study }) {
-  const [addingTopic, setAddingTopic] = useState(false);
-  const [newTopicName, setNewTopicName] = useState("");
-  const [newTopicNote, setNewTopicNote] = useState("");
+/**
+ * Folha do cronômetro. No desktop (`compactDesktop`), exibe foco total no relógio
+ * e ações principais para caber sem rolagem ao lado do painel de Preparo/Registro.
+ */
+export function TimerSheet({ study, compactDesktop = false }: { study: Study; compactDesktop?: boolean }) {
   const [showSetup, setShowSetup] = useState(false);
-  const [showTimerPrefs, setShowTimerPrefs] = useState(false);
   const [sentToPomolotl, setSentToPomolotl] = useState(false);
 
   const title = study.blockNumeral
@@ -22,37 +19,41 @@ export function TimerSheet({ study }: { study: Study }) {
       ? "Revisão"
       : "Estudo livre";
 
-  const createQuickTopic = (event: FormEvent) => {
-    event.preventDefault();
-    if (!newTopicName.trim()) return;
-    study.addQuickTopic(newTopicName, newTopicNote);
-    setNewTopicName("");
-    setNewTopicNote("");
-    setAddingTopic(false);
-  };
-
-  const setupVisible = !study.started || showSetup;
+  const setupVisible = !compactDesktop && (!study.started || showSetup);
   const pomodoroLabel = POMODORO_PRESETS[study.prefs.pomodoro].label;
   const soundLabel = study.prefs.sound ? "Som ligado" : "Som mudo";
 
   return (
-    <Sheet title={title} headingLevel="h1">
-      <div className="flex flex-col items-center gap-4 text-center">
+    <Sheet
+      title={title}
+      headingLevel="h1"
+      className={compactDesktop ? "flex h-full min-h-0 flex-col justify-between pt-7" : undefined}
+    >
+      <div
+        className={clsx(
+          "flex flex-col items-center text-center",
+          compactDesktop ? "my-auto gap-3" : "gap-4",
+        )}
+      >
         {study.subject && (
           <div className="flex w-full items-center justify-center gap-3 text-left">
-            <Crest name={study.subject.name} index={study.subjectIndex} />
+            <Crest name={study.subject.name} index={study.subjectIndex} size={compactDesktop ? 36 : 44} />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <b className="font-extrabold text-ink">{study.subject.name}</b>
                 {study.active?.type && <Badge>{study.active.type}</Badge>}
               </div>
-              <div className="text-sm text-ink-muted">{study.topic ?? "Escolha um assunto"}</div>
+              <div className="truncate text-sm text-ink-muted">{study.topic ?? "Escolha um assunto"}</div>
             </div>
           </div>
         )}
 
-        <div className="py-1">
-          <div className="font-title text-[88px] leading-[.9]" role="timer" aria-live="off">
+        <div>
+          <div
+            className={clsx("font-title leading-[.9]", compactDesktop ? "text-[66px]" : "text-[82px]")}
+            role="timer"
+            aria-live="off"
+          >
             {study.clock}
           </div>
           <p className="mt-1 text-sm text-ink-muted">
@@ -83,8 +84,8 @@ export function TimerSheet({ study }: { study: Study }) {
           </Notice>
         )}
 
-        <div className="flex flex-col items-center gap-1.5">
-          <div className="flex flex-wrap justify-center gap-2.5">
+        <div className="flex flex-col items-center gap-1">
+          <div className="flex flex-wrap justify-center gap-2">
             {!study.started && (
               <Button onClick={study.start}>
                 <span className="flex items-center gap-1.5">
@@ -124,7 +125,7 @@ export function TimerSheet({ study }: { study: Study }) {
                 setSentToPomolotl(true);
                 window.setTimeout(() => setSentToPomolotl(false), 2500);
               }}
-              className="inline-flex min-h-11 items-center gap-1.5 px-2 text-xs font-extrabold text-teal-strong underline hover:text-ink"
+              className="inline-flex min-h-9 items-center gap-1.5 px-2 text-xs font-extrabold text-teal-strong underline hover:text-ink"
             >
               <Icon name="glass" className="size-3.5" />
               {sentToPomolotl ? "Enviado para o Pomolotl" : "Abrir no Pomolotl"}
@@ -132,9 +133,7 @@ export function TimerSheet({ study }: { study: Study }) {
           )}
         </div>
 
-        <StudyGuideCard study={study} />
-
-        {study.started && (
+        {!compactDesktop && study.started && (
           <div className="flex w-full items-center justify-between gap-2 border-t-[1.5px] border-dashed border-rule pt-3 text-left text-xs text-ink-muted">
             <span className="truncate">
               {study.active?.type} · Pomodoro: {pomodoroLabel} · {soundLabel}
@@ -152,112 +151,15 @@ export function TimerSheet({ study }: { study: Study }) {
         )}
 
         {setupVisible && (
-          <div className="flex w-full flex-col gap-3 border-t-[1.5px] border-dashed border-rule pt-3">
-            <div className="grid w-full grid-cols-2 gap-1.5 sm:grid-cols-4" role="group" aria-label="Tipo de estudo">
-              {study.types.map((type) => (
-                <Chip key={type} pressed={study.active?.type === type} onClick={() => study.changeType(type)}>
-                  {type}
-                </Chip>
-              ))}
-            </div>
-
-            <div className="grid w-full gap-3 text-left sm:grid-cols-2">
-              {!study.blockNumeral && (
-                <SelectField
-                  label="Matéria"
-                  value={study.active?.subjectId ?? ""}
-                  onChange={(e) => study.changeSubject(e.target.value)}
-                  options={study.subjects.map((s) => ({ value: s.id, label: s.name }))}
-                />
-              )}
-              <div className={study.blockNumeral ? "flex items-end gap-2 sm:col-span-2" : "flex items-end gap-2"}>
-                <SelectField
-                  className="min-w-0 flex-1"
-                  label="Assunto"
-                  value={study.active?.topicId ?? ""}
-                  onChange={(e) => study.changeTopic(e.target.value)}
-                  options={study.topics.map((t) => ({ value: t.id, label: t.label }))}
-                />
-                {study.subject && (
-                  <Button variant="quiet" onClick={() => setAddingTopic((v) => !v)}>
-                    <span className="flex items-center gap-1">
-                      <Icon name="plus" className="size-4" /> Novo
-                    </span>
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {addingTopic && study.subject && (
-              <form
-                onSubmit={createQuickTopic}
-                className="flex w-full flex-col gap-2 rounded-control border-2 border-rule bg-paper-sunken p-3 text-left"
-              >
-                <div className="grid gap-2 sm:grid-cols-2">
-                  <Field
-                    label={`Novo assunto em ${study.subject.name}`}
-                    placeholder="Ex.: Sintaxe ou Aula 3"
-                    value={newTopicName}
-                    onChange={(e) => setNewTopicName(e.target.value)}
-                    autoFocus
-                  />
-                  <Field
-                    label="Roteiro ou link (opcional)"
-                    placeholder="Ex.: Cap. 2 ou https://..."
-                    value={newTopicNote}
-                    onChange={(e) => setNewTopicNote(e.target.value)}
-                  />
-                </div>
-                <div className="flex justify-end gap-2">
-                  <Button variant="quiet" onClick={() => setAddingTopic(false)}>
-                    Cancelar
-                  </Button>
-                  <Button type="submit">Criar e selecionar</Button>
-                </div>
-              </form>
-            )}
-
-            <div className="flex flex-col gap-2">
-              {!study.started && (
-                <button
-                  type="button"
-                  onClick={() => setShowTimerPrefs((v) => !v)}
-                  aria-expanded={showTimerPrefs}
-                  className="inline-flex min-h-11 items-center justify-center gap-1.5 text-xs font-extrabold text-ink-muted hover:text-ink"
-                >
-                  <span>
-                    Cronômetro: {pomodoroLabel} · {soundLabel}
-                  </span>
-                  <Icon
-                    name="caret"
-                    className={clsx("size-3.5 transition-transform", showTimerPrefs && "rotate-180")}
-                  />
-                </button>
-              )}
-
-              {(study.started || showTimerPrefs) && (
-                <div className="flex w-full flex-wrap items-center justify-center gap-2 rounded-control border border-rule bg-paper-sunken px-3 py-2">
-                  <span className="text-xs font-bold text-ink-muted">Pomodoro:</span>
-                  <div className="flex flex-wrap gap-1" role="group" aria-label="Modo Pomodoro">
-                    {MODES.map((mode) => (
-                      <Chip key={mode} pressed={study.prefs.pomodoro === mode} onClick={() => study.setPomodoro(mode)}>
-                        {POMODORO_PRESETS[mode].label}
-                      </Chip>
-                    ))}
-                  </div>
-                  <Chip pressed={study.prefs.sound} onClick={study.toggleSound}>
-                    {soundLabel}
-                  </Chip>
-                </div>
-              )}
-            </div>
+          <div className="w-full border-t-[1.5px] border-dashed border-rule pt-3">
+            <StudySetupPanel study={study} />
           </div>
         )}
 
         <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs text-ink-muted">
           <span className="hidden sm:inline">Atalhos: Espaço (pausar/continuar) · R (registrar)</span>
           {study.blockNumeral > 0 && !study.started && (
-            <button type="button" onClick={study.goFree} className="min-h-11 text-sm underline">
+            <button type="button" onClick={study.goFree} className="min-h-8 text-xs font-bold underline hover:text-ink">
               Estudar outra coisa
             </button>
           )}
@@ -265,13 +167,13 @@ export function TimerSheet({ study }: { study: Study }) {
             <button
               type="button"
               onClick={() => study.setConfirmingDiscard(true)}
-              className="min-h-11 text-sm underline"
+              className="min-h-8 text-xs font-bold underline hover:text-ink"
             >
               Descartar o cronômetro
             </button>
           )}
           {study.started && study.confirmingDiscard && (
-            <span className="flex flex-wrap items-center justify-center gap-2 text-sm">
+            <span className="flex flex-wrap items-center justify-center gap-2 text-xs">
               <span className="font-bold text-ink">Descartar o tempo medido?</span>
               <Button variant="quiet" onClick={() => study.setConfirmingDiscard(false)}>
                 Manter

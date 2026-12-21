@@ -227,9 +227,11 @@ function DropCell({
 export function WeekCalendar({
   cal,
   onStartStudy,
+  fillHeight = false,
 }: {
   cal: ScheduleCalendarController;
   onStartStudy?: () => void;
+  fillHeight?: boolean;
 }) {
   const { mobile } = useLayout();
   const [dragging, setDragging] = useState<DragPayload | null>(null);
@@ -275,9 +277,9 @@ export function WeekCalendar({
     model.days[0];
 
   return (
-    <div className="flex flex-col gap-2.5">
+    <div className={clsx("flex flex-col gap-2.5", fillHeight && !mobile && "h-full min-h-0")}>
       {/* Barra de controles e QoL */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="flex flex-none flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1.5">
           <IconButton icon="back" label="Semana anterior" onClick={cal.previousWeek} />
           <Button variant="quiet" className="min-h-9 px-2.5 py-1 text-xs" onClick={cal.goToday}>
@@ -323,7 +325,7 @@ export function WeekCalendar({
 
       <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
         {/* Bandeja da fila do ciclo (arrastável ou clique rápido) */}
-        <div className="flex items-center gap-1.5 overflow-x-auto rounded-control border-2 border-ink bg-paper-sunken p-2">
+        <div className="flex flex-none items-center gap-1.5 overflow-x-auto rounded-control border-2 border-ink bg-paper-sunken p-2">
           <span className="flex-none text-[11px] font-extrabold text-ink-muted">
             Fila (arraste ou toque):
           </span>
@@ -414,7 +416,13 @@ export function WeekCalendar({
           </div>
         ) : (
           /* Grade 7 dias × horários no desktop */
-          <div ref={gridScrollRef} className="max-h-[56dvh] overflow-auto rounded-control border-2 border-ink bg-paper-raised">
+          <div
+            ref={gridScrollRef}
+            className={clsx(
+              "overflow-auto overscroll-contain rounded-control border-2 border-ink bg-paper-raised",
+              fillHeight ? "min-h-0 flex-1" : "max-h-[56dvh]",
+            )}
+          >
             <div className="grid min-w-[660px] grid-cols-[46px_repeat(7,minmax(0,1fr))]">
               <div className="sticky top-0 z-10 border-r-2 border-b-2 border-ink bg-paper-sunken p-1.5 text-center text-[11px] font-extrabold text-ink-muted">
                 Hora

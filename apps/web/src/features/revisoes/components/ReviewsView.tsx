@@ -6,8 +6,8 @@ import type { Reviews } from "../hooks/useReviews";
 
 export function ReviewsView({ reviews }: { reviews: Reviews }) {
   return (
-    <Sheet title="Revisões" headingLevel="h1" className="mx-auto max-w-3xl">
-      <div className="mb-3 flex gap-1.5" role="group" aria-label="Quais revisões">
+    <Sheet title="Revisões" headingLevel="h1" className="mx-auto flex w-full max-w-3xl flex-col lg:h-full lg:min-h-0">
+      <div className="mb-3 flex flex-none gap-1.5" role="group" aria-label="Quais revisões">
         <Chip pressed={reviews.tab === "due"} onClick={() => reviews.setTab("due")}>
           Vencidas · {reviews.dueCount}
         </Chip>
@@ -16,7 +16,7 @@ export function ReviewsView({ reviews }: { reviews: Reviews }) {
         </Chip>
       </div>
       {reviews.rows.length ? (
-        <div className="stagger">
+        <div className="stagger min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
           {reviews.rows.map((row) => (
             <ListRow
               key={row.id}
@@ -65,7 +65,7 @@ export function ReviewsView({ reviews }: { reviews: Reviews }) {
           )}
         </div>
       )}
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t-[1.5px] border-dashed border-rule pt-3">
+      <div className="mt-3 flex flex-none flex-wrap items-center justify-between gap-2 border-t-[1.5px] border-dashed border-rule pt-3">
         <span className="text-sm text-ink-muted">
           {reviews.offsets.length
             ? `Intervalos depois do primeiro estudo: ${reviews.offsets.map((d) => `${d} ${d === 1 ? "dia" : "dias"}`).join(", ")}`

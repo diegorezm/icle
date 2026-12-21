@@ -13,7 +13,14 @@ export { Field } from "./components/Field";
 export { Icon, type IconName } from "./components/Icon";
 export { IconButton } from "./components/IconButton";
 export { ListRow } from "./components/ListRow";
-export { NavItemContent, navItemClass, TabItemContent, tabItemClass } from "./components/NavItem";
+export {
+  CodexCursor,
+  codexTabClass,
+  NavItemContent,
+  navItemClass,
+  TabItemContent,
+  tabItemClass,
+} from "./components/NavItem";
 export { Notice } from "./components/Notice";
 export { Pennant } from "./components/Pennant";
 export { type Hat, Mascot, type Pose, type Skin } from "./components/Mascot";
