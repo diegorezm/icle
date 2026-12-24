@@ -355,11 +355,6 @@ export function ScheduleBlockDialog({
                     <Icon name="sword" className="size-4" /> Partir agora
                   </span>
                 </Button>
-                {cal.canOpenPomolotl && block.subjectId && (
-                  <Button variant="quiet" onClick={() => cal.openInPomolotl(view)}>
-                    Pomolotl
-                  </Button>
-                )}
                 <Button variant="quiet" onClick={() => cal.moveToTomorrow(block)}>
                   Amanhã
                 </Button>

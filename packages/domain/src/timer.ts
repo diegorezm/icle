@@ -61,50 +61,6 @@ export function formatClock(ms: number): string {
   return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
 }
 
-export type PomolotlContextInput = {
-  subjectName: string;
-  topicName?: string | null;
-  examId: string;
-  subjectId: string;
-  topicId?: string | null;
-  cycleItemId?: string | null;
-};
-
-function sanitizeControlChars(value: string): string {
-  // eslint-disable-next-line no-control-regex
-  return value.replace(/[\r\n\0]/g, " ").trim();
-}
-
-/**
- * Monta `label` (máx. 120 chars) e `meta` (máx. 256 chars) conforme o contrato
- * compartilhado com o Pomolotl.
- */
-export function buildPomolotlContext(input: PomolotlContextInput): {
-  label: string;
-  meta: string;
-} {
-  const rawLabel = input.topicName
-    ? `${input.subjectName} · ${input.topicName}`
-    : input.subjectName;
-  const label = Array.from(sanitizeControlChars(rawLabel)).slice(0, 120).join("");
-
-  const metaParts = [
-    `exam=${sanitizeControlChars(input.examId)}`,
-    `subject=${sanitizeControlChars(input.subjectId)}`,
-  ];
-  if (input.topicId) metaParts.push(`topic=${sanitizeControlChars(input.topicId)}`);
-  if (input.cycleItemId) metaParts.push(`cycle=${sanitizeControlChars(input.cycleItemId)}`);
-  const meta = Array.from(metaParts.join("&")).slice(0, 256).join("");
-
-  return { label, meta };
-}
-
-/** URL `pomolotl://start?label=...&meta=...` com percent-encoding padrão. */
-export function buildPomolotlUrl(input: PomolotlContextInput): string {
-  const { label, meta } = buildPomolotlContext(input);
-  return `pomolotl://start?label=${encodeURIComponent(label)}&meta=${encodeURIComponent(meta)}`;
-}
-
 /** O tempo planejado acabou e ainda não houve aviso. */
 export function shouldNotifyEnd(timer: TimerState, now: number): boolean {
   return Boolean(

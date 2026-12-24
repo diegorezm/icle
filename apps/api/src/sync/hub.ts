@@ -41,11 +41,6 @@ export class UserHub extends DurableObject<Env> {
     return this.broadcast({ type: "version", version });
   }
 
-  /** Avisa os aparelhos conectados que chegou uma conclusão de timer externo. */
-  async notifyTimer(): Promise<number> {
-    return this.broadcast({ type: "timer" });
-  }
-
   private broadcast(notice: SyncNotice): number {
     const sockets = this.ctx.getWebSockets();
     const payload = JSON.stringify(notice);

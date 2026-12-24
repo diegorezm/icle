@@ -2,7 +2,6 @@ import { GAME_STAGES, gameStageStore, useGameStage } from "@global/game/battleSc
 import { useLayout } from "@global/hooks/useLayout";
 import { useScheduleCalendar } from "@global/schedule/useScheduleCalendar";
 import { WeekCalendar } from "@global/schedule/WeekCalendar";
-import { PendingCompletionsCard } from "@global/timer/PendingCompletionsCard";
 import { useTimerState } from "@global/timer/timerStore";
 import {
   BottomSheet,
@@ -222,15 +221,6 @@ export function HomeView({ home }: { home: ReturnType<typeof useHome> }) {
               Pular para cá
             </button>
           )}
-          {home.canOpenPomolotl && currentCard.state !== "boss" && (
-            <button
-              type="button"
-              onClick={() => home.openInPomolotl(currentCard)}
-              className="cursor-pointer text-xs font-bold text-teal-strong underline hover:text-ink"
-            >
-              Pomolotl
-            </button>
-          )}
         </div>
 
         <Button onClick={() => (isActiveTimerCard ? home.resumeStudy() : launchCard(currentCard))}>
@@ -268,8 +258,6 @@ export function HomeView({ home }: { home: ReturnType<typeof useHome> }) {
 
   return (
     <div className={mobile ? "flex flex-col gap-4" : "flex h-full min-h-0 flex-col gap-2.5"}>
-      <PendingCompletionsCard />
-
       {mobile ? (
         <div className="flex flex-col gap-4">
           <div className="flex items-center justify-between gap-2">

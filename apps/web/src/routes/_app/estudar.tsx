@@ -11,7 +11,6 @@ export const Route = createFileRoute("/_app/estudar")({
     tipo?: string;
     minutos?: string;
     data?: string;
-    pendentes?: string;
     agenda?: string;
   } => ({
     bloco: searchText(search.bloco),
@@ -19,7 +18,6 @@ export const Route = createFileRoute("/_app/estudar")({
     tipo: searchText(search.tipo),
     minutos: searchText(search.minutos),
     data: searchText(search.data),
-    pendentes: searchText(search.pendentes),
     agenda: searchText(search.agenda),
   }),
   component: function Estudar() {
@@ -27,7 +25,7 @@ export const Route = createFileRoute("/_app/estudar")({
     // A chave recria a tela quando o ponto de partida muda.
     return (
       <StudyPage
-        key={`${search.bloco}-${search.assunto}-${search.minutos}-${search.data}-${search.pendentes}-${search.agenda}`}
+        key={`${search.bloco}-${search.assunto}-${search.minutos}-${search.data}-${search.agenda}`}
         search={search}
       />
     );

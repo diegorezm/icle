@@ -2,7 +2,6 @@ import {
   addDays,
   addScheduleBlock,
   autoFillWeekSchedule,
-  buildPomolotlUrl,
   clearPastPendingSchedule,
   copyWeekSchedule,
   currentWeekStart,
@@ -36,7 +35,6 @@ import {
 import { useStoreActions } from "@global/store/useStore";
 import { formatDuration, formatShortDate } from "@global/utils/format";
 import { toRoman } from "@icle/ui";
-import { platform } from "@platform/index";
 import { useNavigate } from "@tanstack/react-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 
@@ -463,20 +461,6 @@ export function useScheduleCalendar(initialDate?: string) {
           ...(b.topicId ? { assunto: b.topicId } : {}),
         },
       });
-    },
-    canOpenPomolotl: Boolean(platform.externalTimerLinks),
-    openInPomolotl: (view: CalendarBlockView) => {
-      if (!platform.externalTimerLinks || !examId) return;
-      const b = view.block;
-      const url = buildPomolotlUrl({
-        subjectName: view.label,
-        topicName: view.topicLabel ?? null,
-        examId,
-        subjectId: b.subjectId ?? "",
-        topicId: b.topicId ?? null,
-        cycleItemId: b.cycleItemId ?? null,
-      });
-      platform.openExternalProtocol(url);
     },
   };
 }

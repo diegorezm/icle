@@ -114,8 +114,8 @@ export type PullResponse = {
   hasMore: boolean;
 };
 
-/** Aviso enviado pelo WebSocket quando outro aparelho grava algo ou chega conclusão do timer. */
-export type SyncNotice = { type: "version"; version: number } | { type: "timer" };
+/** Aviso enviado pelo WebSocket quando outro aparelho grava algo. */
+export type SyncNotice = { type: "version"; version: number };
 
 /** Rede. Deve lançar `OfflineError` quando não há conexão. */
 export type Transport = {

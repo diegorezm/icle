@@ -1,6 +1,5 @@
 import { useCelebration } from "@global/celebrations/celebrationStore";
 import { useLayout } from "@global/hooks/useLayout";
-import { PendingCompletionsCard } from "@global/timer/PendingCompletionsCard";
 import { BottomSheet, buttonClass, Mascot, Sheet } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
 import type { Study } from "../hooks/useStudy";
@@ -47,7 +46,6 @@ export function StudyView({ study }: { study: Study }) {
   if (mobile)
     return (
       <div className="flex flex-col gap-3.5">
-        <PendingCompletionsCard />
         {arena}
         <TimerSheet study={study} />
         <BottomSheet open={study.registering} onOpenChange={study.setRegistering} title="Registro">
@@ -58,7 +56,6 @@ export function StudyView({ study }: { study: Study }) {
 
   return (
     <div className="flex h-full min-h-0 flex-col gap-3.5">
-      <PendingCompletionsCard />
       {arena}
       <div className="grid min-h-0 flex-1 gap-3.5 lg:grid-cols-2">
         <TimerSheet study={study} compactDesktop />

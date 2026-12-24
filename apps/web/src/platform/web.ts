@@ -18,16 +18,6 @@ const blockEndApi = (init: RequestInit) =>
 
 export const webPlatform: Platform = {
   native: false,
-  externalTimerLinks: true,
-  openExternalProtocol(url: string) {
-    if (typeof document === "undefined") return;
-    const iframe = document.createElement("iframe");
-    iframe.style.display = "none";
-    iframe.setAttribute("aria-hidden", "true");
-    iframe.src = url;
-    document.body.appendChild(iframe);
-    window.setTimeout(() => iframe.remove(), 2000);
-  },
   syncStorage: async (userId) => (await import("./browserSync")).browserSyncStorage(userId),
   clearSyncStorage: async (userId) => (await import("./browserSync")).clearBrowserSyncStorage(userId),
   preferences: {

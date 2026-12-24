@@ -32,8 +32,6 @@ const granted = async () => (await LocalNotifications.checkPermissions()).displa
 
 export const nativePlatform: Platform = {
   native: true,
-  externalTimerLinks: false,
-  openExternalProtocol() {},
   syncStorage: async (userId) => (await import("./nativeSync")).nativeSyncStorage(userId),
   clearSyncStorage: async (userId) => (await import("./nativeSync")).clearNativeSyncStorage(userId),
   preferences: {

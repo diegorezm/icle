@@ -3,7 +3,6 @@ import {
   addDays,
   type AppData,
   autoFillWeekSchedule,
-  buildPomolotlUrl,
   currentWeekStart,
   cycleState,
   dailyContracts,
@@ -43,7 +42,6 @@ import {
 import { useCollections, useStoreActions } from "@global/store/useStore";
 import { formatDuration, formatShortDate, relativeDay } from "@global/utils/format";
 import { type BlockState, type Hat, type Skin, toRoman } from "@icle/ui";
-import { platform } from "@platform/index";
 import { useLiveQuery } from "@tanstack/react-db";
 import { useNavigate } from "@tanstack/react-router";
 import { useMemo } from "react";
@@ -387,24 +385,11 @@ export function useHome() {
 
   return {
     view,
-    canOpenPomolotl: Boolean(platform.externalTimerLinks),
     start: (cycleItemId: string) => navigate({ to: "/estudar", search: { bloco: cycleItemId } }),
     resumeStudy: () => navigate({ to: "/estudar" }),
     openMockExams: () => navigate({ to: "/simulados" }),
     skipTo: (cycleItemId: string) =>
       view && update((current) => skipToCycleItem(current, view.exam.id, cycleItemId)),
-    openInPomolotl: (card: RoadCard) => {
-      if (!platform.externalTimerLinks || !view || !card.subjectId) return;
-      const url = buildPomolotlUrl({
-        subjectName: card.subject,
-        topicName: card.topic ?? null,
-        examId: view.exam.id,
-        subjectId: card.subjectId,
-        topicId: card.topicId ?? null,
-        cycleItemId: card.cycleItemId ?? null,
-      });
-      platform.openExternalProtocol(url);
-    },
     review: () => navigate({ to: "/revisoes" }),
     autoFillWeek: () =>
       view && update((current) => autoFillWeekSchedule(current, view.exam.id, currentWeekStart(), today())),

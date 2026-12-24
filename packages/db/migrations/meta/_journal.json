@@ -99,6 +99,13 @@
       "when": 1797436193754,
       "tag": "0013_agenda_blocos",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "6",
+      "when": 1798118597184,
+      "tag": "0014_remove_timer_externo",
+      "breakpoints": true
     }
   ]
 }

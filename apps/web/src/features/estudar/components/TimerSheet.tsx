@@ -11,7 +11,6 @@ import { StudySetupPanel } from "./StudySetupPanel";
  */
 export function TimerSheet({ study, compactDesktop = false }: { study: Study; compactDesktop?: boolean }) {
   const [showSetup, setShowSetup] = useState(false);
-  const [sentToPomolotl, setSentToPomolotl] = useState(false);
 
   const title = study.blockNumeral
     ? `Bloco ${toRoman(study.blockNumeral)} · ${study.subject?.name ?? ""}`
@@ -116,21 +115,6 @@ export function TimerSheet({ study, compactDesktop = false }: { study: Study; co
               Registrar
             </Button>
           </div>
-
-          {study.canOpenPomolotl && (
-            <button
-              type="button"
-              onClick={() => {
-                study.openInPomolotl();
-                setSentToPomolotl(true);
-                window.setTimeout(() => setSentToPomolotl(false), 2500);
-              }}
-              className="inline-flex min-h-9 items-center gap-1.5 px-2 text-xs font-extrabold text-teal-strong underline hover:text-ink"
-            >
-              <Icon name="glass" className="size-3.5" />
-              {sentToPomolotl ? "Enviado para o Pomolotl" : "Abrir no Pomolotl"}
-            </button>
-          )}
         </div>
 
         {!compactDesktop && study.started && (
