@@ -5,6 +5,7 @@ import {
   Chip,
   Crest,
   Field,
+  FlourishHeading,
   IconButton,
   ListRow,
   Mascot,
@@ -184,24 +185,50 @@ export function WeekView({ week }: { week: WeekScreen }) {
   );
 
   return (
-    <div className={mobile ? "flex flex-col gap-5" : "flex h-full min-h-0 flex-col gap-5"}>
-      <div className="flex flex-none items-center gap-2" role="tablist" aria-label="Visões da semana">
-        <Chip pressed={tab === "agenda"} onClick={() => setTab("agenda")}>
-          Agenda de blocos
-        </Chip>
-        <Chip pressed={tab === "resumo"} onClick={() => setTab("resumo")}>
-          Resumo e sessões
-        </Chip>
+    <div className={mobile ? "flex flex-col gap-3.5" : "flex h-full min-h-0 flex-col gap-3"}>
+      <div className="flex flex-none flex-wrap items-center justify-between gap-2">
+        <FlourishHeading title={tab === "agenda" ? "Agenda da Semana" : "Resumo da Semana"} as="h1" />
+        <div
+          className="inline-flex rounded-control border-2 border-ink bg-paper-sunken p-0.5 text-xs font-extrabold"
+          role="tablist"
+          aria-label="Visões da semana"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "agenda"}
+            onClick={() => setTab("agenda")}
+            className={clsx(
+              "cursor-pointer rounded-sm px-3 py-1 transition-colors",
+              tab === "agenda" ? "bg-paper-raised text-ink shadow-xs" : "text-ink-muted hover:text-ink",
+            )}
+          >
+            Agenda de blocos
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "resumo"}
+            onClick={() => setTab("resumo")}
+            className={clsx(
+              "cursor-pointer rounded-sm px-3 py-1 transition-colors",
+              tab === "resumo" ? "bg-paper-raised text-ink shadow-xs" : "text-ink-muted hover:text-ink",
+            )}
+          >
+            Resumo e sessões
+          </button>
+        </div>
       </div>
 
       {tab === "agenda" ? (
-        <Sheet
-          title="Agenda da Semana"
-          headingLevel="h1"
-          className={mobile ? "pt-7" : "flex min-h-0 flex-1 flex-col pt-7"}
+        <div
+          className={clsx(
+            "rounded-[12px] border-2 border-ink bg-paper-raised p-3",
+            !mobile && "flex min-h-0 flex-1 flex-col",
+          )}
         >
           <WeekCalendar cal={cal} fillHeight />
-        </Sheet>
+        </div>
       ) : mobile ? (
         <div className="flex flex-col gap-[26px]">
           {summary}

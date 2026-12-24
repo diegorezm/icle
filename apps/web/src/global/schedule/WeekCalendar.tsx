@@ -24,6 +24,8 @@ import {
   type TrayItem,
 } from "./useScheduleCalendar";
 
+const HOUR_ROW_PX = 82;
+
 type DragPayload =
   | { source: "tray"; item: TrayItem }
   | { source: "block"; view: CalendarBlockView };
@@ -113,6 +115,8 @@ function DraggableEvent({
   };
 
   const displayDur = resizingMin ?? (view.done && view.actualMinutes !== undefined ? view.actualMinutes : view.block.durationMinutes);
+  const cardHeight = Math.max(72, Math.round((displayDur / 60) * 76));
+  const hasSubjectAccent = !view.done && view.block.kind === "cycle";
 
   return (
     <div
@@ -132,28 +136,35 @@ function DraggableEvent({
         }
       }}
       title={view.done ? `${view.label} (concluído)` : `${view.label} · arraste para mover ou clique para editar`}
+      style={{
+        minHeight: `${cardHeight}px`,
+        ...(hasSubjectAccent ? { borderLeftColor: subjectBackground(view.subjectIndex) } : {}),
+      }}
       className={clsx(
-        "relative flex min-h-10 cursor-pointer flex-col justify-between rounded-[5px] border-2 px-1.5 py-1 text-left text-[11px] leading-tight shadow-[0_2px_0_color-mix(in_srgb,var(--color-ink)_25%,transparent)] select-none",
+        "group/card relative flex cursor-pointer flex-col justify-between gap-1 rounded-[8px] border-2 px-2.5 py-2 text-left leading-snug shadow-[0_3px_0_color-mix(in_srgb,var(--color-ink)_25%,transparent)] transition hover:-translate-y-px select-none",
+        hasSubjectAccent && "border-l-[5px]",
         !view.done && "touch-none",
         blockSurfaceClass(view),
         isDragging && "opacity-35",
       )}
     >
-      <div className="flex items-center gap-1">
-        {!view.done && view.block.kind === "cycle" && (
-          <span
-            className="size-2 flex-none rounded-full border border-ink"
-            style={{ background: subjectBackground(view.subjectIndex) }}
-          />
-        )}
-        <strong className="truncate font-extrabold">
+      <div className="min-w-0 space-y-0.5">
+        <strong className="line-clamp-2 block text-[12.5px] leading-tight font-extrabold sm:text-[13px]">
           {view.done ? "✓ " : ""}
-          {view.shortLabel}
+          {view.label}
         </strong>
+        {view.topicLabel && (
+          <span className="block truncate text-[11px] font-semibold opacity-80">{view.topicLabel}</span>
+        )}
       </div>
-      <span className="text-[10px] font-bold opacity-80">
-        {view.timeLabel} · {displayDur}m
-      </span>
+
+      <div className="flex items-center justify-between gap-1 text-[11px] font-extrabold opacity-85">
+        <span className="tabular-nums">{view.timeLabel}</span>
+        <span className="rounded-sm bg-ink/10 px-1.5 py-0.5 text-[10.5px] leading-none tabular-nums">
+          {displayDur}m
+        </span>
+      </div>
+
       {!view.done && (
         <span
           aria-label="Arrastar para ajustar duração"
@@ -161,7 +172,7 @@ function DraggableEvent({
           onPointerMove={onResizeMove}
           onPointerUp={onResizeUp}
           onClick={(e) => e.stopPropagation()}
-          className="mt-0.5 block h-1.5 w-full cursor-ns-resize rounded-full bg-ink/20 hover:bg-ink/45"
+          className="mx-auto mt-0.5 block h-1.5 w-10 cursor-ns-resize rounded-full bg-ink/20 opacity-60 transition group-hover/card:opacity-100 hover:bg-ink/50"
         />
       )}
     </div>
@@ -196,7 +207,7 @@ function DropCell({
         if (!blocks.length) onEmptyClick();
       }}
       className={clsx(
-        "group relative flex min-h-[52px] flex-col gap-1 border-r border-b border-dashed border-rule p-1 transition",
+        "group relative flex min-h-[82px] flex-col gap-1.5 border-r border-b border-dashed border-rule p-1.5 transition",
         isToday && "bg-gold/10",
         isOver && "bg-gold/30 ring-2 ring-ink ring-inset",
         !blocks.length && "cursor-pointer hover:bg-card-now/70",
@@ -250,7 +261,7 @@ export function WeekCalendar({
     const el = gridScrollRef.current;
     if (!el) return;
     const rowIndex = Math.max(0, initialScrollHour - CALENDAR_HOURS[0]);
-    el.scrollTop = rowIndex * 52;
+    el.scrollTop = rowIndex * HOUR_ROW_PX;
   }, [initialScrollHour, cal.weekStart, mobile]);
 
   if (!model) return null;
@@ -472,7 +483,7 @@ export function WeekCalendar({
 
               {CALENDAR_HOURS.map((hour) => (
                 <div key={hour} className="contents">
-                  <div className="grid min-h-[52px] place-items-center border-r-2 border-b border-dashed border-ink/30 bg-paper text-[11px] font-extrabold text-ink-muted">
+                  <div className="grid min-h-[82px] place-items-center border-r-2 border-b border-dashed border-ink/30 bg-paper text-xs font-extrabold text-ink-muted">
                     {String(hour).padStart(2, "0")}h
                   </div>
                   {model.days.map((day) => {
