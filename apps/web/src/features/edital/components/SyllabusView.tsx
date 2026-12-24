@@ -1,4 +1,15 @@
-import { BottomSheet, Button, buttonClass, CodexCursor, Crest, Field, IconButton, Mascot, Sheet } from "@icle/ui";
+import {
+  BottomSheet,
+  Button,
+  buttonClass,
+  CodexCursor,
+  Crest,
+  Field,
+  FlourishHeading,
+  IconButton,
+  Mascot,
+  Sheet,
+} from "@icle/ui";
 import { useLayout } from "@global/hooks/useLayout";
 import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
@@ -158,32 +169,35 @@ export function SyllabusView({ syllabus }: { syllabus: Syllabus }) {
   );
 
   return (
-    <div className={mobile ? "flex flex-col gap-5" : "flex h-full min-h-0 flex-col gap-3.5"}>
-      <Sheet title={view.exam.name} headingLevel="h1" className="flex-none">
-        <ExamForm key={view.exam.id} exam={view.exam} syllabus={syllabus} />
-      </Sheet>
+    <div className={mobile ? "flex flex-col gap-4" : "flex h-full min-h-0 flex-col gap-3.5"}>
+      <ExamForm key={view.exam.id} exam={view.exam} syllabus={syllabus} />
       {mobile ? (
         <>
-          <Sheet title="Matérias" tone="gold" ribbonSize="sm" className="pt-[26px]">
+          <div className="rounded-[12px] border-[2.5px] border-ink bg-paper-raised p-3.5">
+            <FlourishHeading title="Matérias" as="h2" className="mb-2.5" />
             {list}
-          </Sheet>
+          </div>
           <BottomSheet open={open && Boolean(view.current)} onOpenChange={setOpen} title={view.current?.name ?? "Matéria"}>
             {view.current && <SubjectPanel key={view.current.id} view={view} syllabus={syllabus} />}
           </BottomSheet>
         </>
       ) : (
         <div className="grid min-h-0 flex-1 grid-cols-[310px_minmax(0,1fr)] gap-4">
-          <Sheet title="Matérias" tone="gold" ribbonSize="sm" className="flex h-full min-h-0 flex-col pt-[26px]">
+          <section className="flex h-full min-h-0 flex-col rounded-[12px] border-[2.5px] border-ink bg-paper-raised p-3.5">
+            <FlourishHeading title="Matérias" as="h2" className="mb-2 flex-none" />
             {list}
-          </Sheet>
+          </section>
           {view.current ? (
-            <Sheet title={view.current.name} className="flex h-full min-h-0 flex-col">
+            <section className="flex h-full min-h-0 flex-col rounded-[12px] border-[2.5px] border-ink bg-paper-raised p-4">
+              <FlourishHeading title={view.current.name} as="h2" className="mb-3 flex-none" />
               <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
                 <SubjectPanel key={view.current.id} view={view} syllabus={syllabus} />
               </div>
-            </Sheet>
+            </section>
           ) : (
-            <Sheet>Acrescente a primeira matéria à esquerda.</Sheet>
+            <section className="grid place-items-center rounded-[12px] border-[2.5px] border-ink bg-paper-raised p-6 text-sm text-ink-muted">
+              Acrescente a primeira matéria à esquerda.
+            </section>
           )}
         </div>
       )}

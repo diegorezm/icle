@@ -10,6 +10,8 @@ import {
   removeTopicTree,
   renameTopic,
   sessionsAffected,
+  startExam,
+  type StartExamInput,
   studiedTopicIds,
   subjectsInOrder,
   subjectWeight,
@@ -134,6 +136,10 @@ export function useSyllabus() {
       if (pending.kind === "topic") update((d) => removeTopicTree(d, pending.id));
       setPending(null);
       if (pending.kind === "exam") await navigate({ to: "/" });
+    },
+    createExam: (input: StartExamInput) => {
+      update((d) => startExam(d, input));
+      setSelectedId(null);
     },
     newExam: () => navigate({ to: "/comecar" }),
   };
