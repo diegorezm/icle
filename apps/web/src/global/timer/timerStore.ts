@@ -47,6 +47,7 @@ export const timerStore = {
   set(next: TimerState | null) {
     syncTimerSideEffects(current, next);
     current = next;
+    if (next?.runningSince) clockNow = Math.max(clockNow, next.runningSince);
     if (next) platform.preferences.set(KEY, JSON.stringify(next));
     else platform.preferences.remove(KEY);
     for (const listener of listeners) listener();

@@ -2,11 +2,14 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { createRouter, RouterProvider } from "@tanstack/react-router";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
+import { initMenuTheme } from "@global/game/menuTheme";
 import { loadSessionToken } from "@global/http";
 import { queryClient } from "@global/query";
 import { platform } from "@platform/index";
 import { routeTree } from "./routeTree.gen";
 import "./styles.css";
+
+initMenuTheme();
 
 const router = createRouter({
   routeTree,

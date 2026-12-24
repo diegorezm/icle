@@ -42,6 +42,7 @@ function LiveTimerPill({ compact = false }: { compact?: boolean }) {
   return (
     <Link
       to="/estudar"
+      title="Fechar menu e voltar para a tela de estudo"
       className={clsx(
         "inline-flex min-h-9 items-center gap-1.5 rounded-control border-2 border-ink px-2.5 py-1 text-xs font-extrabold no-underline shadow-[0_2px_0_var(--color-wood-dark)] transition hover:brightness-105",
         running ? "bg-rose-strong text-paper-raised" : "bg-paper-raised text-ink",
@@ -52,6 +53,16 @@ function LiveTimerPill({ compact = false }: { compact?: boolean }) {
       <span className="tabular-nums">{clock}</span>
       {!compact && timer.subjectName && (
         <span className="hidden max-w-[120px] truncate opacity-90 xl:inline">· {timer.subjectName}</span>
+      )}
+      {!compact && (
+        <span
+          className={clsx(
+            "ml-0.5 rounded-sm px-1.5 py-0.5 text-[10px] leading-none font-black uppercase",
+            running ? "bg-ink/25 text-paper-raised" : "bg-ink/10 text-ink",
+          )}
+        >
+          Voltar ▶
+        </span>
       )}
     </Link>
   );
@@ -166,46 +177,35 @@ function CampaignSwitcher({ view, mobile }: { view: PlayerView; mobile?: boolean
 }
 
 /**
- * Viga da Guilda (desktop): HUD global enxuto acima do Códice.
- * Logo + Seletor de Campanha à esquerda; Cronômetro vivo + Semana + Revisões + Jogador à direita.
+ * Viga da Guilda (desktop): HUD global enxuto acima do Menu RPG.
+ * Esquerda: Logo + Campanha; Centro: Voltar ao jogo (quando ativo); Direita: Horas da semana + Personagem/Nível.
  */
 export function DesktopBeam({ view, onOpenProfile }: { view: PlayerView; onOpenProfile: () => void }) {
   return (
-    <header className="sticky top-0 z-30 border-b-[3px] border-wood-dark bg-wood shadow-[0_4px_0_color-mix(in_srgb,var(--color-ink)_25%,transparent)]">
-      <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-3 px-5 py-1.5">
-        <div className="flex min-w-0 items-center gap-3">
+    <header className="relative z-30 border-b-[2.5px] border-ink/70 bg-wood/92 backdrop-blur-[2px] shadow-[0_3px_0_rgba(0,0,0,0.3)]">
+      <div className="mx-auto grid max-w-[1260px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-1.5 sm:px-5">
+        <div className="flex min-w-0 items-center justify-start gap-3">
           <BrandLogo />
           <CampaignSwitcher view={view} />
         </div>
 
-        <div className="flex flex-none items-center gap-2">
+        <div className="flex items-center justify-center">
           <LiveTimerPill />
+        </div>
 
+        <div className="flex flex-none items-center justify-end gap-2">
           {view.week && (
             <Link
               to="/semana"
-              className="hidden min-h-9 items-center gap-1.5 rounded-control border-2 border-ink bg-wood-dark px-2.5 py-1 text-xs font-extrabold text-paper-raised no-underline transition hover:brightness-110 lg:inline-flex"
-              title="Meta da semana"
+              className="hidden min-h-9 items-center gap-1.5 rounded-control border-2 border-ink bg-paper-raised px-2.5 py-1 text-xs font-extrabold text-ink no-underline transition hover:bg-card-now md:inline-flex"
+              title="Horas estudadas na semana"
             >
-              <Icon name="glass" className="size-3.5 text-gold" />
+              <Icon name="glass" className="size-3.5 text-teal-strong" />
               <span>
                 <CountUp value={view.week.minutes} format={formatDuration} />
                 {view.week.targetMinutes > 0 && (
-                  <span className="opacity-80"> / {formatDuration(view.week.targetMinutes)}</span>
+                  <span className="text-ink-muted"> / {formatDuration(view.week.targetMinutes)}</span>
                 )}
-              </span>
-            </Link>
-          )}
-
-          {view.dueReviews > 0 && (
-            <Link
-              to="/revisoes"
-              className="hidden min-h-9 items-center gap-1.5 rounded-control border-2 border-ink bg-rose-strong px-2.5 py-1 text-xs font-extrabold text-paper-raised no-underline shadow-[0_2px_0_var(--color-wood-dark)] transition hover:brightness-105 md:inline-flex"
-              title="Revisões pendentes hoje"
-            >
-              <Icon name="scroll" className="size-3.5" />
-              <span>
-                {view.dueReviews} {view.dueReviews === 1 ? "rev." : "revs."}
               </span>
             </Link>
           )}
@@ -214,7 +214,7 @@ export function DesktopBeam({ view, onOpenProfile }: { view: PlayerView; onOpenP
             type="button"
             onClick={onOpenProfile}
             aria-label="Abrir sua ficha do aventureiro"
-            className="inline-flex min-h-9 items-center gap-2 rounded-control border-2 border-ink bg-gold px-2.5 py-0.5 text-xs font-extrabold text-ink shadow-[0_2px_0_var(--color-wood-dark)] transition hover:brightness-105"
+            className="inline-flex min-h-9 cursor-pointer items-center gap-2 rounded-control border-2 border-ink bg-gold px-2.5 py-0.5 text-xs font-extrabold text-ink shadow-[0_2px_0_rgba(0,0,0,0.35)] transition hover:brightness-105"
           >
             <Portrait size="sm" skin={view.player.skin} hat={view.player.hat} alt="" className="!size-6" />
             <span>

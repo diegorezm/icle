@@ -18,6 +18,7 @@ export type CodexTabId = "jogar" | "jornada" | "atributos" | "mochila" | "guilda
 export type NavEntry = {
   to: NavPath;
   label: string;
+  shortLabel?: string;
   icon: IconName;
   /** Exibida só quando a campanha ativa usa simulados. */
   requiresMockExams?: boolean;
@@ -29,6 +30,8 @@ export type CodexTab = {
   icon: IconName;
   /** Destino padrão ao tocar na aba. */
   to: NavPath;
+  /** Quando true, não renderiza sub-navegação lateral/superior (ex.: Jogar entra no jogo via Partir). */
+  hideSubNav?: boolean;
   /** Sub-telas agrupadas nesta aba do Códice. */
   entries: NavEntry[];
 };
@@ -40,6 +43,7 @@ export const CODEX_TABS: readonly CodexTab[] = [
     label: "Jogar",
     icon: "sword",
     to: "/",
+    hideSubNav: true,
     entries: [
       { to: "/", label: "Estrada & Missão", icon: "castle" },
       { to: "/estudar", label: "Batalha (Estudar)", icon: "sword" },
@@ -51,9 +55,9 @@ export const CODEX_TABS: readonly CodexTab[] = [
     icon: "map",
     to: "/semana",
     entries: [
-      { to: "/semana", label: "Agenda da Semana", icon: "glass" },
-      { to: "/jornada", label: "Ciclo da Volta", icon: "map" },
-      { to: "/revisoes", label: "Revisões", icon: "scroll" },
+      { to: "/semana", label: "Agenda da Semana", shortLabel: "Agenda", icon: "glass" },
+      { to: "/jornada", label: "Ciclo da Volta", shortLabel: "Ciclo", icon: "map" },
+      { to: "/revisoes", label: "Revisões", shortLabel: "Revisões", icon: "scroll" },
     ],
   },
   {
@@ -76,10 +80,10 @@ export const CODEX_TABS: readonly CodexTab[] = [
     icon: "castle",
     to: "/oraculo",
     entries: [
-      { to: "/oraculo", label: "Oráculo", icon: "orb" },
-      { to: "/simulados", label: "Simulados", icon: "skull", requiresMockExams: true },
-      { to: "/desempenho", label: "Desempenho", icon: "chart" },
-      { to: "/conta", label: "Conta", icon: "exit" },
+      { to: "/oraculo", label: "Oráculo", shortLabel: "Oráculo", icon: "orb" },
+      { to: "/simulados", label: "Simulados", shortLabel: "Simulados", icon: "skull", requiresMockExams: true },
+      { to: "/desempenho", label: "Desempenho", shortLabel: "Evolução", icon: "chart" },
+      { to: "/conta", label: "Conta", shortLabel: "Conta", icon: "exit" },
     ],
   },
 ] as const;
@@ -97,5 +101,6 @@ export function codexTabForPath(pathname: string): CodexTab {
 }
 
 export function visibleSubEntries(tab: CodexTab, showMockExams: boolean): NavEntry[] {
+  if (tab.hideSubNav) return [];
   return tab.entries.filter((entry) => !entry.requiresMockExams || showMockExams);
 }

@@ -1,81 +1,221 @@
-import { elapsedMs, formatClock } from "@icle/domain";
-import { codexTabClass, Icon, type IconName } from "@icle/ui";
-import { Link, useRouterState } from "@tanstack/react-router";
+import { type CodexTabColor, codexTabClass, Icon } from "@icle/ui";
+import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import clsx from "clsx";
-import type { PlayerView } from "../hooks/usePlayer";
-import { useNow, useTimerState } from "../timer/timerStore";
-import { formatDuration, formatNumber } from "../utils/format";
-import { CODEX_TABS, codexTabForPath, isActive, visibleSubEntries } from "./navEntries";
+import { useEffect } from "react";
+import { useTimerState } from "../timer/timerStore";
+import { CODEX_TABS, type CodexTabId, codexTabForPath, isActive, visibleSubEntries } from "./navEntries";
+
+const TAB_COLOR: Record<CodexTabId, CodexTabColor> = {
+  jogar: "tab1",
+  jornada: "tab2",
+  atributos: "tab3",
+  mochila: "tab4",
+  guilda: "tab5",
+};
 
 function usePathname() {
   return useRouterState({ select: (state) => state.location.pathname });
 }
 
-/** Cinco abas trapezoidais do Códice no desktop, encaixadas na folha principal. */
+/** Cinco abas coloridas do Menu RPG no topo do Códice com atalhos de teclado [Q] e [E]. */
 export function CodexTabs({ dueReviews }: { dueReviews: number }) {
   const pathname = usePathname();
+  const navigate = useNavigate();
   const activeTab = codexTabForPath(pathname);
   const timer = useTimerState();
   const running = Boolean(timer?.runningSince);
 
-  return (
-    <nav aria-label="Abas do Códice" className="grid grid-cols-5 gap-1.5 px-2">
-      {CODEX_TABS.map((tab) => {
-        const active = activeTab.id === tab.id;
-        const isPlay = tab.id === "jogar";
-        const variant = isPlay ? (running ? "live" : "play") : "default";
-        const badge = tab.id === "jornada" && dueReviews > 0 ? dueReviews : 0;
-        const target = isPlay && timer ? "/estudar" : tab.to;
+  const stepTab = (dir: -1 | 1) => {
+    const idx = CODEX_TABS.findIndex((t) => t.id === activeTab.id);
+    const next = CODEX_TABS[(idx + dir + CODEX_TABS.length) % CODEX_TABS.length];
+    void navigate({ to: next.to });
+  };
 
-        return (
-          <Link
-            key={tab.id}
-            to={target}
-            aria-current={active ? "page" : undefined}
-            className={codexTabClass(active, variant)}
-          >
-            <Icon name={tab.icon} className="size-4" />
-            <span className="truncate">{isPlay && running ? "Estudando" : tab.label}</span>
-            {badge > 0 && (
-              <span className="rounded-sm bg-rose-strong px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-paper-raised">
-                {badge}
-              </span>
-            )}
-          </Link>
-        );
-      })}
-    </nav>
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target as HTMLElement | null;
+      if (target && ["INPUT", "TEXTAREA", "SELECT", "BUTTON", "A"].includes(target.tagName)) return;
+      if (document.querySelector('[role="dialog"]')) return;
+      if (event.key === "q" || event.key === "Q") {
+        event.preventDefault();
+        stepTab(-1);
+      } else if (event.key === "e" || event.key === "E") {
+        event.preventDefault();
+        stepTab(1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  return (
+    <div className="relative z-20 -mb-[2.5px] flex items-end gap-1.5 px-3">
+      <button
+        type="button"
+        onClick={() => stepTab(-1)}
+        title="Aba anterior (Q)"
+        aria-label="Aba anterior"
+        className="mb-1.5 hidden size-7 flex-none cursor-pointer items-center justify-center rounded-sm border-2 border-paper-raised bg-ink text-xs font-extrabold text-paper-raised shadow transition active:scale-90 lg:inline-flex"
+      >
+        Q
+      </button>
+
+      <nav aria-label="Abas do Códice" className="grid flex-1 grid-cols-5 gap-1.5">
+        {CODEX_TABS.map((tab) => {
+          const active = activeTab.id === tab.id;
+          const isPlay = tab.id === "jogar";
+          const variant = isPlay ? "play" : "default";
+          const badge = tab.id === "jornada" && dueReviews > 0 ? dueReviews : 0;
+
+          return (
+            <Link
+              key={tab.id}
+              to={tab.to}
+              aria-current={active ? "page" : undefined}
+              className={codexTabClass(active, variant, TAB_COLOR[tab.id])}
+            >
+              <Icon name={tab.icon} className="size-4" />
+              <span className="truncate">{tab.label}</span>
+              {isPlay && running && (
+                <span
+                  aria-label="Cronômetro ativo"
+                  className="size-2 flex-none rounded-full border border-ink bg-rose-strong"
+                />
+              )}
+              {badge > 0 && (
+                <span className="rounded-pill border border-ink bg-rose-strong px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-paper-raised">
+                  {badge}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <button
+        type="button"
+        onClick={() => stepTab(1)}
+        title="Próxima aba (E)"
+        aria-label="Próxima aba"
+        className="mb-1.5 hidden size-7 flex-none cursor-pointer items-center justify-center rounded-sm border-2 border-paper-raised bg-ink text-xs font-extrabold text-paper-raised shadow transition active:scale-90 lg:inline-flex"
+      >
+        E
+      </button>
+    </div>
   );
 }
 
-/** Barra contextual de sub-telas no topo do Códice (só aparece quando a aba tem > 1 rota). */
+/** Curva côncava que funde a borda de 3px da página na borda lateral da sub-aba ativa. */
+function SubTabFillet({ side }: { side: "left" | "right" }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="9"
+      height="10"
+      viewBox="0 -1 9 10"
+      className={clsx(
+        "pointer-events-none absolute -top-[1px]",
+        side === "left" ? "-left-[9px]" : "-right-[9px] -scale-x-100",
+      )}
+    >
+      <path
+        d="M 0,-1 L 9,-1 L 9,9 L 7.5,9 L 7.5,7.5 A 6,6 0 0 0 1.5,1.5 L 0,1.5 Z"
+        fill="var(--color-paper)"
+      />
+      <path
+        d="M 0,1.5 L 1.5,1.5 A 6,6 0 0 1 7.5,7.5 L 7.5,9"
+        fill="none"
+        stroke="var(--color-ink)"
+        strokeWidth="3"
+      />
+    </svg>
+  );
+}
+
+/**
+ * Sub-navegação contextual das abas com múltiplas telas (`Jornada` e `Guilda`):
+ * - `bottom` (desktop): abas invertidas acopladas na borda inferior do Menu RPG (zero deslocamento lateral).
+ * - `strip` (celular): trilha única compacta logo abaixo da viga superior.
+ */
 export function CodexSubNav({
   dueReviews,
   showMockExams,
+  variant = "strip",
 }: {
   dueReviews: number;
   showMockExams: boolean;
+  variant?: "bottom" | "strip";
 }) {
   const pathname = usePathname();
-  const timer = useTimerState();
-  const now = useNow(Boolean(timer?.runningSince));
   if (pathname === "/comecar") return null;
 
   const activeTab = codexTabForPath(pathname);
   const entries = visibleSubEntries(activeTab, showMockExams);
   if (entries.length <= 1) return null;
 
-  const liveClock = timer ? formatClock(elapsedMs(timer, now)) : null;
+  if (variant === "bottom") {
+    return (
+      <nav
+        aria-label={`Seções de ${activeTab.label}`}
+        className="relative -mt-[3px] flex flex-none items-start justify-center gap-3 px-6"
+      >
+        {entries.map((entry) => {
+          const active = isActive(pathname, entry.to);
+          const count = entry.to === "/revisoes" && dueReviews > 0 ? dueReviews : 0;
+
+          return (
+            <Link
+              key={entry.to}
+              to={entry.to}
+              aria-current={active ? "page" : undefined}
+              className={clsx(
+                "relative inline-flex min-h-10 items-center justify-center gap-1.5 rounded-b-[12px] border-[3px] border-t-0 border-ink px-4 text-xs font-extrabold tracking-wide uppercase no-underline transition-transform",
+                active
+                  ? "codex-subtab-paper z-20 pt-2 pb-2.5 text-ink"
+                  : "codex-subtab-recessed z-0 -mt-[1px] pt-2.5 pb-2 text-ink-muted hover:translate-y-[2px] hover:text-ink",
+              )}
+            >
+              {active && (
+                <>
+                  {/* Ponte superior de 3px para vedar a costura com a página em qualquer zoom */}
+                  <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-[2px] h-[3px] bg-paper" />
+                  <SubTabFillet side="left" />
+                  <SubTabFillet side="right" />
+                </>
+              )}
+
+              {/* Moldura interna pontilhada de papel cartão */}
+              <span
+                aria-hidden="true"
+                className={clsx(
+                  "pointer-events-none absolute inset-x-[4px] top-0 bottom-[5px] rounded-b-[7px] border-[1.5px] border-t-0 border-dashed",
+                  active ? "border-rule/85" : "border-rule/50",
+                )}
+              />
+
+              <Icon name={entry.icon} className="relative z-10 size-4 flex-none" />
+              <span className="relative z-10 truncate">{entry.shortLabel ?? entry.label}</span>
+              {count > 0 && (
+                <span className="relative z-10 rounded-pill border border-ink bg-rose-strong px-1.5 py-0.5 text-[10px] leading-none font-extrabold text-paper-raised">
+                  {count}
+                </span>
+              )}
+            </Link>
+          );
+        })}
+      </nav>
+    );
+  }
 
   return (
     <nav
       aria-label={`Seções de ${activeTab.label}`}
-      className="flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none]"
+      className="inline-flex w-full items-center gap-1 rounded-control border-2 border-ink bg-paper-sunken p-1"
     >
       {entries.map((entry) => {
         const active = isActive(pathname, entry.to);
         const count = entry.to === "/revisoes" && dueReviews > 0 ? dueReviews : 0;
-        const isStudy = entry.to === "/estudar";
 
         return (
           <Link
@@ -83,31 +223,14 @@ export function CodexSubNav({
             to={entry.to}
             aria-current={active ? "page" : undefined}
             className={clsx(
-              "inline-flex min-h-10 flex-none items-center gap-1.5 rounded-control border-2 px-3 py-1 text-xs font-extrabold whitespace-nowrap no-underline transition",
-              active
-                ? "border-ink bg-maroon text-paper-raised shadow-[0_2px_0_var(--color-ink)]"
-                : "border-ink/35 bg-paper-raised text-ink hover:border-ink hover:bg-card-now",
+              "inline-flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-sm px-2 py-1 text-xs font-extrabold whitespace-nowrap no-underline transition",
+              active ? "bg-paper-raised text-ink shadow-xs" : "text-ink-muted hover:text-ink",
             )}
           >
-            <Icon name={entry.icon} className="size-4" />
-            <span>{entry.label}</span>
-            {isStudy && liveClock && (
-              <span
-                className={clsx(
-                  "rounded-sm px-1.5 py-0.5 text-[10px] leading-none tabular-nums",
-                  active ? "bg-gold text-ink" : "bg-rose-strong text-paper-raised",
-                )}
-              >
-                {liveClock}
-              </span>
-            )}
+            <Icon name={entry.icon} className="size-3.5 flex-none" />
+            <span className="truncate">{entry.shortLabel ?? entry.label}</span>
             {count > 0 && (
-              <span
-                className={clsx(
-                  "rounded-sm px-1.5 py-0.5 text-[10px] leading-none",
-                  active ? "bg-gold text-ink" : "bg-rose-strong text-paper-raised",
-                )}
-              >
+              <span className="rounded-pill bg-rose-strong px-1.5 py-0.5 text-[10px] leading-none text-paper-raised">
                 {count}
               </span>
             )}
@@ -116,123 +239,6 @@ export function CodexSubNav({
       })}
     </nav>
   );
-}
-
-/** Caixa inferior de narração do Escriba (estilo Dragon Quest VIII), com dados reais da tela ativa. */
-export function CodexDialogue({ view, className }: { view: PlayerView; className?: string }) {
-  const pathname = usePathname();
-  const timer = useTimerState();
-  if (pathname === "/comecar") return null;
-
-  const { iconName, text } = buildDialogue(pathname, view, Boolean(timer?.runningSince));
-
-  return (
-    <aside
-      aria-label="Nota da guilda"
-      className={clsx(
-        "flex items-center gap-3 rounded-control border-2 border-ink bg-paper-sunken px-3 py-2 shadow-[inset_0_2px_0_color-mix(in_srgb,var(--color-ink)_12%,transparent)]",
-        className,
-      )}
-    >
-      <span className="hidden size-8 flex-none place-items-center rounded-full border-2 border-ink bg-paper-raised text-maroon sm:grid">
-        <Icon name={iconName} className="size-4" />
-      </span>
-      <p className="truncate text-xs leading-snug font-bold text-ink sm:text-[13px]" title={text}>
-        {text}
-      </p>
-    </aside>
-  );
-}
-
-function buildDialogue(
-  pathname: string,
-  view: PlayerView,
-  timerRunning: boolean,
-): { iconName: IconName; text: string } {
-  const xpLeft = Math.max(0, view.player.nextLevelAt - view.player.xp);
-  if (timerRunning && pathname !== "/estudar") {
-    return {
-      iconName: "sword",
-      text: "Cronômetro rodando em segundo plano. Toque no relógio da viga ou na aba Estudando para voltar à batalha.",
-    };
-  }
-  if (isActive(pathname, "/estudar")) {
-    return {
-      iconName: "sword",
-      text: timerRunning
-        ? "Foco ativo: seu axolote avança em silêncio. Use Espaço para pausar ou R para registrar ao terminar."
-        : "Escolha o bloco ou assunto e toque em Começar. Se usar Pomolotl, a sessão volta pronta para confirmar aqui.",
-    };
-  }
-  if (isActive(pathname, "/revisoes")) {
-    return {
-      iconName: "scroll",
-      text:
-        view.dueReviews > 0
-          ? `Você tem ${view.dueReviews} ${view.dueReviews === 1 ? "revisão vencida" : "revisões vencidas"} hoje. Cada revisão concluída consolida a memória e rende XP.`
-          : "Fila de revisões em dia. Novas revisões nascem automaticamente no primeiro estudo de cada assunto.",
-    };
-  }
-  if (isActive(pathname, "/semana")) {
-    const done = view.week ? formatDuration(view.week.minutes) : "0m";
-    const target = view.week?.targetMinutes ? formatDuration(view.week.targetMinutes) : "";
-    return {
-      iconName: "glass",
-      text: target
-        ? `Semana atual: ${done} de ${target}. Arraste blocos da fila para os dias ou mova sem culpa quando a rotina mudar.`
-        : "Organize seus blocos na agenda semanal. Faltou um dia? A jornada espera exatamente onde você parou.",
-    };
-  }
-  if (isActive(pathname, "/jornada")) {
-    return {
-      iconName: "map",
-      text: "O ciclo é a fonte única de o que estudar agora. Cada volta completa soma a sua meta semanal.",
-    };
-  }
-  if (isActive(pathname, "/materias") || isActive(pathname, "/edital")) {
-    return {
-      iconName: "book",
-      text: view.exam
-        ? `${view.exam.name}: ${view.examCoverage}% dos assuntos já estudados. Escolha um atributo à esquerda para ver seus assuntos.`
-        : "Monte sua campanha para organizar matérias, pesos e assuntos.",
-    };
-  }
-  if (isActive(pathname, "/conquistas")) {
-    return {
-      iconName: "bag",
-      text: `Patente ${view.player.rank} (nível ${view.player.level}). Faltam ${formatNumber(xpLeft)} XP para o nível ${view.player.level + 1}.`,
-    };
-  }
-  if (isActive(pathname, "/oraculo")) {
-    return {
-      iconName: "orb",
-      text: "O Oráculo sugere ajustes de agenda, matérias e revisões — nada é aplicado sem a sua confirmação.",
-    };
-  }
-  if (isActive(pathname, "/simulados")) {
-    return {
-      iconName: "skull",
-      text: "Cada volta termina num Chefe de Simulado. Registrar provas completas mostra sua evolução por matéria.",
-    };
-  }
-  if (isActive(pathname, "/desempenho")) {
-    return {
-      iconName: "chart",
-      text: `Aproveitamento calculado nas últimas 6 semanas. Ofensiva atual: ${view.streak} ${view.streak === 1 ? "semana" : "semanas"}.`,
-    };
-  }
-  if (isActive(pathname, "/conta")) {
-    return {
-      iconName: "exit",
-      text: "Gerencie seu perfil, tokens do Pomolotl, notificações e backup completo em JSON.",
-    };
-  }
-  return {
-    iconName: "castle",
-    text: view.exam
-      ? `${view.exam.name} · ${view.examCoverage}% concluído. ${view.dueReviews > 0 ? `Você tem ${view.dueReviews} ${view.dueReviews === 1 ? "revisão pendente" : "revisões pendentes"} hoje.` : "Toque em Partir no próximo bloco para continuar sua volta."}`
-      : "Bem-vindo à guilda! Crie sua primeira campanha para começar a jornada.",
-  };
 }
 
 /** Barra inferior do celular: os mesmos 5 pilares do Códice, com Jogar elevado ao centro e zero "Mais". */
@@ -254,13 +260,12 @@ export function CodexDock({ dueReviews }: { dueReviews: number }) {
         const active = activeTab.id === tab.id;
         const isPlay = tab.id === "jogar";
         const badge = tab.id === "jornada" && dueReviews > 0 ? dueReviews : 0;
-        const target = isPlay && timer ? "/estudar" : tab.to;
 
         if (isPlay) {
           return (
             <Link
               key={tab.id}
-              to={target}
+              to={tab.to}
               aria-current={active ? "page" : undefined}
               className={clsx(
                 "-mt-3.5 grid min-h-11 justify-items-center gap-px rounded-control border-2 border-ink py-1 text-[11px] font-extrabold text-paper-raised no-underline shadow-press",
@@ -268,7 +273,7 @@ export function CodexDock({ dueReviews }: { dueReviews: number }) {
               )}
             >
               <Icon name={tab.icon} className="size-5" />
-              <span>{running ? "Foco" : tab.label}</span>
+              <span>{tab.label}</span>
             </Link>
           );
         }
@@ -276,7 +281,7 @@ export function CodexDock({ dueReviews }: { dueReviews: number }) {
         return (
           <Link
             key={tab.id}
-            to={target}
+            to={tab.to}
             aria-current={active ? "page" : undefined}
             aria-label={badge > 0 ? `${tab.label} (${badge} revisões)` : undefined}
             className={clsx(
