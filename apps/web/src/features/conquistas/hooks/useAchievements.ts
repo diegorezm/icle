@@ -1,13 +1,16 @@
 import { achievements, chooseSkin, playerProfile, type SkinId, SKINS } from "@icle/domain";
-import { BATTLE_SCENES, type BattleSceneId, battleSceneStore, useBattleScene } from "@global/game/battleScene";
+import { GAME_STAGES, gameStageStore, useGameStage } from "@global/game/battleScene";
+import { MENU_THEMES, menuThemeStore, useMenuTheme } from "@global/game/menuTheme";
 import { useStoreActions, useStudyData } from "@global/store/useStore";
+import type { GameStageId, MenuThemeId } from "@icle/ui";
 import { useMemo } from "react";
 
-/** Mochila do aventureiro (skins, chapéus, cenários de batalha) e mural de conquistas. */
+/** Mochila & Loja do aventureiro: temas do menu, fases/terrenos, skins, chapéus e conquistas. */
 export function useAchievements() {
   const data = useStudyData();
   const { update } = useStoreActions();
-  const scene = useBattleScene();
+  const stage = useGameStage();
+  const theme = useMenuTheme();
 
   const view = useMemo(() => {
     const list = achievements(data);
@@ -33,15 +36,18 @@ export function useAchievements() {
         from: s.from,
         unlocked: player.skins.includes(s.id),
       })),
-      scene,
-      scenes: BATTLE_SCENES,
+      stage,
+      stages: GAME_STAGES,
+      theme,
+      themes: MENU_THEMES,
     };
-  }, [data, scene]);
+  }, [data, stage, theme]);
 
   return {
     view,
     choose: (skin: SkinId) => update((d) => chooseSkin(d, skin)),
-    chooseScene: (next: BattleSceneId) => battleSceneStore.set(next),
+    chooseStage: (next: GameStageId) => gameStageStore.set(next),
+    chooseTheme: (next: MenuThemeId) => menuThemeStore.set(next),
   };
 }
 

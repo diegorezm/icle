@@ -1,42 +1,25 @@
-import type { BattleSceneId } from "@global/game/battleScene";
 import { formatNumber } from "@global/utils/format";
-import { Art, Button, Chip, type Hat, Icon, type IconName, Mascot, Ribbon, Sheet, type Skin, XpBar } from "@icle/ui";
+import {
+  Art,
+  Button,
+  Chip,
+  FlourishHeading,
+  type GameStageId,
+  type Hat,
+  Mascot,
+  type MenuThemeId,
+  PixelWorldCanvas,
+  Ribbon,
+  RpgPointer,
+  type Skin,
+  StageIcon,
+  XpBar,
+} from "@icle/ui";
 import clsx from "clsx";
 import { useState } from "react";
 import type { AchievementsScreen } from "../hooks/useAchievements";
 
-type BagSlot =
-  | {
-      id: string;
-      kind: "skin";
-      skin: Skin;
-      name: string;
-      tag: string;
-      description: string;
-      unlocked: boolean;
-      equipped: boolean;
-    }
-  | {
-      id: string;
-      kind: "hat";
-      hat: Hat;
-      name: string;
-      tag: string;
-      description: string;
-      unlocked: boolean;
-      equipped: boolean;
-    }
-  | {
-      id: string;
-      kind: "scene";
-      sceneId: BattleSceneId | "chuva" | "oraculo";
-      icon: IconName;
-      name: string;
-      tag: string;
-      description: string;
-      unlocked: boolean;
-      equipped: boolean;
-    };
+type BagPanel = "temas" | "fases" | "axolote" | "conquistas";
 
 const HATS: { id: Hat; name: string; tag: string; description: string }[] = [
   {
@@ -60,206 +43,197 @@ const HATS: { id: Hat; name: string; tag: string; description: string }[] = [
 ];
 
 /**
- * Mochila estilo Códice (cabe inteira em uma tela no desktop): ficha do Axolote fixa à esquerda
- * e painel à direita alternando entre Equipamentos (grid DQ8) e Mural de Conquistas com scroll próprio.
+ * Mochila & Personalização: permite trocar ao vivo os 4 Temas do Menu, as 4 Fases/Terrenos
+ * do Modo Jogo, Skins/Chapéus do Axolote e consultar o Mural de Conquistas.
  */
 export function AchievementsView({ screen }: { screen: AchievementsScreen }) {
   const { view } = screen;
-  const [selectedId, setSelectedId] = useState<string>(`skin-${view.skin}`);
-  const [panel, setPanel] = useState<"equipamentos" | "conquistas">("equipamentos");
+  const [panel, setPanel] = useState<BagPanel>("temas");
+  const [previewStage, setPreviewStage] = useState<GameStageId>(view.stage);
+  const [previewSkin, setPreviewSkin] = useState<Skin>(view.skin);
+  const [previewTheme, setPreviewTheme] = useState<MenuThemeId>(view.theme);
 
-  const slots: BagSlot[] = [
-    ...view.skins.map((s) => ({
-      id: `skin-${s.id}`,
-      kind: "skin" as const,
-      skin: s.id,
-      name: `Axolote ${s.name}`,
-      tag: s.unlocked ? "Aparência" : `Nível ${s.from}`,
-      description: s.unlocked
-        ? `Aparência ${s.name.toLowerCase()} liberada. Troque quando quiser sem alterar seu progresso.`
-        : `Libera automaticamente ao alcançar o nível ${s.from} estudando.`,
-      unlocked: s.unlocked,
-      equipped: view.skin === s.id,
-    })),
-    ...HATS.map((h) => ({
-      id: `hat-${h.id}`,
-      kind: "hat" as const,
-      hat: h.id,
-      name: h.name,
-      tag: h.tag,
-      description: h.description,
-      unlocked: view.hat === h.id,
-      equipped: view.hat === h.id,
-    })),
-    ...view.scenes.map((sc) => ({
-      id: `scene-${sc.id}`,
-      kind: "scene" as const,
-      sceneId: sc.id,
-      icon: sc.icon,
-      name: sc.name,
-      tag: sc.tag,
-      description: sc.description,
-      unlocked: sc.available,
-      equipped: sc.available && view.scene === sc.id,
-    })),
-  ];
-
-  const selected = slots.find((s) => s.id === selectedId) ?? slots[0];
-
-  const equipSelected = () => {
-    if (!selected.unlocked || selected.equipped) return;
-    if (selected.kind === "skin") screen.choose(selected.skin);
-    if (selected.kind === "scene" && (selected.sceneId === "estrada" || selected.sceneId === "taverna")) {
-      screen.chooseScene(selected.sceneId);
-    }
-  };
+  const activeStage = view.stages.find((s) => s.id === previewStage) ?? view.stages[0];
+  const activeTheme = view.themes.find((t) => t.id === previewTheme) ?? view.themes[0];
+  const activeSkin = view.skins.find((s) => s.id === previewSkin) ?? view.skins[0];
 
   return (
-    <Sheet
-      title="Mochila do Aventureiro"
-      headingLevel="h1"
-      className="flex flex-col lg:h-full lg:min-h-0"
-    >
-      <div className="grid min-h-0 flex-1 gap-4 lg:grid-cols-[270px_minmax(0,1fr)]">
-        {/* Ficha viva do Axolote */}
-        <div className="flex flex-col items-center justify-between gap-3 rounded-control border-2 border-ink bg-paper-raised p-4 text-center">
-          <div className="flex flex-col items-center">
-            <div className="rounded-t-full rounded-b-[8px] border-2 border-ink bg-teal-strong px-5 pt-3 pb-1 shadow-[inset_0_0_0_3px_var(--color-gold)]">
-              <Mascot skin={view.skin} hat={view.hat} idle className="w-28" />
-            </div>
-            <div className="relative -mt-3">
-              <Ribbon tone="maroon" size="sm">
-                {view.rank}
-              </Ribbon>
-            </div>
-            <p className="mt-1 text-xs font-extrabold text-ink-muted">Nível {view.level}</p>
-          </div>
-
-          <div className="w-full space-y-1">
-            <XpBar value={view.progress} label={`Progresso para o nível ${view.level + 1}`} />
-            <div className="flex justify-between text-[11px] font-bold text-ink-muted">
-              <span>
-                {formatNumber(view.xp)} / {formatNumber(view.nextLevelAt)} XP
-              </span>
-              <span>Nv. {view.level + 1}</span>
-            </div>
-          </div>
-
-          <div className="grid w-full grid-cols-2 gap-2 text-xs">
-            <div className="rounded-control border-2 border-ink bg-paper p-2">
-              <span className="block text-[10px] font-extrabold uppercase text-ink-muted">Conquistas</span>
-              <b className="text-sm font-extrabold text-ink">
-                {view.unlocked} / {view.total}
-              </b>
-            </div>
-            <div className="rounded-control border-2 border-ink bg-paper p-2">
-              <span className="block text-[10px] font-extrabold uppercase text-ink-muted">Cenário</span>
-              <b className="block truncate text-xs font-extrabold text-ink">
-                {view.scene === "taverna" ? "Lareira" : "Estrada"}
-              </b>
-            </div>
+    <div className="grid min-h-0 flex-1 gap-5 lg:grid-cols-12">
+      {/* Coluna Esquerda: Catálogo categorizado (Temas | Fases | Axolote | Conquistas) */}
+      <div className="flex min-h-0 flex-col gap-3 lg:col-span-7">
+        <div className="flex flex-none flex-wrap items-center justify-between gap-2">
+          <FlourishHeading title="Mochila & Personalização" as="h1" />
+          <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Categorias da mochila">
+            <Chip pressed={panel === "temas"} onClick={() => setPanel("temas")}>
+              Temas ({view.themes.length})
+            </Chip>
+            <Chip pressed={panel === "fases"} onClick={() => setPanel("fases")}>
+              Fases ({view.stages.length})
+            </Chip>
+            <Chip pressed={panel === "axolote"} onClick={() => setPanel("axolote")}>
+              Axolote
+            </Chip>
+            <Chip pressed={panel === "conquistas"} onClick={() => setPanel("conquistas")}>
+              Conquistas · {view.unlocked}/{view.total}
+            </Chip>
           </div>
         </div>
 
-        {/* Painel direito: Equipamentos (grid DQ8) ou Conquistas, com scroll interno próprio */}
-        <div className="flex min-h-0 flex-col gap-3 rounded-control border-2 border-ink bg-paper-raised p-3.5">
-          <div className="flex flex-none flex-wrap items-center justify-between gap-2 border-b-[1.5px] border-dashed border-rule pb-2.5">
-            <div className="flex items-center gap-1.5" role="tablist" aria-label="Seções da mochila">
-              <Chip pressed={panel === "equipamentos"} onClick={() => setPanel("equipamentos")}>
-                Equipamentos
-              </Chip>
-              <Chip pressed={panel === "conquistas"} onClick={() => setPanel("conquistas")}>
-                Conquistas · {view.unlocked}/{view.total}
-              </Chip>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain rounded-[12px] border-[2.5px] border-ink bg-paper-raised p-3.5">
+          {panel === "temas" && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {view.themes.map((th) => {
+                const equipped = th.id === view.theme;
+                const selected = th.id === previewTheme;
+                return (
+                  <button
+                    key={th.id}
+                    type="button"
+                    onClick={() => {
+                      setPreviewTheme(th.id);
+                      screen.chooseTheme(th.id);
+                    }}
+                    className={clsx(
+                      "flex cursor-pointer flex-col gap-2 rounded-[12px] border-[2.5px] p-3.5 text-left transition-transform hover:-translate-y-0.5",
+                      equipped
+                        ? "border-ink bg-[var(--color-row-active)] text-ink shadow-[0_3px_0_var(--color-ink)]"
+                        : selected
+                          ? "border-ink bg-card-now text-ink"
+                          : "border-ink/45 bg-paper text-ink hover:border-ink",
+                    )}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="flex items-center gap-2">
+                        <span
+                          className="inline-block size-5 shrink-0 rounded-full border-2 border-ink"
+                          style={{ background: `linear-gradient(135deg, ${th.dot[0]} 50%, ${th.dot[1]} 50%)` }}
+                        />
+                        <b className="text-sm font-extrabold">{th.name}</b>
+                      </span>
+                      <span className="rounded-sm border border-ink/40 bg-paper-raised px-1.5 py-0.5 text-[10px] font-extrabold text-ink">
+                        {equipped ? "Ativo ✓" : th.tag}
+                      </span>
+                    </div>
+                    <p className="text-xs opacity-85">{th.description}</p>
+                  </button>
+                );
+              })}
             </div>
-            {panel === "equipamentos" && (
-              <span className="text-xs font-extrabold text-maroon">E = Equipado</span>
-            )}
-          </div>
+          )}
 
-          {panel === "equipamentos" ? (
-            <>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain pr-1">
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="listbox" aria-label="Itens da mochila">
-                  {slots.map((slot) => {
-                    const isSel = slot.id === selected.id;
+          {panel === "fases" && (
+            <div className="grid gap-3 sm:grid-cols-2">
+              {view.stages.map((st) => {
+                const equipped = st.id === view.stage;
+                return (
+                  <button
+                    key={st.id}
+                    type="button"
+                    onClick={() => {
+                      setPreviewStage(st.id);
+                      screen.chooseStage(st.id);
+                    }}
+                    className={clsx(
+                      "relative flex cursor-pointer items-center gap-3 rounded-[12px] border-[2.5px] p-3 text-left transition-transform hover:-translate-y-0.5",
+                      equipped
+                        ? "border-ink bg-[var(--color-row-active)] text-ink shadow-[0_3px_0_var(--color-ink)]"
+                        : "border-ink/45 bg-paper text-ink hover:border-ink",
+                    )}
+                  >
+                    <div
+                      className="relative flex size-14 shrink-0 items-center justify-center rounded-[10px] border-2 border-ink"
+                      style={{ backgroundColor: st.tileBg }}
+                    >
+                      <StageIcon stageId={st.id} className="size-10" />
+                      {equipped && <RpgPointer className="absolute top-1/2 -left-2.5 -translate-y-1/2" />}
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-1">
+                        <b className="truncate text-sm font-extrabold">
+                          {st.code} · {st.name}
+                        </b>
+                      </div>
+                      <p className="mt-0.5 line-clamp-2 text-xs opacity-85">{st.description}</p>
+                      <span className="mt-1 inline-block rounded-sm border border-ink/35 bg-paper-raised px-1.5 py-0.5 text-[10px] font-extrabold text-ink">
+                        {equipped ? "Equipada ✓" : st.tag}
+                      </span>
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          {panel === "axolote" && (
+            <div className="space-y-4">
+              <div>
+                <h2 className="mb-2 text-xs font-extrabold tracking-wider text-ink-muted uppercase">
+                  Skins do Axolote
+                </h2>
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+                  {view.skins.map((s) => {
+                    const equipped = view.skin === s.id;
                     return (
                       <button
-                        key={slot.id}
+                        key={s.id}
                         type="button"
-                        role="option"
-                        aria-selected={isSel}
-                        aria-label={`${slot.name}${slot.equipped ? " (equipado)" : !slot.unlocked ? ` (${slot.tag})` : ""}`}
-                        onClick={() => setSelectedId(slot.id)}
+                        onClick={() => {
+                          setPreviewSkin(s.id);
+                          if (s.unlocked) screen.choose(s.id);
+                        }}
                         className={clsx(
-                          "relative grid h-[74px] place-items-center rounded-control border-2 p-1.5 transition",
-                          isSel
-                            ? "border-ink bg-card-now shadow-[inset_0_0_0_2px_var(--color-gold),0_2px_0_var(--color-ink)]"
-                            : slot.unlocked
-                              ? "border-ink bg-paper-sunken hover:bg-paper"
-                              : "border-dashed border-ink/60 bg-paper-sunken/70 opacity-75 hover:opacity-100",
+                          "relative flex cursor-pointer flex-col items-center gap-1 rounded-[10px] border-2 p-2.5 text-center transition",
+                          equipped
+                            ? "border-ink bg-[var(--color-row-active)] text-ink shadow-[0_2px_0_var(--color-ink)]"
+                            : s.unlocked
+                              ? "border-ink/50 bg-paper hover:border-ink"
+                              : "border-dashed border-ink/50 bg-paper-sunken opacity-75",
                         )}
                       >
-                        {slot.kind === "skin" && (
-                          <Mascot
-                            skin={slot.skin}
-                            className={clsx("w-12", !slot.unlocked && "opacity-60 grayscale")}
-                          />
-                        )}
-                        {slot.kind === "hat" && (
-                          <Art
-                            name={`chapeu.${slot.hat}`}
-                            className={clsx("w-14 translate-y-3", !slot.unlocked && "opacity-60 grayscale")}
-                          />
-                        )}
-                        {slot.kind === "scene" && <Icon name={slot.icon} className="size-6 text-ink" />}
-
-                        {slot.equipped && (
-                          <span className="absolute right-1 bottom-1 rounded-sm bg-maroon px-1 text-[10px] leading-tight font-extrabold text-paper-raised">
-                            E
-                          </span>
-                        )}
-                        {!slot.unlocked && (
-                          <span className="absolute top-1 left-1 rounded-sm bg-paper-raised px-1 text-[9px] leading-tight font-extrabold text-ink-muted">
-                            {slot.tag}
-                          </span>
-                        )}
+                        <Mascot skin={s.id} className={clsx("w-14", !s.unlocked && "grayscale")} />
+                        <b className="text-xs font-extrabold">{s.name}</b>
+                        <span className="text-[10px] font-bold opacity-80">
+                          {equipped ? "Equipada ✓" : s.unlocked ? "Liberada" : `Nível ${s.from}`}
+                        </span>
                       </button>
                     );
                   })}
                 </div>
               </div>
 
-              {/* Rodapé de detalhe do item selecionado */}
-              <div className="flex flex-none flex-wrap items-center justify-between gap-3 border-t-[1.5px] border-dashed border-rule pt-2.5">
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <b className="text-sm font-extrabold text-ink">{selected.name}</b>
-                    <span className="rounded-sm border border-ink/35 bg-paper-sunken px-1.5 py-0.5 text-[11px] font-bold text-ink-muted">
-                      {selected.tag}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 text-xs text-ink-muted">{selected.description}</p>
+              <div>
+                <h2 className="mb-2 text-xs font-extrabold tracking-wider text-ink-muted uppercase">
+                  Chapéus por Patente
+                </h2>
+                <div className="grid grid-cols-3 gap-2.5">
+                  {HATS.map((h) => {
+                    const equipped = view.hat === h.id;
+                    return (
+                      <div
+                        key={h.id}
+                        className={clsx(
+                          "flex flex-col items-center gap-1 rounded-[10px] border-2 p-2.5 text-center",
+                          equipped ? "border-ink bg-card-now" : "border-dashed border-ink/45 bg-paper-sunken/70 opacity-80",
+                        )}
+                      >
+                        <Art name={`chapeu.${h.id}`} className="w-14 translate-y-2" />
+                        <b className="text-xs font-extrabold">{h.name}</b>
+                        <span className="text-[10px] font-bold text-ink-muted">{equipped ? "Ativo ✓" : h.tag}</span>
+                      </div>
+                    );
+                  })}
                 </div>
-
-                {selected.kind !== "hat" && (
-                  <Button
-                    variant={selected.equipped || !selected.unlocked ? "quiet" : "primary"}
-                    disabled={selected.equipped || !selected.unlocked}
-                    onClick={equipSelected}
-                  >
-                    {selected.equipped ? "Equipado" : selected.unlocked ? "Equipar" : selected.tag}
-                  </Button>
-                )}
               </div>
-            </>
-          ) : (
-            <ul className="grid min-h-0 flex-1 grid-cols-[repeat(auto-fill,minmax(138px,1fr))] content-start gap-2.5 overflow-y-auto overscroll-contain pr-1">
+            </div>
+          )}
+
+          {panel === "conquistas" && (
+            <ul className="grid grid-cols-[repeat(auto-fill,minmax(145px,1fr))] gap-2.5">
               {view.achievements.map((a) => (
                 <li
                   key={a.id}
                   className={clsx(
-                    "rounded border-2 border-ink px-2 py-2 text-center",
+                    "rounded-[10px] border-2 border-ink px-2.5 py-2.5 text-center",
                     a.unlocked ? "bg-paper" : "border-dashed bg-paper-sunken text-ink-muted",
                   )}
                   title={a.description}
@@ -282,6 +256,55 @@ export function AchievementsView({ screen }: { screen: AchievementsScreen }) {
           )}
         </div>
       </div>
-    </Sheet>
+
+      {/* Coluna Direita: Ficha do Herói + Prévia Viva da Fase Bayer 4x4 */}
+      <div className="flex min-h-0 flex-col gap-3 lg:col-span-5">
+        <FlourishHeading title="Prévia do Setup" as="h2" />
+
+        <div className="flex flex-1 flex-col justify-between gap-3 rounded-[12px] border-[2.5px] border-ink bg-paper-raised p-4">
+          <div className="relative h-[140px] overflow-hidden rounded-[10px] border-2 border-ink bg-wall">
+            <PixelWorldCanvas stageId={previewStage} playing skin={previewSkin} hat={view.hat} />
+            <div className="pointer-events-none absolute right-2 bottom-2 left-2 flex items-center justify-between text-xs">
+              <span className="rounded-sm bg-[#14100e]/82 px-2 py-0.5 font-extrabold text-[#faf2dc]">
+                {activeStage.code} · {activeStage.name}
+              </span>
+              <span className="rounded-sm bg-[#14100e]/82 px-2 py-0.5 font-bold text-[#faf2dc]">
+                {activeTheme.short}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-3 rounded-[10px] border-2 border-ink bg-paper p-3">
+            <div className="rounded-t-full rounded-b-[8px] border-2 border-ink bg-teal-strong px-3 pt-2 pb-0.5 shadow-[inset_0_0_0_2px_var(--color-gold)]">
+              <Mascot skin={view.skin} hat={view.hat} idle className="w-16" />
+            </div>
+            <div className="min-w-0 flex-1 space-y-1.5">
+              <div className="flex items-center gap-2">
+                <Ribbon tone="maroon" size="sm">
+                  {view.rank}
+                </Ribbon>
+                <span className="text-xs font-extrabold text-ink-muted">Nv. {view.level}</span>
+              </div>
+              <XpBar value={view.progress} label={`Progresso para o nível ${view.level + 1}`} />
+              <div className="flex justify-between text-[11px] font-bold text-ink-muted">
+                <span>
+                  {formatNumber(view.xp)} / {formatNumber(view.nextLevelAt)} XP
+                </span>
+                <span>{view.unlocked}/{view.total} conquistas</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between gap-2 border-t-2 border-dotted border-ink/25 pt-2.5 text-xs">
+            <span className="font-bold text-ink-muted">
+              Skin: <strong className="text-ink">{activeSkin.name}</strong>
+            </span>
+            {activeSkin.unlocked && activeSkin.id !== view.skin && (
+              <Button onClick={() => screen.choose(activeSkin.id)}>Equipar skin</Button>
+            )}
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }
