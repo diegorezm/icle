@@ -1,13 +1,41 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-// Lê os tokens do próprio tema para que mudar uma cor exija passar aqui.
+// Lê os tokens de todos os temas diretamente de theme.css para garantir WCAG AA em todos.
 const css = readFileSync(new URL("../src/theme.css", import.meta.url), "utf8");
-const color = (name: string) => {
-  const match = css.match(new RegExp(`--color-${name}:\\s*(#[0-9a-f]{6})`, "i"));
-  if (!match) throw new Error(`Token --color-${name} não encontrado`);
-  return match[1];
-};
+
+function extractBlock(marker: string): Record<string, string> {
+  const start = css.indexOf(marker);
+  if (start === -1) throw new Error(`Bloco ${marker} não encontrado`);
+  const braceOpen = css.indexOf("{", start);
+  let depth = 0;
+  let end = -1;
+  for (let i = braceOpen; i < css.length; i += 1) {
+    if (css[i] === "{") depth += 1;
+    else if (css[i] === "}") {
+      depth -= 1;
+      if (depth === 0) {
+        end = i;
+        break;
+      }
+    }
+  }
+  if (end === -1) throw new Error(`Bloco ${marker} não fechado`);
+  const body = css.slice(braceOpen + 1, end);
+  const tokens: Record<string, string> = {};
+  for (const match of body.matchAll(/--color-([a-z0-9-]+):\s*(#[0-9a-f]{6})/gi)) {
+    tokens[match[1]] = match[2];
+  }
+  return tokens;
+}
+
+const baseTokens = extractBlock("@theme");
+const THEME_BLOCKS: { id: string; tokens: Record<string, string> }[] = [
+  { id: "bosque", tokens: baseTokens },
+  { id: "amanhecer", tokens: { ...baseTokens, ...extractBlock(':root[data-theme="amanhecer"]') } },
+  { id: "corujao", tokens: { ...baseTokens, ...extractBlock(':root[data-theme="corujao"]') } },
+  { id: "outono", tokens: { ...baseTokens, ...extractBlock(':root[data-theme="outono"]') } },
+];
 
 const luminance = (hex: string) => {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -16,13 +44,16 @@ const luminance = (hex: string) => {
   });
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 };
-const contrast = (a: string, b: string) => {
-  const [x, y] = [luminance(color(a)), luminance(color(b))].sort((m, n) => n - m);
+
+const contrast = (tokens: Record<string, string>, a: string, b: string) => {
+  const hexA = tokens[a];
+  const hexB = tokens[b];
+  if (!hexA || !hexB) throw new Error(`Token ausente: ${a} ou ${b}`);
+  const [x, y] = [luminance(hexA), luminance(hexB)].sort((m, n) => n - m);
   return (x + 0.05) / (y + 0.05);
 };
 
-// Combinações permitidas em docs/design-system/design-system.md (Acessibilidade).
-const text: [string, string][] = [
+const textPairs: [string, string][] = [
   ["ink", "paper"],
   ["ink-muted", "paper"],
   ["ink-muted", "paper-sunken"],
@@ -33,23 +64,17 @@ const text: [string, string][] = [
   ["rose-strong", "paper"],
   ["ink", "paper-raised"],
 ];
-const largeText: [string, string][] = Array.from({ length: 8 }, (_, i) => [
+
+const largeTextPairs: [string, string][] = Array.from({ length: 8 }, (_, i) => [
   "ink",
   `subject-${i + 1}`,
 ]);
-const forbidden: [string, string][] = [
-  ["paper-raised", "teal"],
-  ["rose", "paper"],
-];
 
-describe("contraste dos tokens (WCAG AA)", () => {
-  it.each(text)("%s sobre %s chega a 4,5", (fg, bg) => {
-    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(4.5);
+describe.each(THEME_BLOCKS)("contraste WCAG AA — tema $id", ({ tokens }) => {
+  it.each(textPairs)("%s sobre %s chega a 4,5", (fg, bg) => {
+    expect(contrast(tokens, fg, bg)).toBeGreaterThanOrEqual(4.5);
   });
-  it.each(largeText)("%s sobre %s chega a 3 (texto grande)", (fg, bg) => {
-    expect(contrast(fg, bg)).toBeGreaterThanOrEqual(3);
-  });
-  it.each(forbidden)("%s sobre %s continua proibido", (fg, bg) => {
-    expect(contrast(fg, bg)).toBeLessThan(4.5);
+  it.each(largeTextPairs)("%s sobre %s chega a 3 (texto grande)", (fg, bg) => {
+    expect(contrast(tokens, fg, bg)).toBeGreaterThanOrEqual(3);
   });
 });

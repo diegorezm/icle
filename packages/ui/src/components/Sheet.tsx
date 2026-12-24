@@ -1,12 +1,14 @@
 import clsx from "clsx";
 import type { ReactNode } from "react";
-import { Ribbon } from "./Ribbon";
+import { FlourishHeading } from "./RpgDecor";
 
-/** Folha de pergaminho: a superfície de todo conteúdo. Folhas não se aninham. */
+/**
+ * Painel interno de conteúdo dentro do Menu RPG.
+ * O título vive dentro do fluxo da folha (com floreios florais), evitando cortes em containers roláveis.
+ */
 export function Sheet({
   title,
   tone,
-  ribbonSize = "md",
   headingLevel = "h2",
   className,
   children,
@@ -18,22 +20,19 @@ export function Sheet({
   className?: string;
   children: ReactNode;
 }) {
-  const Heading = headingLevel;
   return (
     <section
+      data-tone={tone}
       className={clsx(
-        "relative min-w-0 rounded border-2 border-ink bg-paper px-4 pb-4",
-        "shadow-[var(--shadow-inset-rule),var(--shadow-sheet)]",
-        title ? "pt-9" : "pt-4",
+        "relative min-w-0 rounded-[12px] border-2 border-ink bg-paper-raised p-4",
+        "shadow-[0_3px_0_color-mix(in_srgb,var(--color-ink)_18%,transparent)]",
         className,
       )}
     >
       {title && (
-        <Heading className="absolute -top-4 left-1/2 max-w-[calc(100%-24px)] -translate-x-1/2 whitespace-nowrap">
-          <Ribbon tone={tone} size={ribbonSize}>
-            {title}
-          </Ribbon>
-        </Heading>
+        <div className="mb-3 flex-none border-b-2 border-dotted border-ink/20 pb-2.5">
+          <FlourishHeading title={title} as={headingLevel} />
+        </div>
       )}
       {children}
     </section>

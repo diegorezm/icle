@@ -5,6 +5,7 @@ export { BottomSheet } from "./components/BottomSheet";
 export { Button, buttonClass } from "./components/Button";
 export { CountUp } from "./components/CountUp";
 export { useCountUp } from "./hooks/motion";
+export { useRpgEntrance } from "./hooks/useRpgMotion";
 export { CheckBox } from "./components/CheckBox";
 export { Chip } from "./components/Chip";
 export { ContractRow } from "./components/ContractRow";
@@ -15,6 +16,7 @@ export { IconButton } from "./components/IconButton";
 export { ListRow } from "./components/ListRow";
 export {
   CodexCursor,
+  type CodexTabColor,
   codexTabClass,
   NavItemContent,
   navItemClass,
@@ -24,10 +26,12 @@ export {
 export { Notice } from "./components/Notice";
 export { Pennant } from "./components/Pennant";
 export { type Hat, Mascot, type Pose, type Skin } from "./components/Mascot";
+export { PixelHeroFace, PixelWorldCanvas, type PixelWorldProps } from "./components/PixelWorldCanvas";
 export { Portrait } from "./components/Portrait";
 export { DatePlate } from "./components/DatePlate";
 export { Resource } from "./components/Resource";
 export { Ribbon } from "./components/Ribbon";
+export { CornerVines, FlourishHeading, QuestIcon, RoughFrame, RpgPointer, StageIcon } from "./components/RpgDecor";
 export { SelectField } from "./components/SelectField";
 export { Sheet } from "./components/Sheet";
 export { SheetHead } from "./components/SheetHead";
@@ -37,6 +41,21 @@ export { SubjectAttribute } from "./components/SubjectAttribute";
 export { Tag } from "./components/Tag";
 export { TextAreaField } from "./components/TextAreaField";
 export { XpBar } from "./components/XpBar";
+export {
+  applyThemeToDocument,
+  type CosmeticTier,
+  GAME_STAGES,
+  type GameStageId,
+  type GameStageOption,
+  getGameStage,
+  getMenuTheme,
+  isGameStageId,
+  isMenuThemeId,
+  MENU_THEMES,
+  type MenuThemeId,
+  type MenuThemeOption,
+  type RGB,
+} from "./themes";
 
 /** Classe de link em texto, para usar com o `Link` do roteador. */
 export const textLinkClass =

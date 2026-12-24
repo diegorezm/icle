@@ -1,8 +1,6 @@
 /*
- * Tokens do design system "guilda de pergaminho" no Tailwind v4.
- * Fonte da verdade: docs/design-system/tokens.css. Os nomes seguem os de lá
- * com o prefixo do Tailwind (--color-paper, --font-display...).
- * Fase 1: só o necessário para as telas de conta. A fase 4 completa.
+ * Tokens multi-tema do Icle (Menu RPG Colorido + Modo Jogo Pixel Art).
+ * Todos os temas são validados automaticamente em packages/ui/tests/contrast.test.ts.
  */
 @import "@fontsource/alegreya-sans/latin-500.css";
 @import "@fontsource/alegreya-sans/latin-ext-500.css";
@@ -15,28 +13,34 @@
 
 @theme {
   --color-*: initial;
-  --color-wall: #c2a09a;
-  --color-wood: #7a5548;
-  --color-wood-dark: #5d3f37;
-  --color-paper: #f1e3cc;
-  --color-paper-raised: #f8eedb;
-  --color-paper-sunken: #e7d5b8;
-  --color-rule: #d6bf9f;
-  --color-ink: #5b3b33;
-  --color-ink-muted: #6f5246;
-  --color-teal: #5f9aa0;
-  --color-teal-strong: #3f7379;
-  --color-gold: #e3b04b;
+  --color-wall: #2d2621;
+  --color-wood: #5e4437;
+  --color-wood-dark: #3f2d24;
+  --color-paper: #f0e1c2;
+  --color-paper-raised: #f8edd6;
+  --color-paper-sunken: #e2cfa8;
+  --color-rule: #ccb58d;
+  --color-ink: #2c221b;
+  --color-ink-muted: #5a4738;
+  --color-teal: #659ea3;
+  --color-teal-strong: #326b70;
+  --color-gold: #e6b84c;
   --color-gold-strong: #b9862b;
   --color-maroon: #6e3b45;
-  --color-rose: #c9797a;
-  --color-rose-strong: #9c4a4f;
+  --color-rose: #cc7a7c;
+  --color-rose-strong: #9c4047;
   --color-green: #8aa776;
-  --color-green-strong: #4c6a3c;
+  --color-green-strong: #3f6333;
   --color-plum: #9a86b3;
-  --color-card-done: #e6e3c8;
-  --color-card-now: #fff7e3;
+  --color-card-done: #e4e5c8;
+  --color-card-now: #fff6df;
   --color-card-boss: #edd3cc;
+  --color-row-active: #98b060;
+  --color-tab-1: #96ad5d;
+  --color-tab-2: #a48eb8;
+  --color-tab-3: #e0b863;
+  --color-tab-4: #76a6aa;
+  --color-tab-5: #d4897c;
   --color-subject-1: #5f9aa0;
   --color-subject-2: #c9797a;
   --color-subject-3: #e3b04b;
@@ -59,15 +63,15 @@
   --text-display-xl: 40px;
   --tracking-display: 0.05em;
 
-  --radius-sm: 3px;
-  --radius-chip: 4px;
-  --radius-control: 5px;
-  --radius: 6px;
+  --radius-sm: 4px;
+  --radius-chip: 6px;
+  --radius-control: 8px;
+  --radius: 12px;
   --radius-pill: 999px;
 
-  --shadow-sheet: 4px 5px 0 color-mix(in srgb, var(--color-ink) 30%, transparent);
+  --shadow-sheet: 0 12px 32px color-mix(in srgb, var(--color-ink) 28%, transparent), 0 4px 0 color-mix(in srgb, var(--color-ink) 32%, transparent);
   --shadow-press: 0 3px 0 var(--color-ink);
-  --shadow-inset-rule: inset 0 0 0 4px var(--color-paper), inset 0 0 0 5px var(--color-rule);
+  --shadow-inset-rule: inset 0 0 0 2px color-mix(in srgb, var(--color-paper-raised) 70%, transparent);
 
   --default-transition-duration: 180ms;
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.3, 1);
@@ -77,6 +81,126 @@
   --animate-tick: tick 260ms var(--ease-out-soft) both;
   --animate-shine: shine 700ms ease-out;
   --animate-breathe: breathe 4.8s ease-in-out infinite;
+}
+
+/* Tema 2: Jardim Rosado (claro quente rosado) */
+:root[data-theme="amanhecer"] {
+  --color-wall: #2b212d;
+  --color-wood: #5e3b4c;
+  --color-wood-dark: #3f2634;
+  --color-paper: #f7e7df;
+  --color-paper-raised: #fff4ee;
+  --color-paper-sunken: #e8cfc3;
+  --color-rule: #d4b5a7;
+  --color-ink: #2d2136;
+  --color-ink-muted: #5d4656;
+  --color-teal: #6ea3a6;
+  --color-teal-strong: #2f696e;
+  --color-gold: #ebb75e;
+  --color-gold-strong: #b88032;
+  --color-maroon: #75394f;
+  --color-rose: #d48286;
+  --color-rose-strong: #9e3848;
+  --color-green: #85aa76;
+  --color-green-strong: #3d6338;
+  --color-plum: #9d8cc2;
+  --color-card-done: #e5ebd9;
+  --color-card-now: #fff8ee;
+  --color-card-boss: #f2d4d6;
+  --color-row-active: #d99598;
+  --color-tab-1: #d48286;
+  --color-tab-2: #9d8cc2;
+  --color-tab-3: #e8b468;
+  --color-tab-4: #6fa6a8;
+  --color-tab-5: #8ab372;
+  --color-subject-1: #679fa3;
+  --color-subject-2: #cf7d82;
+  --color-subject-3: #e6b355;
+  --color-subject-4: #87aa76;
+  --color-subject-5: #9e8ac2;
+  --color-subject-6: #c78f6d;
+  --color-subject-7: #829bc0;
+  --color-subject-8: #a89e5a;
+}
+
+/* Tema 3: Corujão Noturno (escuro aconchegante com WCAG AA garantido) */
+:root[data-theme="corujao"] {
+  --color-wall: #0b111d;
+  --color-wood: #131d30;
+  --color-wood-dark: #0a101c;
+  --color-paper: #192336;
+  --color-paper-raised: #22304a;
+  --color-paper-sunken: #121a29;
+  --color-rule: #34486b;
+  --color-ink: #f3ebd7;
+  --color-ink-muted: #b2c4da;
+  --color-teal: #498791;
+  --color-teal-strong: #72c7cc;
+  --color-gold: #7a5314;
+  --color-gold-strong: #f0c96e;
+  --color-maroon: #e38b96;
+  --color-rose: #994d57;
+  --color-rose-strong: #f08b90;
+  --color-green: #487858;
+  --color-green-strong: #8dd49c;
+  --color-plum: #8877ad;
+  --color-card-done: #1e332c;
+  --color-card-now: #293954;
+  --color-card-boss: #3b2230;
+  --color-row-active: #345c4c;
+  --color-tab-1: #6ca377;
+  --color-tab-2: #9886bd;
+  --color-tab-3: #d6a954;
+  --color-tab-4: #5f9eb0;
+  --color-tab-5: #cf7a80;
+  --color-subject-1: #2e6168;
+  --color-subject-2: #78383d;
+  --color-subject-3: #78581c;
+  --color-subject-4: #3a5e36;
+  --color-subject-5: #534373;
+  --color-subject-6: #75492e;
+  --color-subject-7: #395075;
+  --color-subject-8: #5e5926;
+}
+
+/* Tema 4: Taverna de Outono (claro quente mel e terracota) */
+:root[data-theme="outono"] {
+  --color-wall: #241712;
+  --color-wood: #593524;
+  --color-wood-dark: #3b2216;
+  --color-paper: #ebd6b5;
+  --color-paper-raised: #f6e6cb;
+  --color-paper-sunken: #dac098;
+  --color-rule: #bfa278;
+  --color-ink: #2e1b12;
+  --color-ink-muted: #5c3d2d;
+  --color-teal: #5d8d87;
+  --color-teal-strong: #2d635d;
+  --color-gold: #dfa842;
+  --color-gold-strong: #ad761f;
+  --color-maroon: #753438;
+  --color-rose: #c77264;
+  --color-rose-strong: #993933;
+  --color-green: #7e9661;
+  --color-green-strong: #3e5b2e;
+  --color-plum: #8c6c8a;
+  --color-card-done: #e0dfbc;
+  --color-card-now: #faf0d8;
+  --color-card-boss: #e8c6bc;
+  --color-row-active: #d99455;
+  --color-tab-1: #cc7a40;
+  --color-tab-2: #a36a76;
+  --color-tab-3: #dfa842;
+  --color-tab-4: #5d8a74;
+  --color-tab-5: #8c6c8a;
+  --color-subject-1: #5c918b;
+  --color-subject-2: #c97365;
+  --color-subject-3: #e0a943;
+  --color-subject-4: #819963;
+  --color-subject-5: #947699;
+  --color-subject-6: #c48454;
+  --color-subject-7: #788ea8;
+  --color-subject-8: #9c914b;
 }
 
 @layer base {
@@ -94,7 +218,7 @@
   @supports not selector(::-webkit-scrollbar) {
     * {
       scrollbar-width: thin;
-      scrollbar-color: var(--color-wood) transparent;
+      scrollbar-color: var(--color-rule) transparent;
     }
   }
   *::-webkit-scrollbar {
@@ -139,7 +263,90 @@
   }
 }
 
-/* Halo da carta atual: a única coisa que se move em repouso. */
+.pixel-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.storybook-paper {
+  background-color: var(--color-paper);
+  background-image:
+    radial-gradient(color-mix(in srgb, var(--color-ink) 5%, transparent) 1px, transparent 0),
+    radial-gradient(color-mix(in srgb, var(--color-paper-raised) 14%, transparent) 1px, transparent 0);
+  background-size: 16px 16px, 24px 24px;
+  background-position: 0 0, 8px 8px;
+}
+
+/* Sub-aba ativa na borda inferior: mesma textura de pergaminho da página + chanfro de papel cartão */
+.codex-subtab-paper {
+  background-color: var(--color-paper);
+  background-image:
+    linear-gradient(
+      to bottom,
+      transparent 0%,
+      transparent 58%,
+      color-mix(in srgb, var(--color-rule) 22%, transparent) 88%,
+      color-mix(in srgb, var(--color-rule) 42%, transparent) 100%
+    ),
+    radial-gradient(color-mix(in srgb, var(--color-ink) 5%, transparent) 1px, transparent 0),
+    radial-gradient(color-mix(in srgb, var(--color-paper-raised) 14%, transparent) 1px, transparent 0),
+    repeating-linear-gradient(
+      -30deg,
+      transparent 0px,
+      transparent 6px,
+      color-mix(in srgb, var(--color-rule) 9%, transparent) 6px,
+      color-mix(in srgb, var(--color-rule) 9%, transparent) 7px
+    );
+  background-size: 100% 100%, 16px 16px, 24px 24px, 100% 100%;
+  background-position: 0 0, 0 0, 8px 8px, 0 0;
+  box-shadow:
+    inset 2px 0 0 color-mix(in srgb, var(--color-paper-raised) 40%, transparent),
+    inset -2px 0 0 color-mix(in srgb, var(--color-rule) 32%, transparent),
+    inset 0 -3px 0 color-mix(in srgb, var(--color-rule) 58%, transparent),
+    0 4px 0 color-mix(in srgb, var(--color-wall) 68%, #000),
+    0 8px 14px color-mix(in srgb, var(--color-wall) 44%, transparent);
+}
+
+/* Sub-aba inativa encaixada por trás da folha principal: textura de papel + sombra projetada no topo */
+.codex-subtab-recessed {
+  background-color: var(--color-paper-sunken);
+  background-image:
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--color-wall) 38%, transparent) 0%,
+      color-mix(in srgb, var(--color-wall) 14%, transparent) 26%,
+      transparent 58%,
+      color-mix(in srgb, var(--color-rule) 26%, transparent) 100%
+    ),
+    radial-gradient(color-mix(in srgb, var(--color-ink) 6%, transparent) 1px, transparent 0),
+    repeating-linear-gradient(
+      -30deg,
+      transparent 0px,
+      transparent 6px,
+      color-mix(in srgb, var(--color-rule) 13%, transparent) 6px,
+      color-mix(in srgb, var(--color-rule) 13%, transparent) 7px
+    );
+  background-size: 100% 100%, 16px 16px, 100% 100%;
+  box-shadow:
+    inset 0 -3px 0 color-mix(in srgb, var(--color-rule) 52%, transparent),
+    0 3px 0 color-mix(in srgb, var(--color-wall) 65%, #000);
+}
+
+.codex-subtab-recessed:hover {
+  background-color: var(--color-paper);
+}
+
+.px-dither {
+  background-image:
+    linear-gradient(45deg, color-mix(in srgb, var(--color-ink) 28%, transparent) 25%, transparent 25%),
+    linear-gradient(-45deg, color-mix(in srgb, var(--color-ink) 28%, transparent) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, color-mix(in srgb, var(--color-ink) 28%, transparent) 75%),
+    linear-gradient(-45deg, transparent 75%, color-mix(in srgb, var(--color-ink) 28%, transparent) 75%);
+  background-size: 4px 4px;
+  background-position: 0 0, 0 2px, 2px -2px, -2px 0;
+}
+
+/* Halo da carta atual */
 @keyframes halo {
   0%,
   100% {
@@ -156,11 +363,19 @@
   }
 }
 
-/* Comemoração: o mascote dá um pulo, uma vez. */
 @keyframes pop {
   0% { transform: scale(0.8) translateY(8px); }
   60% { transform: scale(1.05) translateY(-6px); }
   100% { transform: none; }
+}
+
+@keyframes pointerBounce {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(-4px); }
+}
+
+@utility animate-pointer {
+  animation: pointerBounce 800ms ease-in-out infinite;
 }
 
 @utility font-title {
@@ -170,18 +385,15 @@
   text-transform: uppercase;
 }
 
-/* Contorno de tinta em formas recortadas (faixa, flâmula): clip-path corta a borda. */
 @utility ink-outline {
   filter: drop-shadow(1.5px 0 0 var(--color-ink)) drop-shadow(-1.5px 0 0 var(--color-ink))
     drop-shadow(0 1.5px 0 var(--color-ink)) drop-shadow(0 -1.5px 0 var(--color-ink));
 }
 
-/* Entrada de tela e de itens: sobe 8 px e aparece. */
 @keyframes rise {
   from { opacity: 0; transform: translateY(8px); }
 }
 
-/* Transição nativa (View Transitions API) só no miolo do Códice. */
 @keyframes codex-fade-out {
   to { opacity: 0; transform: translateY(-4px); }
 }
@@ -201,32 +413,27 @@
   animation: codex-fade-in 180ms var(--ease-out-soft) both;
 }
 
-/* Carimbo de "Concluída": cai na carta. */
 @keyframes stamp {
   0% { opacity: 0; transform: rotate(-5deg) scale(1.6); }
   70% { opacity: 1; transform: rotate(-5deg) scale(0.94); }
   100% { transform: rotate(-5deg); }
 }
 
-/* Marca do contrato cumprido. */
 @keyframes tick {
   0% { transform: scale(0); }
   70% { transform: scale(1.25); }
 }
 
-/* Brilho que atravessa a barra de XP quando ela enche. */
 @keyframes shine {
   from { transform: translateX(-100%); }
   to { transform: translateX(250%); }
 }
 
-/* Respiração do mascote na tela inicial: a exceção ao "nada se move em repouso". */
 @keyframes breathe {
   0%, 100% { transform: none; }
   50% { transform: translateY(-2px) scaleY(1.015); }
 }
 
-/* Folhas e diálogos (Radix marca data-state). */
 @keyframes fade-in { from { opacity: 0; } }
 @keyframes fade-out { to { opacity: 0; } }
 @keyframes sheet-up { from { transform: translateY(100%); } }
@@ -236,7 +443,6 @@
 @keyframes dialog-in { from { opacity: 0; transform: translateY(12px) scale(0.97); } }
 @keyframes dialog-out { to { opacity: 0; transform: translateY(12px) scale(0.97); } }
 
-/* Filhos entram em cascata (30 ms entre eles, até o oitavo). */
 @utility stagger {
   & > * { animation: var(--animate-rise); }
   & > :nth-child(2) { animation-delay: 30ms; }
@@ -248,7 +454,6 @@
   & > :nth-child(n + 8) { animation-delay: 210ms; }
 }
 
-/* Carta que se levanta da mesa ao passar o mouse. */
 @utility lift {
   transition: transform 180ms var(--ease-out-soft), filter 180ms var(--ease-out-soft);
   @media (hover: hover) {

@@ -55,24 +55,28 @@ export function TabItemContent({ icon, label }: { icon: IconName; label: string 
   );
 }
 
-/** Aba trapezoidal do Códice da Guilda (desktop). */
-export const codexTabClass = (active: boolean, variant: "default" | "play" | "live" = "default") =>
+export type CodexTabColor = "tab1" | "tab2" | "tab3" | "tab4" | "tab5";
+
+const TAB_BG: Record<CodexTabColor, string> = {
+  tab1: "bg-[var(--color-tab-1)]",
+  tab2: "bg-[var(--color-tab-2)]",
+  tab3: "bg-[var(--color-tab-3)]",
+  tab4: "bg-[var(--color-tab-4)]",
+  tab5: "bg-[var(--color-tab-5)]",
+};
+
+/** Aba colorida de livro/menu RPG no topo do Códice (desktop). */
+export const codexTabClass = (
+  active: boolean,
+  variant: "default" | "play" | "live" = "default",
+  color: CodexTabColor = "tab1",
+) =>
   clsx(
-    "relative inline-flex min-h-11 items-center justify-center gap-2 rounded-t-[9px] border-2 border-b-0 border-ink px-3.5 pt-2 pb-2.5 text-sm font-extrabold no-underline transition",
+    "relative inline-flex min-h-11 items-center justify-center gap-2 rounded-t-[10px] border-[2.5px] border-ink px-4 pt-2 pb-2 text-sm font-extrabold tracking-wide uppercase no-underline transition-transform",
+    variant === "live" ? "bg-rose-strong text-paper-raised" : `${TAB_BG[color]} text-[#1e1712]`,
     active
-      ? clsx(
-          "z-10 translate-y-[2px] bg-paper text-ink",
-          variant === "live"
-            ? "shadow-[inset_0_4px_0_var(--color-rose-strong)]"
-            : variant === "play"
-              ? "shadow-[inset_0_4px_0_var(--color-teal-strong)]"
-              : "shadow-[inset_0_4px_0_var(--color-maroon)]",
-        )
-      : variant === "live"
-        ? "translate-y-[2px] bg-rose-strong text-paper-raised hover:translate-y-0 hover:brightness-105"
-        : variant === "play"
-          ? "translate-y-[2px] bg-teal-strong text-paper-raised hover:translate-y-0 hover:brightness-105"
-          : "translate-y-[3px] bg-paper-sunken text-ink-muted hover:translate-y-[1px] hover:bg-paper-raised hover:text-ink",
+      ? "z-20 translate-y-0 border-b-paper opacity-100 shadow-[inset_0_2px_0_rgba(255,255,255,0.35)]"
+      : "z-10 translate-y-[4px] opacity-85 hover:translate-y-[1px] hover:opacity-100",
   );
 
 /** Seta dourada de seleção estilo JRPG para listas do Códice. */
