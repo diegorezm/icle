@@ -16,6 +16,8 @@
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "check": "turbo run lint typecheck test",
+    "art:build": "uv run tools/pixel-art/generate_scene.py --all && uv run tools/pixel-art/generate_sprites.py && node packages/ui/art/gerar.mjs && uv run tools/pixel-art/verify_assets.py",
+    "art:verify": "uv run tools/pixel-art/verify_assets.py",
     "deploy:preview": "turbo run build --filter=@icle/web && bun run --cwd apps/api deploy:preview",
     "e2e": "playwright test"
   },

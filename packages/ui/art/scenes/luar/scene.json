@@ -1,0 +1,129 @@
+{
+  "id": "luar",
+  "order": 2,
+  "code": "2-1",
+  "name": "Costa do Luar",
+  "short": "Luar",
+  "description": "Noite estrelada no píer do lago calmo com vaga-lumes e lanternas quentes.",
+  "mood": "night",
+  "weather": "night",
+  "tier": "free",
+  "tag": "Gratuito",
+  "tileBg": "#2f4770",
+  "icon": "moon",
+  "canvas": {
+    "width": 320,
+    "height": 180
+  },
+  "timer_safe_zone": {
+    "x": 64,
+    "y": 18,
+    "w": 192,
+    "h": 46
+  },
+  "timer_style": {
+    "fg": "#faf0d2",
+    "shadow": "#0d1321",
+    "accent": "#e6b84c"
+  },
+  "character_anchor": {
+    "x": 160,
+    "y": 138,
+    "behavior": "rest",
+    "safe_zone": {
+      "x": 128,
+      "y": 102,
+      "w": 64,
+      "h": 40
+    }
+  },
+  "preview_palette_4": [
+    [
+      13,
+      19,
+      33
+    ],
+    [
+      47,
+      71,
+      112
+    ],
+    [
+      92,
+      134,
+      181
+    ],
+    [
+      250,
+      240,
+      210
+    ]
+  ],
+  "palette": [
+    "#0d1321",
+    "#151f36",
+    "#203052",
+    "#2f4770",
+    "#273b5e",
+    "#46638f",
+    "#1b2842",
+    "#162038",
+    "#192d38",
+    "#26474d",
+    "#3f6e6b",
+    "#6b9c85",
+    "#162642",
+    "#243d63",
+    "#5c86b5",
+    "#2e2226",
+    "#4f3b3c",
+    "#785c54",
+    "#a85a68",
+    "#4e8a91",
+    "#dce6f2",
+    "#a3b8d4",
+    "#e6b84c",
+    "#faf0d2"
+  ],
+  "layers": [
+    {
+      "id": "sky",
+      "file": "00_sky.png",
+      "parallax": 0.0,
+      "behind_timer": true
+    },
+    {
+      "id": "far_bg",
+      "file": "01_far_bg.png",
+      "parallax": 0.05,
+      "behind_timer": false
+    },
+    {
+      "id": "mid_bg",
+      "file": "02_mid_bg.png",
+      "parallax": 0.0,
+      "behind_timer": false
+    },
+    {
+      "id": "ground_water",
+      "file": "03_ground_water.png",
+      "parallax": 0.0,
+      "behind_timer": false
+    },
+    {
+      "id": "props",
+      "file": "04_props.png",
+      "parallax": 0.0,
+      "behind_timer": false
+    },
+    {
+      "id": "ambient_fx",
+      "file": "05_ambient_fx.png",
+      "parallax": 0.0,
+      "behind_timer": false,
+      "frames": 4,
+      "fps": 3,
+      "foreground": true
+    }
+  ]
+}

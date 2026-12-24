@@ -1,0 +1,129 @@
+{
+  "id": "ruinas",
+  "order": 3,
+  "code": "3-1",
+  "name": "Ruínas na Chuva",
+  "short": "Chuva",
+  "description": "Colunas antigas com musgo sob chuva serena em tons sálvia para foco profundo.",
+  "mood": "rainy",
+  "weather": "rain",
+  "tier": "pro",
+  "tag": "Foco",
+  "tileBg": "#465c60",
+  "icon": "rain",
+  "canvas": {
+    "width": 320,
+    "height": 180
+  },
+  "timer_safe_zone": {
+    "x": 64,
+    "y": 18,
+    "w": 192,
+    "h": 46
+  },
+  "timer_style": {
+    "fg": "#f2e5c2",
+    "shadow": "#162024",
+    "accent": "#cfe0db"
+  },
+  "character_anchor": {
+    "x": 112,
+    "y": 138,
+    "behavior": "walk",
+    "safe_zone": {
+      "x": 88,
+      "y": 102,
+      "w": 64,
+      "h": 40
+    }
+  },
+  "preview_palette_4": [
+    [
+      22,
+      32,
+      36
+    ],
+    [
+      83,
+      107,
+      110
+    ],
+    [
+      148,
+      166,
+      158
+    ],
+    [
+      242,
+      229,
+      194
+    ]
+  ],
+  "palette": [
+    "#162024",
+    "#223036",
+    "#304248",
+    "#3e5359",
+    "#536b6e",
+    "#6e8787",
+    "#8aa39f",
+    "#a8bfba",
+    "#465c60",
+    "#384c50",
+    "#4d5c5c",
+    "#6f807d",
+    "#94a69e",
+    "#bac7bc",
+    "#264038",
+    "#3d614e",
+    "#5e8566",
+    "#87ab7c",
+    "#395259",
+    "#7ea2a6",
+    "#cfe0db",
+    "#9e6b36",
+    "#e0ae58",
+    "#f2e5c2"
+  ],
+  "layers": [
+    {
+      "id": "sky",
+      "file": "00_sky.png",
+      "parallax": 0.0,
+      "behind_timer": true
+    },
+    {
+      "id": "far_bg",
+      "file": "01_far_bg.png",
+      "parallax": 0.14,
+      "behind_timer": false
+    },
+    {
+      "id": "mid_bg",
+      "file": "02_mid_bg.png",
+      "parallax": 0.48,
+      "behind_timer": false
+    },
+    {
+      "id": "ground_water",
+      "file": "03_ground_water.png",
+      "parallax": 1.0,
+      "behind_timer": false
+    },
+    {
+      "id": "props",
+      "file": "04_props.png",
+      "parallax": 1.0,
+      "behind_timer": false
+    },
+    {
+      "id": "ambient_fx",
+      "file": "05_ambient_fx.png",
+      "parallax": 0.0,
+      "behind_timer": false,
+      "frames": 4,
+      "fps": 8,
+      "foreground": true
+    }
+  ]
+}

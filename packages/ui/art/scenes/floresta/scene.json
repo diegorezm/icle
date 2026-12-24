@@ -1,0 +1,129 @@
+{
+  "id": "floresta",
+  "order": 1,
+  "code": "1-1",
+  "name": "Floresta da Guilda",
+  "short": "Floresta",
+  "description": "Pinheiros ao sol, cabana da guilda e estrada de pedra pelo vale.",
+  "mood": "day",
+  "weather": "day",
+  "tier": "free",
+  "tag": "Gratuito",
+  "tileBg": "#496b4a",
+  "icon": "tree",
+  "canvas": {
+    "width": 320,
+    "height": 180
+  },
+  "timer_safe_zone": {
+    "x": 64,
+    "y": 18,
+    "w": 192,
+    "h": 46
+  },
+  "timer_style": {
+    "fg": "#f0e1c2",
+    "shadow": "#1e1a24",
+    "accent": "#e6b84c"
+  },
+  "character_anchor": {
+    "x": 112,
+    "y": 138,
+    "behavior": "walk",
+    "safe_zone": {
+      "x": 88,
+      "y": 102,
+      "w": 64,
+      "h": 40
+    }
+  },
+  "preview_palette_4": [
+    [
+      30,
+      26,
+      36
+    ],
+    [
+      73,
+      107,
+      74
+    ],
+    [
+      152,
+      179,
+      109
+    ],
+    [
+      240,
+      225,
+      194
+    ]
+  ],
+  "palette": [
+    "#1e1a24",
+    "#2d2633",
+    "#403647",
+    "#6f9ca8",
+    "#8bb3b8",
+    "#b0ccc5",
+    "#c7d6cb",
+    "#dde6d5",
+    "#3a5557",
+    "#48666a",
+    "#597a7e",
+    "#2f4a3c",
+    "#496b4a",
+    "#6f9157",
+    "#98b36d",
+    "#523a31",
+    "#7a5847",
+    "#a37c63",
+    "#8f887d",
+    "#c9a982",
+    "#f0e1c2",
+    "#e6b84c",
+    "#cc7a7c",
+    "#659ea3"
+  ],
+  "layers": [
+    {
+      "id": "sky",
+      "file": "00_sky.png",
+      "parallax": 0.0,
+      "behind_timer": true
+    },
+    {
+      "id": "far_bg",
+      "file": "01_far_bg.png",
+      "parallax": 0.16,
+      "behind_timer": false
+    },
+    {
+      "id": "mid_bg",
+      "file": "02_mid_bg.png",
+      "parallax": 0.45,
+      "behind_timer": false
+    },
+    {
+      "id": "ground_water",
+      "file": "03_ground_water.png",
+      "parallax": 1.0,
+      "behind_timer": false
+    },
+    {
+      "id": "props",
+      "file": "04_props.png",
+      "parallax": 1.0,
+      "behind_timer": false
+    },
+    {
+      "id": "ambient_fx",
+      "file": "05_ambient_fx.png",
+      "parallax": 0.3,
+      "behind_timer": false,
+      "frames": 4,
+      "fps": 3,
+      "foreground": true
+    }
+  ]
+}

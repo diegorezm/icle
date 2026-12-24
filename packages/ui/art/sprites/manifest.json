@@ -1,0 +1,70 @@
+{
+  "spriteSize": 32,
+  "portraitSize": 16,
+  "framesPerAnim": 4,
+  "animations": [
+    "idle",
+    "walk",
+    "study"
+  ],
+  "models": {
+    "axolote": {
+      "skins": {
+        "rosa": "characters/axolote/rosa.png",
+        "dourado": "characters/axolote/dourado.png",
+        "selvagem": "characters/axolote/selvagem.png",
+        "melanoide": "characters/axolote/melanoide.png"
+      },
+      "faces": {
+        "rosa": "faces/axolote/rosa.png",
+        "dourado": "faces/axolote/dourado.png",
+        "selvagem": "faces/axolote/selvagem.png",
+        "melanoide": "faces/axolote/melanoide.png"
+      },
+      "hatAnchor": {
+        "x": 16,
+        "y": 10
+      },
+      "animations": {
+        "idle": {
+          "row": 0,
+          "frames": 4,
+          "fps": 3,
+          "bob": [
+            0,
+            0,
+            -1,
+            0
+          ]
+        },
+        "walk": {
+          "row": 1,
+          "frames": 4,
+          "fps": 6,
+          "bob": [
+            0,
+            -1,
+            0,
+            -1
+          ]
+        },
+        "study": {
+          "row": 2,
+          "frames": 4,
+          "fps": 3,
+          "bob": [
+            0,
+            0,
+            -1,
+            0
+          ]
+        }
+      }
+    }
+  },
+  "hats": {
+    "capelo": "hats/capelo.png",
+    "mago": "hats/mago.png",
+    "coroa": "hats/coroa.png"
+  }
+}

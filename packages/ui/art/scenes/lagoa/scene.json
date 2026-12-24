@@ -1,0 +1,130 @@
+{
+  "id": "lagoa",
+  "order": 5,
+  "code": "5-1",
+  "name": "Lagoa das Vitórias-Régias",
+  "short": "Lagoa",
+  "description": "Fim de tarde dourado sobre vitórias-régias, flores de lótus e lanterna de pedra.",
+  "mood": "sunset",
+  "weather": "day",
+  "tier": "free",
+  "tag": "Novo · Cozy",
+  "unlockLevel": 1,
+  "tileBg": "#548258",
+  "icon": "pond",
+  "canvas": {
+    "width": 320,
+    "height": 180
+  },
+  "timer_safe_zone": {
+    "x": 64,
+    "y": 18,
+    "w": 192,
+    "h": 46
+  },
+  "timer_style": {
+    "fg": "#faf0d2",
+    "shadow": "#1f1d26",
+    "accent": "#d9a97c"
+  },
+  "character_anchor": {
+    "x": 160,
+    "y": 138,
+    "behavior": "rest",
+    "safe_zone": {
+      "x": 128,
+      "y": 102,
+      "w": 64,
+      "h": 40
+    }
+  },
+  "preview_palette_4": [
+    [
+      30,
+      51,
+      54
+    ],
+    [
+      65,
+      112,
+      120
+    ],
+    [
+      125,
+      166,
+      101
+    ],
+    [
+      250,
+      240,
+      210
+    ]
+  ],
+  "palette": [
+    "#1f1d26",
+    "#1e3336",
+    "#27453c",
+    "#6d6a85",
+    "#947c8a",
+    "#c49689",
+    "#e3ba98",
+    "#f5dec0",
+    "#4c5461",
+    "#3a5752",
+    "#b08484",
+    "#355e49",
+    "#548258",
+    "#7da665",
+    "#a9c478",
+    "#2b4f59",
+    "#417078",
+    "#699899",
+    "#d9a97c",
+    "#b05c70",
+    "#db8698",
+    "#f7cfd6",
+    "#6b4a3e",
+    "#faf0d2"
+  ],
+  "layers": [
+    {
+      "id": "sky",
+      "file": "00_sky.png",
+      "parallax": 0.0,
+      "behind_timer": true
+    },
+    {
+      "id": "far_bg",
+      "file": "01_far_bg.png",
+      "parallax": 0.06,
+      "behind_timer": false
+    },
+    {
+      "id": "mid_bg",
+      "file": "02_mid_bg.png",
+      "parallax": 0.0,
+      "behind_timer": false
+    },
+    {
+      "id": "ground_water",
+      "file": "03_ground_water.png",
+      "parallax": 0.0,
+      "behind_timer": false
+    },
+    {
+      "id": "props",
+      "file": "04_props.png",
+      "parallax": 0.0,
+      "behind_timer": false
+    },
+    {
+      "id": "ambient_fx",
+      "file": "05_ambient_fx.png",
+      "parallax": 0.0,
+      "behind_timer": false,
+      "frames": 4,
+      "fps": 3,
+      "foreground": true
+    }
+  ]
+}

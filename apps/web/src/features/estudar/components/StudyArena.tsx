@@ -1,11 +1,11 @@
-import { GAME_STAGES, gameStageStore, useGameStage } from "@global/game/battleScene";
-import { FlourishHeading, getGameStage, PixelWorldCanvas, RpgPointer, StageIcon, toRoman } from "@icle/ui";
-import clsx from "clsx";
+import { useGameStage } from "@global/game/battleScene";
+import { StagePicker } from "@global/game/StagePicker";
+import { FlourishHeading, getGameStage, PixelWorldCanvas, toRoman } from "@icle/ui";
 import type { Study } from "../hooks/useStudy";
 
 /**
  * Palco compacto de seleção de Terreno/Fase antes de dar Play na sessão.
- * Exibe a prévia viva em Bayer 4x4 e os 4 quadrados coloridos de terreno.
+ * Exibe a prévia viva em pixel art e o seletor paginado de terrenos.
  */
 export function StudyArena({ study }: { study: Study }) {
   const stageId = useGameStage();
@@ -26,8 +26,8 @@ export function StudyArena({ study }: { study: Study }) {
         </span>
       </div>
 
-      <div className="grid items-center gap-3 md:grid-cols-[minmax(0,1fr)_220px]">
-        {/* Prévia viva Bayer 4x4 da fase escolhida */}
+      <div className="grid items-center gap-3 md:grid-cols-[minmax(0,1fr)_272px]">
+        {/* Prévia viva pixel art da fase escolhida */}
         <div className="relative h-[112px] overflow-hidden rounded-control border-2 border-ink bg-wall">
           <PixelWorldCanvas stageId={stageId} playing={false} skin={study.playerSkin} hat={study.playerHat} />
           <div className="pointer-events-none absolute right-2 bottom-2 left-2 flex items-center justify-between gap-2 text-xs">
@@ -40,36 +40,8 @@ export function StudyArena({ study }: { study: Study }) {
           </div>
         </div>
 
-        {/* 4 quadrados coloridos de terreno */}
-        <div className="grid grid-cols-4 gap-2" role="radiogroup" aria-label="Escolher terreno da fase">
-          {GAME_STAGES.map((option) => {
-            const selected = option.id === stageId;
-            return (
-              <button
-                key={option.id}
-                type="button"
-                role="radio"
-                aria-checked={selected}
-                onClick={() => gameStageStore.set(option.id)}
-                className="flex cursor-pointer flex-col items-center gap-1"
-              >
-                <div
-                  className={clsx(
-                    "relative flex aspect-square w-full items-center justify-center rounded-[10px] border-2 border-ink shadow-[inset_0_0_0_2px_rgba(255,255,255,0.22),0_2px_0_rgba(0,0,0,0.25)] transition-transform hover:-translate-y-0.5",
-                    selected && "ring-2 ring-gold ring-offset-1 ring-offset-paper-raised",
-                  )}
-                  style={{ backgroundColor: option.tileBg }}
-                >
-                  <StageIcon stageId={option.id} className="size-8" />
-                  {selected && <RpgPointer className="absolute top-1/2 -left-2 -translate-y-1/2" />}
-                </div>
-                <span className={clsx("text-[11px] leading-none font-extrabold", selected ? "text-ink underline" : "text-ink-muted")}>
-                  {option.short}
-                </span>
-              </button>
-            );
-          })}
-        </div>
+        {/* Seletor paginado de terrenos (suporta N biomas sem estourar altura) */}
+        <StagePicker compact />
       </div>
     </section>
   );

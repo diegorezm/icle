@@ -8,6 +8,8 @@ dist/
 coverage/
 test-results/
 playwright-report/
+tools/pixel-art/out/
+**/__pycache__/
 
 # Segredos locais
 .dev.vars*

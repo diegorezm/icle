@@ -1,6 +1,9 @@
+import { SCENE_REGISTRY, type SceneIconKind } from "./scenes";
+
 export type MenuThemeId = "bosque" | "amanhecer" | "corujao" | "outono";
 
-export type GameStageId = "floresta" | "luar" | "ruinas" | "castelo";
+/** Built-in stages keep literal autocomplete while allowing any new scene folder auto-discovered in art/scenes/. */
+export type GameStageId = "floresta" | "luar" | "ruinas" | "castelo" | (string & {});
 
 export type CosmeticTier = "free" | "progression" | "pro" | "store";
 
@@ -24,8 +27,10 @@ export type GameStageOption = {
   short: string;
   tier: CosmeticTier;
   tag: string;
+  unlockLevel: number;
   description: string;
   tileBg: string;
+  icon: SceneIconKind;
   weather: "day" | "night" | "rain" | "boss";
   pixel: readonly [RGB, RGB, RGB, RGB];
 };
@@ -73,76 +78,21 @@ export const MENU_THEMES: readonly MenuThemeOption[] = [
   },
 ] as const;
 
-export const GAME_STAGES: readonly GameStageOption[] = [
-  {
-    id: "floresta",
-    code: "1-1",
-    name: "Floresta da Guilda",
-    short: "Floresta",
-    tier: "free",
-    tag: "Gratuito",
-    description: "Pinheiros ao sol, casinhas iluminadas e estrada de pedra pelo vale.",
-    tileBg: "#3d5932",
-    weather: "day",
-    pixel: [
-      [34, 29, 44],
-      [74, 118, 96],
-      [186, 200, 128],
-      [250, 244, 214],
-    ],
-  },
-  {
-    id: "luar",
-    code: "2-1",
-    name: "Costa do Luar",
-    short: "Luar",
-    tier: "free",
-    tag: "Gratuito",
-    description: "Noite estrelada sobre lago calmo com o contador refletido na água e vaga-lumes.",
-    tileBg: "#4d4368",
-    weather: "night",
-    pixel: [
-      [13, 21, 38],
-      [38, 66, 108],
-      [104, 148, 186],
-      [250, 232, 180],
-    ],
-  },
-  {
-    id: "ruinas",
-    code: "3-1",
-    name: "Ruínas na Chuva",
-    short: "Chuva",
-    tier: "pro",
-    tag: "Foco",
-    description: "Colunas antigas sob chuva diagonal serena em tons sálvia para foco profundo.",
-    tileBg: "#495670",
-    weather: "rain",
-    pixel: [
-      [22, 34, 40],
-      [64, 94, 96],
-      [138, 168, 160],
-      [230, 236, 214],
-    ],
-  },
-  {
-    id: "castelo",
-    code: "4-1",
-    name: "Muralha do Chefe",
-    short: "Castelo",
-    tier: "store",
-    tag: "Épico",
-    description: "Eclipse carmesim, muralhas de pedra, tochas acesas e brasas no ar.",
-    tileBg: "#6e4652",
-    weather: "boss",
-    pixel: [
-      [30, 12, 20],
-      [112, 44, 58],
-      [202, 94, 92],
-      [252, 222, 154],
-    ],
-  },
-] as const;
+/** Fases/terrenos carregados automaticamente de `packages/ui/art/scenes/<id>/scene.json`. */
+export const GAME_STAGES: readonly GameStageOption[] = SCENE_REGISTRY.map((scene) => ({
+  id: scene.id as GameStageId,
+  code: scene.code,
+  name: scene.name,
+  short: scene.short,
+  tier: scene.tier,
+  tag: scene.tag,
+  unlockLevel: scene.unlockLevel ?? 1,
+  description: scene.description,
+  tileBg: scene.tileBg,
+  icon: scene.icon,
+  weather: scene.weather,
+  pixel: scene.preview_palette_4,
+}));
 
 export function isMenuThemeId(value: unknown): value is MenuThemeId {
   return MENU_THEMES.some((t) => t.id === value);

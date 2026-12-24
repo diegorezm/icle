@@ -1,0 +1,129 @@
+{
+  "id": "castelo",
+  "order": 4,
+  "code": "4-1",
+  "name": "Muralha do Chefe",
+  "short": "Castelo",
+  "description": "Eclipse crepuscular, muralhas de basalto, estandartes e tochas acesas.",
+  "mood": "sunset",
+  "weather": "boss",
+  "tier": "store",
+  "tag": "Épico",
+  "tileBg": "#6e3b45",
+  "icon": "castle",
+  "canvas": {
+    "width": 320,
+    "height": 180
+  },
+  "timer_safe_zone": {
+    "x": 64,
+    "y": 18,
+    "w": 192,
+    "h": 46
+  },
+  "timer_style": {
+    "fg": "#fae3b0",
+    "shadow": "#170f18",
+    "accent": "#ebb657"
+  },
+  "character_anchor": {
+    "x": 112,
+    "y": 138,
+    "behavior": "walk",
+    "safe_zone": {
+      "x": 88,
+      "y": 102,
+      "w": 64,
+      "h": 40
+    }
+  },
+  "preview_palette_4": [
+    [
+      23,
+      15,
+      24
+    ],
+    [
+      110,
+      59,
+      69
+    ],
+    [
+      217,
+      130,
+      69
+    ],
+    [
+      250,
+      227,
+      176
+    ]
+  ],
+  "palette": [
+    "#170f18",
+    "#261826",
+    "#382633",
+    "#2d1a2b",
+    "#4a2838",
+    "#6e3b45",
+    "#572e3c",
+    "#8c4f55",
+    "#301d2c",
+    "#4f2d3c",
+    "#42333d",
+    "#5e4c56",
+    "#826e75",
+    "#a89294",
+    "#6b2d38",
+    "#96434c",
+    "#ba6364",
+    "#2b2029",
+    "#b0553c",
+    "#d98245",
+    "#ebb657",
+    "#fae3b0",
+    "#1c121f",
+    "#c47d78"
+  ],
+  "layers": [
+    {
+      "id": "sky",
+      "file": "00_sky.png",
+      "parallax": 0.0,
+      "behind_timer": true
+    },
+    {
+      "id": "far_bg",
+      "file": "01_far_bg.png",
+      "parallax": 0.14,
+      "behind_timer": false
+    },
+    {
+      "id": "mid_bg",
+      "file": "02_mid_bg.png",
+      "parallax": 0.48,
+      "behind_timer": false
+    },
+    {
+      "id": "ground_water",
+      "file": "03_ground_water.png",
+      "parallax": 1.0,
+      "behind_timer": false
+    },
+    {
+      "id": "props",
+      "file": "04_props.png",
+      "parallax": 1.0,
+      "behind_timer": false
+    },
+    {
+      "id": "ambient_fx",
+      "file": "05_ambient_fx.png",
+      "parallax": 0.25,
+      "behind_timer": false,
+      "frames": 4,
+      "fps": 5,
+      "foreground": true
+    }
+  ]
+}

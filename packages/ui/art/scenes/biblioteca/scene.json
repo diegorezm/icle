@@ -1,0 +1,130 @@
+{
+  "id": "biblioteca",
+  "order": 6,
+  "code": "6-1",
+  "name": "Biblioteca Submersa",
+  "short": "Biblioteca",
+  "description": "Estantes acolhedoras sob arcos submersos, abajur quente e bolhas suaves.",
+  "mood": "night",
+  "weather": "night",
+  "tier": "free",
+  "tag": "Novo · Foco",
+  "unlockLevel": 1,
+  "tileBg": "#275361",
+  "icon": "book",
+  "canvas": {
+    "width": 320,
+    "height": 180
+  },
+  "timer_safe_zone": {
+    "x": 64,
+    "y": 18,
+    "w": 192,
+    "h": 46
+  },
+  "timer_style": {
+    "fg": "#faf0d4",
+    "shadow": "#0d1a21",
+    "accent": "#f0c96e"
+  },
+  "character_anchor": {
+    "x": 160,
+    "y": 138,
+    "behavior": "rest",
+    "safe_zone": {
+      "x": 128,
+      "y": 102,
+      "w": 64,
+      "h": 40
+    }
+  },
+  "preview_palette_4": [
+    [
+      13,
+      26,
+      33
+    ],
+    [
+      39,
+      83,
+      97
+    ],
+    [
+      122,
+      181,
+      179
+    ],
+    [
+      250,
+      240,
+      212
+    ]
+  ],
+  "palette": [
+    "#0d1a21",
+    "#21191d",
+    "#1a3038",
+    "#1c3d4a",
+    "#275361",
+    "#356c78",
+    "#4c8a91",
+    "#7ab5b3",
+    "#233c45",
+    "#365661",
+    "#2f6b5c",
+    "#3d2926",
+    "#5e3f36",
+    "#855d4a",
+    "#445c63",
+    "#a85662",
+    "#4b8a8e",
+    "#6d8f62",
+    "#7a6894",
+    "#cc7e7c",
+    "#d99b43",
+    "#f0c96e",
+    "#faf0d4",
+    "#c9ebea"
+  ],
+  "layers": [
+    {
+      "id": "sky",
+      "file": "00_sky.png",
+      "parallax": 0.0,
+      "behind_timer": true
+    },
+    {
+      "id": "far_bg",
+      "file": "01_far_bg.png",
+      "parallax": 0.0,
+      "behind_timer": false
+    },
+    {
+      "id": "mid_bg",
+      "file": "02_mid_bg.png",
+      "parallax": 0.0,
+      "behind_timer": false
+    },
+    {
+      "id": "ground_water",
+      "file": "03_ground_water.png",
+      "parallax": 0.0,
+      "behind_timer": false
+    },
+    {
+      "id": "props",
+      "file": "04_props.png",
+      "parallax": 0.0,
+      "behind_timer": false
+    },
+    {
+      "id": "ambient_fx",
+      "file": "05_ambient_fx.png",
+      "parallax": 0.0,
+      "behind_timer": false,
+      "frames": 4,
+      "fps": 3,
+      "foreground": true
+    }
+  ]
+}

@@ -5,7 +5,7 @@ import {
   Chip,
   FlourishHeading,
   type GameStageId,
-  type Hat,
+  HAT_CATALOG,
   Mascot,
   type MenuThemeId,
   PixelWorldCanvas,
@@ -20,27 +20,6 @@ import { useState } from "react";
 import type { AchievementsScreen } from "../hooks/useAchievements";
 
 type BagPanel = "temas" | "fases" | "axolote" | "conquistas";
-
-const HATS: { id: Hat; name: string; tag: string; description: string }[] = [
-  {
-    id: "capelo",
-    name: "Capelo clássico",
-    tag: "Patente inicial",
-    description: "Chapéu de entrada na guilda. Acompanha os primeiros níveis da jornada.",
-  },
-  {
-    id: "mago",
-    name: "Chapéu de mago",
-    tag: "Patente avançada",
-    description: "Acompanha automaticamente o aventureiro ao subir de patente com estudo real.",
-  },
-  {
-    id: "coroa",
-    name: "Coroa da lenda",
-    tag: "Patente máxima",
-    description: "Símbolo de constância nas patentes mais altas. Nunca é comprada — só conquistada.",
-  },
-];
 
 /**
  * Mochila & Personalização: permite trocar ao vivo os 4 Temas do Menu, as 4 Fases/Terrenos
@@ -125,23 +104,29 @@ export function AchievementsView({ screen }: { screen: AchievementsScreen }) {
             <div className="grid gap-3 sm:grid-cols-2">
               {view.stages.map((st) => {
                 const equipped = st.id === view.stage;
+                const unlocked = view.level >= st.unlockLevel;
                 return (
                   <button
                     key={st.id}
                     type="button"
                     onClick={() => {
                       setPreviewStage(st.id);
-                      screen.chooseStage(st.id);
+                      if (unlocked) screen.chooseStage(st.id);
                     }}
                     className={clsx(
                       "relative flex cursor-pointer items-center gap-3 rounded-[12px] border-[2.5px] p-3 text-left transition-transform hover:-translate-y-0.5",
                       equipped
                         ? "border-ink bg-[var(--color-row-active)] text-ink shadow-[0_3px_0_var(--color-ink)]"
-                        : "border-ink/45 bg-paper text-ink hover:border-ink",
+                        : unlocked
+                          ? "border-ink/45 bg-paper text-ink hover:border-ink"
+                          : "border-dashed border-ink/45 bg-paper-sunken text-ink opacity-80",
                     )}
                   >
                     <div
-                      className="relative flex size-14 shrink-0 items-center justify-center rounded-[10px] border-2 border-ink"
+                      className={clsx(
+                        "relative flex size-14 shrink-0 items-center justify-center rounded-[10px] border-2 border-ink",
+                        !unlocked && "grayscale",
+                      )}
                       style={{ backgroundColor: st.tileBg }}
                     >
                       <StageIcon stageId={st.id} className="size-10" />
@@ -155,7 +140,7 @@ export function AchievementsView({ screen }: { screen: AchievementsScreen }) {
                       </div>
                       <p className="mt-0.5 line-clamp-2 text-xs opacity-85">{st.description}</p>
                       <span className="mt-1 inline-block rounded-sm border border-ink/35 bg-paper-raised px-1.5 py-0.5 text-[10px] font-extrabold text-ink">
-                        {equipped ? "Equipada ✓" : st.tag}
+                        {equipped ? "Equipada ✓" : unlocked ? st.tag : `Nível ${st.unlockLevel}`}
                       </span>
                     </div>
                   </button>
@@ -206,7 +191,7 @@ export function AchievementsView({ screen }: { screen: AchievementsScreen }) {
                   Chapéus por Patente
                 </h2>
                 <div className="grid grid-cols-3 gap-2.5">
-                  {HATS.map((h) => {
+                  {HAT_CATALOG.map((h) => {
                     const equipped = view.hat === h.id;
                     return (
                       <div
@@ -216,7 +201,7 @@ export function AchievementsView({ screen }: { screen: AchievementsScreen }) {
                           equipped ? "border-ink bg-card-now" : "border-dashed border-ink/45 bg-paper-sunken/70 opacity-80",
                         )}
                       >
-                        <Art name={`chapeu.${h.id}`} className="w-14 translate-y-2" />
+                        <Art name={`chapeu.${h.id}` as Parameters<typeof Art>[0]["name"]} className="w-14 translate-y-2" />
                         <b className="text-xs font-extrabold">{h.name}</b>
                         <span className="text-[10px] font-bold text-ink-muted">{equipped ? "Ativo ✓" : h.tag}</span>
                       </div>

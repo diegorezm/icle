@@ -1,4 +1,5 @@
-import { GAME_STAGES, gameStageStore, useGameStage } from "@global/game/battleScene";
+import { useGameStage } from "@global/game/battleScene";
+import { StagePicker } from "@global/game/StagePicker";
 import { useLayout } from "@global/hooks/useLayout";
 import { useScheduleCalendar } from "@global/schedule/useScheduleCalendar";
 import { WeekCalendar } from "@global/schedule/WeekCalendar";
@@ -13,9 +14,7 @@ import {
   Mascot,
   PixelWorldCanvas,
   QuestIcon,
-  RpgPointer,
   Sheet,
-  StageIcon,
   textLinkClass,
 } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
@@ -134,42 +133,7 @@ export function HomeView({ home }: { home: ReturnType<typeof useHome> }) {
     </div>
   );
 
-  const stageSelector = (
-    <div className="grid grid-cols-4 gap-2.5" role="radiogroup" aria-label="Fases e terrenos">
-      {GAME_STAGES.map((option) => {
-        const selected = option.id === stageId;
-        return (
-          <button
-            key={option.id}
-            type="button"
-            role="radio"
-            aria-checked={selected}
-            onClick={() => gameStageStore.set(option.id)}
-            className="flex cursor-pointer flex-col items-center gap-1"
-          >
-            <div
-              className={clsx(
-                "relative flex aspect-square w-full items-center justify-center rounded-[12px] border-[2.5px] border-ink shadow-[inset_0_0_0_2px_rgba(255,255,255,0.22),0_3px_0_rgba(0,0,0,0.22)] transition-transform hover:-translate-y-0.5",
-                selected && "ring-2 ring-gold ring-offset-2 ring-offset-paper",
-              )}
-              style={{ backgroundColor: option.tileBg }}
-            >
-              <StageIcon stageId={option.id} className="size-9 sm:size-10" />
-              {selected && <RpgPointer className="absolute top-1/2 -left-2.5 -translate-y-1/2" />}
-            </div>
-            <span
-              className={clsx(
-                "text-xs leading-tight font-extrabold",
-                selected ? "text-ink underline decoration-2" : "text-ink-muted",
-              )}
-            >
-              {option.short}
-            </span>
-          </button>
-        );
-      })}
-    </div>
-  );
+  const stageSelector = <StagePicker showCatalogLink />;
 
   const isActiveTimerCard = Boolean(
     timer && currentCard && currentCard.state !== "boss" && (!currentCard.cycleItemId || timer.cycleItemId === currentCard.cycleItemId),

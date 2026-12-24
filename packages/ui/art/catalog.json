@@ -1,0 +1,155 @@
+{
+  "version": 1,
+  "canvas": {
+    "spriteSize": 32,
+    "portraitSize": 16,
+    "svgViewBox": [200, 210]
+  },
+  "models": [
+    {
+      "id": "axolote",
+      "name": "Axolote",
+      "description": "Mascote clássico da guilda, curioso e sereno.",
+      "defaultSkin": "rosa",
+      "hatAnchor": { "x": 16, "y": 10 },
+      "animations": {
+        "idle": { "row": 0, "frames": 4, "fps": 3, "bob": [0, 0, -1, 0] },
+        "walk": { "row": 1, "frames": 4, "fps": 6, "bob": [0, -1, 0, -1] },
+        "study": { "row": 2, "frames": 4, "fps": 3, "bob": [0, 0, -1, 0] }
+      }
+    }
+  ],
+  "skins": [
+    {
+      "id": "rosa",
+      "name": "Rosa",
+      "from": 1,
+      "note": "padrão",
+      "svg": {
+        "body": "#f6c1cd",
+        "belly": "#fde6ea",
+        "gill": "#e8839c",
+        "cheek": "#f08fa6"
+      },
+      "pixel": {
+        "ink": "#2b1e24",
+        "body_hi": "#fde6ea",
+        "body": "#f6c1cd",
+        "body_shade": "#df96a9",
+        "belly": "#fff2f4",
+        "gill_hi": "#f29ab0",
+        "gill": "#d86b86",
+        "gill_shade": "#a84964",
+        "cheek": "#eb849e",
+        "eye": "#241920",
+        "eye_hi": "#ffffff",
+        "spot": null
+      }
+    },
+    {
+      "id": "dourado",
+      "name": "Dourado",
+      "from": 10,
+      "note": "nível 10",
+      "svg": {
+        "body": "#f6dc9a",
+        "belly": "#fdf3d3",
+        "gill": "#eda05a",
+        "cheek": "#f0a37a"
+      },
+      "pixel": {
+        "ink": "#302219",
+        "body_hi": "#fdf3d3",
+        "body": "#f5d78c",
+        "body_shade": "#d8ad5c",
+        "belly": "#fff9e6",
+        "gill_hi": "#f5b870",
+        "gill": "#e08b46",
+        "gill_shade": "#ad602a",
+        "cheek": "#ec9a6e",
+        "eye": "#291c15",
+        "eye_hi": "#ffffff",
+        "spot": null
+      }
+    },
+    {
+      "id": "selvagem",
+      "name": "Selvagem",
+      "from": 20,
+      "note": "nível 20",
+      "svg": {
+        "body": "#a3ad82",
+        "belly": "#dde2c0",
+        "gill": "#b0607a",
+        "cheek": "#c98a8a",
+        "spots": "#e3b04b"
+      },
+      "pixel": {
+        "ink": "#24261c",
+        "body_hi": "#c5cf9f",
+        "body": "#99a678",
+        "body_shade": "#717d57",
+        "belly": "#dde3c2",
+        "gill_hi": "#cc7c96",
+        "gill": "#a85672",
+        "gill_shade": "#7a3b52",
+        "cheek": "#c48486",
+        "eye": "#1f2118",
+        "eye_hi": "#f7f3e4",
+        "spot": "#e3b04b"
+      }
+    },
+    {
+      "id": "melanoide",
+      "name": "Melanoide",
+      "from": 30,
+      "note": "nível 30",
+      "svg": {
+        "body": "#8a8299",
+        "belly": "#c2bbcf",
+        "gill": "#5f5775",
+        "cheek": "#b79ac0"
+      },
+      "pixel": {
+        "ink": "#181521",
+        "body_hi": "#a9a0ba",
+        "body": "#7f7691",
+        "body_shade": "#5a526c",
+        "belly": "#c8c1d6",
+        "gill_hi": "#9c88bd",
+        "gill": "#6f5d91",
+        "gill_shade": "#4a3d66",
+        "cheek": "#b896c2",
+        "eye": "#14101c",
+        "eye_hi": "#f4ecff",
+        "spot": null
+      }
+    }
+  ],
+  "hats": [
+    {
+      "id": "capelo",
+      "name": "Capelo clássico",
+      "from": 1,
+      "tag": "Patente inicial",
+      "note": "padrão",
+      "description": "Chapéu de entrada na guilda. Acompanha os primeiros níveis da jornada."
+    },
+    {
+      "id": "mago",
+      "name": "Chapéu de mago",
+      "from": 20,
+      "tag": "Patente avançada",
+      "note": "patente Erudito",
+      "description": "Acompanha automaticamente o aventureiro ao subir de patente com estudo real."
+    },
+    {
+      "id": "coroa",
+      "name": "Coroa da lenda",
+      "from": 45,
+      "tag": "Patente máxima",
+      "note": "patente Sábio",
+      "description": "Símbolo de constância nas patentes mais altas. Nunca é comprada — só conquistada."
+    }
+  ]
+}

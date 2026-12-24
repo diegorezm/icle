@@ -1,23 +1,28 @@
-// Gera os SVGs dos personagens, o manifesto e a galeria.
-// Rodar: node docs/design-system/personagens/gerar.mjs
-// Nova skin: acrescente uma entrada em `skins`. Novo chapéu: uma entrada em `chapeus`.
-import { mkdirSync, writeFileSync } from "node:fs";
+// Gera os SVGs dos personagens, o manifesto e a galeria a partir de `catalog.json`.
+// Rodar: node packages/ui/art/gerar.mjs
+// Nova skin: acrescente uma entrada em `catalog.json` (`skins`) e rode `bun run art:build`.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const here = dirname(fileURLToPath(import.meta.url));
+const catalog = JSON.parse(readFileSync(join(here, "catalog.json"), "utf8"));
 const INK = "#5b3b33";
 const GOLD = "#e3b04b";
 const PAPER = "#f8eedb";
 const line = `stroke="${INK}" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"`;
 
-// Cores de cada skin. As quatro são variações reais de axolote.
-const skins = {
-  rosa: { nome: "Rosa", nota: "padrão", body: "#f6c1cd", belly: "#fde6ea", gill: "#e8839c", cheek: "#f08fa6" },
-  dourado: { nome: "Dourado", nota: "nível 10", body: "#f6dc9a", belly: "#fdf3d3", gill: "#eda05a", cheek: "#f0a37a" },
-  selvagem: { nome: "Selvagem", nota: "nível 20", body: "#a3ad82", belly: "#dde2c0", gill: "#b0607a", cheek: "#c98a8a", spots: GOLD },
-  melanoide: { nome: "Melanoide", nota: "nível 30", body: "#8a8299", belly: "#c2bbcf", gill: "#5f5775", cheek: "#b79ac0" },
-};
+// Cores de cada skin lidas diretamente de `catalog.json` (fonte única compartilhada com pixel art).
+const skins = Object.fromEntries(
+  catalog.skins.map((entry) => [
+    entry.id,
+    {
+      nome: entry.name,
+      nota: entry.note,
+      ...entry.svg,
+    },
+  ]),
+);
 
 const poses = {
   parado: { nome: "Parado", uso: "retrato, ficha do jogador, estado padrão" },

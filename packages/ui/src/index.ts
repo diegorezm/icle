@@ -42,6 +42,31 @@ export { Tag } from "./components/Tag";
 export { TextAreaField } from "./components/TextAreaField";
 export { XpBar } from "./components/XpBar";
 export {
+  getSceneContract,
+  SCENE_REGISTRY,
+  type SceneContract,
+  type SceneIconKind,
+  type SceneLayerSpec,
+  type SceneRect,
+} from "./scenes";
+export {
+  ART_CATALOG,
+  CHARACTER_MODELS,
+  type CharacterModelId,
+  type CharacterModelSpec,
+  getCharacterFaceUrl,
+  getCharacterModel,
+  getCharacterSpriteUrl,
+  getHatSpriteUrl,
+  HAT_CATALOG,
+  type HatCatalogEntry,
+  SKIN_CATALOG,
+  type SkinCatalogEntry,
+  SPRITE_SIZE,
+  type SpriteAnimName,
+  type SpriteAnimSpec,
+} from "./sprites";
+export {
   applyThemeToDocument,
   type CosmeticTier,
   GAME_STAGES,

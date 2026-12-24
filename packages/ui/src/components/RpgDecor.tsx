@@ -1,7 +1,7 @@
 import clsx from "clsx";
 import { useEffect, useRef } from "react";
 import rough from "roughjs";
-import type { GameStageId } from "../themes";
+import { type GameStageId, getGameStage } from "../themes";
 
 /** Vinhas botânicas desenhadas à mão nos cantos do Menu RPG. */
 export function CornerVines() {
@@ -112,9 +112,11 @@ export function RoughFrame({
   );
 }
 
-/** Ícones coloridos desenhados à mão para cada Fase / Terreno. */
+/** Ícones coloridos desenhados à mão para cada Fase / Terreno (dirigido pelo `icon` do `scene.json`). */
 export function StageIcon({ stageId, className = "size-9" }: { stageId: GameStageId; className?: string }) {
-  if (stageId === "floresta")
+  const icon = getGameStage(stageId)?.icon ?? "star";
+
+  if (icon === "tree")
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
         <path d="M20 33 V13" stroke="#2c221b" strokeWidth="2.6" strokeLinecap="round" />
@@ -122,23 +124,47 @@ export function StageIcon({ stageId, className = "size-9" }: { stageId: GameStag
         <path d="M20 18 C29 14 31 7 23 7 C20 7 20 13 20 18 Z" fill="#b7d977" stroke="#2c221b" strokeWidth="2.2" />
       </svg>
     );
-  if (stageId === "luar")
+  if (icon === "moon")
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
         <path d="M24 9 C15 10 11 18 14 25 C17 31 25 32 30 27 C23 28 19 23 20 17 C20.5 13.5 22 11 24 9 Z" fill="#f7d56b" stroke="#2c221b" strokeWidth="2.2" strokeLinejoin="round" />
         <path d="M28 12 L29.5 15 L32.5 16.5 L29.5 18 L28 21 L26.5 18 L23.5 16.5 L26.5 15 Z" fill="#fff2b5" stroke="#2c221b" strokeWidth="1.6" />
       </svg>
     );
-  if (stageId === "ruinas")
+  if (icon === "rain")
     return (
       <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
         <path d="M12 22 C9 22 8 17 11 15 C12 10 20 9 23 13 C28 12 32 17 29 22 Z" fill="#a8c9cf" stroke="#2c221b" strokeWidth="2.2" strokeLinejoin="round" />
         <path d="M15 26 L13 31 M21 26 L19 31 M27 26 L25 31" stroke="#dceef2" strokeWidth="2.4" strokeLinecap="round" />
       </svg>
     );
+  if (icon === "pond")
+    return (
+      <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <ellipse cx="20" cy="24" rx="12" ry="7" fill="#7aa665" stroke="#2c221b" strokeWidth="2.2" />
+        <path d="M20 24 L31 21" stroke="#2c221b" strokeWidth="2.2" />
+        <circle cx="17" cy="18" r="4" fill="#eb98a8" stroke="#2c221b" strokeWidth="2" />
+        <circle cx="17" cy="18" r="1.5" fill="#f7d56b" />
+      </svg>
+    );
+  if (icon === "book")
+    return (
+      <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <rect x="9" y="10" width="22" height="21" rx="3" fill="#c7776b" stroke="#2c221b" strokeWidth="2.2" />
+        <path d="M14 10 V31" stroke="#2c221b" strokeWidth="2" />
+        <rect x="18" y="15" width="8" height="5" rx="1" fill="#f7ecd2" stroke="#2c221b" strokeWidth="1.6" />
+      </svg>
+    );
+  if (icon === "castle")
+    return (
+      <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
+        <path d="M10 31 V14 H14 V18 H18 V14 H22 V18 H26 V14 H30 V31 Z" fill="#d98a7c" stroke="#2c221b" strokeWidth="2.2" strokeLinejoin="round" />
+        <path d="M17 31 V24 C17 22 23 22 23 24 V31 Z" fill="#3a242c" stroke="#2c221b" strokeWidth="2" />
+      </svg>
+    );
   return (
     <svg viewBox="0 0 40 40" className={className} aria-hidden="true">
-      <path d="M20 31 C11 25 9 19 9 15 C9 11 12.5 9 16 10.5 C18 11.4 19.3 13 20 14.5 C20.7 13 22 11.4 24 10.5 C27.5 9 31 11 31 15 C31 19 29 25 20 31 Z" fill="#df716b" stroke="#2c221b" strokeWidth="2.2" strokeLinejoin="round" />
+      <path d="M20 8 L23.5 16 L32 17 L25.5 23 L27.5 31.5 L20 27 L12.5 31.5 L14.5 23 L8 17 L16.5 16 Z" fill="#f2c45a" stroke="#2c221b" strokeWidth="2.2" strokeLinejoin="round" />
     </svg>
   );
 }
