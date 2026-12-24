@@ -39,7 +39,7 @@ import { useStoreActions, useStudyData } from "@global/store/useStore";
 import { PENDING_TIMER_QUERY_KEY } from "@global/timer/usePendingCompletions";
 import { playChime, POMODORO_PRESETS, type PomodoroMode, timerPrefs, useTimerPrefs } from "@global/timer/timerPrefs";
 import { timerStore, useNow, useTimerState } from "@global/timer/timerStore";
-import { relativeDay } from "@global/utils/format";
+import { formatDuration, relativeDay } from "@global/utils/format";
 import { extractSafeLinks } from "@global/utils/links";
 import { platform } from "@platform/index";
 import { useNavigate } from "@tanstack/react-router";
@@ -373,6 +373,8 @@ export function useStudy(search: StudySearch) {
     if (!isDateKey(form.date) || form.date > today()) return setError("Informe uma data válida até hoje.");
 
     setSubmitting(true);
+    const wasStarted = Boolean(timer);
+    const summaryLabel = `${subject?.name ?? "Estudo"} · ${formatDuration(input.minutes)}`;
     try {
       const date = today();
       let payload: Parameters<typeof celebrationStore.show>[0] | null = null;
@@ -396,6 +398,8 @@ export function useStudy(search: StudySearch) {
           level: levelInfo(xp),
           events,
           contractsDone,
+          summary: summaryLabel,
+          ...(wasStarted ? { inGame: true, returnTo: "/" as const } : {}),
         };
         return markCelebrationsSeen(after, events.map((e) => e.id));
       });
@@ -411,7 +415,7 @@ export function useStudy(search: StudySearch) {
         void queryClient.invalidateQueries({ queryKey: PENDING_TIMER_QUERY_KEY });
       }
       if (payload) celebrationStore.show(payload);
-      await navigate({ to: "/" });
+      if (!wasStarted || !payload) await navigate({ to: "/" });
     } finally {
       setSubmitting(false);
     }

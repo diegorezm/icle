@@ -9,10 +9,10 @@ import type { Study } from "../hooks/useStudy";
  * Guia do bloco atual: recolhido por padrão em uma faixa limpa de 1 linha para
  * manter foco no cronômetro; expande com sugestão, última sessão e roteiro completo.
  */
-export function StudyGuideCard({ study }: { study: Study }) {
+export function StudyGuideCard({ study, defaultOpen = false }: { study: Study; defaultOpen?: boolean }) {
   const { guide, active, subject } = study;
   const targetId = `${active?.subjectId ?? ""}:${active?.topicId ?? ""}`;
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(defaultOpen);
   const [editing, setEditing] = useState<{
     targetId: string;
     topicNote: string;

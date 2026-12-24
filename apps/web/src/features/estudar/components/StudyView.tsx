@@ -1,21 +1,29 @@
+import { useCelebration } from "@global/celebrations/celebrationStore";
+import { useLayout } from "@global/hooks/useLayout";
 import { PendingCompletionsCard } from "@global/timer/PendingCompletionsCard";
 import { BottomSheet, buttonClass, Mascot, Sheet } from "@icle/ui";
-import { useLayout } from "@global/hooks/useLayout";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
 import type { Study } from "../hooks/useStudy";
 import { RegisterForm } from "./RegisterForm";
 import { StudyArena } from "./StudyArena";
+import { StudyGameHud } from "./StudyGameHud";
 import { StudySetupPanel } from "./StudySetupPanel";
 import { TimerSheet } from "./TimerSheet";
 
 /**
- * Estudar (O Jogo). Desktop: arena compacta + cronômetro e preparo/registro lado a lado
- * cabendo inteiros na viewport sem rolagem de página. Celular: fluxo vertical com registro em folha.
+ * Estudar:
+ * - Quando a sessão está iniciada: permanece no Modo Jogo 100% em tela cheia,
+ *   com cenário Bayer 4x4 vivo, contador integrado no céu, HUD minimalista e popups in-game
+ *   de roteiro e registro (seguido da tela de XP ganho antes de voltar ao menu).
+ * - Antes de iniciar (preparo/registro manual sem cronômetro): exibe o painel no Menu RPG.
  */
 export function StudyView({ study }: { study: Study }) {
   const { mobile } = useLayout();
-  const [focusMode, setFocusMode] = useState(false);
+  const celebration = useCelebration();
+
+  if (celebration?.inGame) {
+    return null;
+  }
 
   if (!study.exam || !study.hasSubjects)
     return (
@@ -30,17 +38,15 @@ export function StudyView({ study }: { study: Study }) {
       </Sheet>
     );
 
-  const arena = (
-    <StudyArena
-      study={study}
-      focusMode={focusMode}
-      onToggleFocus={() => setFocusMode((v) => !v)}
-    />
-  );
+  if (study.started) {
+    return <StudyGameHud study={study} />;
+  }
+
+  const arena = <StudyArena study={study} />;
 
   if (mobile)
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-3.5">
         <PendingCompletionsCard />
         {arena}
         <TimerSheet study={study} />
@@ -50,18 +56,8 @@ export function StudyView({ study }: { study: Study }) {
       </div>
     );
 
-  if (focusMode && !study.registering)
-    return (
-      <div className="mx-auto flex h-full min-h-0 w-full max-w-2xl flex-col gap-3">
-        {arena}
-        <div className="min-h-0 flex-1">
-          <TimerSheet study={study} compactDesktop />
-        </div>
-      </div>
-    );
-
   return (
-    <div className="flex h-full min-h-0 flex-col gap-5">
+    <div className="flex h-full min-h-0 flex-col gap-3.5">
       <PendingCompletionsCard />
       {arena}
       <div className="grid min-h-0 flex-1 gap-3.5 lg:grid-cols-2">

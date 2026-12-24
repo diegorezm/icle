@@ -1,5 +1,6 @@
 import type { Celebration } from "@icle/domain";
 import { BottomSheet, Button, Mascot, XpBar } from "@icle/ui";
+import { useNavigate } from "@tanstack/react-router";
 import { formatNumber } from "../utils/format";
 import { celebrationStore, useCelebration } from "./celebrationStore";
 
@@ -24,16 +25,29 @@ const eventText = (event: Celebration): string => {
  */
 export function CelebrationOverlay() {
   const moment = useCelebration();
+  const navigate = useNavigate();
   const big = moment?.events.some((e) => e.kind !== "weekGoal");
+
+  const close = () => {
+    const returnTo = moment?.returnTo;
+    if (returnTo) void navigate({ to: returnTo });
+    celebrationStore.dismiss();
+  };
+
   return (
     <BottomSheet
       open={Boolean(moment)}
-      onOpenChange={(open) => !open && celebrationStore.dismiss()}
-      title={big ? "Que marco!" : "Estudo registrado"}
+      onOpenChange={(open) => !open && close()}
+      title={big ? "Que marco!" : moment?.inGame ? "Fase concluída!" : "Estudo registrado"}
     >
       {moment && (
         <div className="flex flex-col items-center gap-2 text-center">
           <Mascot pose="comemorando" className="w-32 motion-safe:animate-[pop_.6s_ease-out]" />
+          {moment.summary && (
+            <span className="rounded-pill border-2 border-ink bg-paper-sunken px-3 py-0.5 text-xs font-extrabold text-ink">
+              {moment.summary}
+            </span>
+          )}
           <p className="font-title text-[44px] leading-none">+{formatNumber(moment.xpGained)} XP</p>
           <XpBar
             className="w-full max-w-xs"
@@ -54,7 +68,7 @@ export function CelebrationOverlay() {
               Contrato cumprido: {title.toLowerCase()}
             </p>
           ))}
-          <Button className="mt-2 w-full" onClick={() => celebrationStore.dismiss()}>
+          <Button className="mt-2 w-full" onClick={close}>
             Seguir a jornada
           </Button>
         </div>

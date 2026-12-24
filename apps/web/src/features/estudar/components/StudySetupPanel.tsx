@@ -7,7 +7,13 @@ import { StudyGuideCard } from "./StudyGuideCard";
 const MODES: PomodoroMode[] = ["off", "25-5", "50-10"];
 
 /** Controles de preparo da sessão: tipo, matéria/assunto, roteiro e Pomodoro. */
-export function StudySetupPanel({ study }: { study: Study }) {
+export function StudySetupPanel({
+  study,
+  guideDefaultOpen = false,
+}: {
+  study: Study;
+  guideDefaultOpen?: boolean;
+}) {
   const [addingTopic, setAddingTopic] = useState(false);
   const [newTopicName, setNewTopicName] = useState("");
   const [newTopicNote, setNewTopicNote] = useState("");
@@ -89,7 +95,7 @@ export function StudySetupPanel({ study }: { study: Study }) {
         </form>
       )}
 
-      <StudyGuideCard study={study} />
+      <StudyGuideCard study={study} defaultOpen={guideDefaultOpen} />
 
       <div className="flex w-full flex-wrap items-center gap-1.5 rounded-control border border-rule bg-paper-sunken px-2.5 py-2">
         <span className="mr-1 text-xs font-extrabold text-ink-muted">Pomodoro:</span>
