@@ -93,14 +93,14 @@ function drawWrappedLayer(
   img: HTMLImageElement,
   layer: SceneLayerSpec,
   scrollDist: number,
-  elapsed: number,
+  fxElapsed: number,
   reducedMotion: boolean,
 ) {
   const frames = Math.max(1, layer.frames ?? 1);
   const frameW = Math.floor(img.naturalWidth / frames);
   const frameH = img.naturalHeight;
   const frameIdx =
-    frames > 1 && !reducedMotion ? Math.floor(elapsed * (layer.fps ?? 4)) % frames : 0;
+    frames > 1 && !reducedMotion ? Math.floor(fxElapsed * (layer.fps ?? 4)) % frames : 0;
   const sx = frameIdx * frameW;
 
   const shift = layer.parallax > 0 ? Math.floor((scrollDist * layer.parallax) % W) : 0;
@@ -141,7 +141,9 @@ export function PixelWorldCanvas({
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const propsRef = useRef({ stageId, playing, character, skin, hat, counterText });
   propsRef.current = { stageId, playing, character, skin, hat, counterText };
+  const staticRedrawRef = useRef<(() => void) | null>(null);
 
+  // Mantém um único loop contínuo (sem resetar scrollDist/elapsed quando o contador muda a cada segundo).
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -153,7 +155,9 @@ export function PixelWorldCanvas({
       window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
     let scrollDist = 0;
-    let elapsed = 0;
+    let currentSpeed = 0;
+    let idleElapsed = 0;
+    let playElapsed = 0;
     let last = performance.now();
     let rafId = 0;
     let pendingRedraw = false;
@@ -164,6 +168,7 @@ export function PixelWorldCanvas({
         rafId = requestAnimationFrame(drawFrame);
       }
     };
+    staticRedrawRef.current = requestOnce;
 
     const drawFrame = (now: number) => {
       pendingRedraw = false;
@@ -176,9 +181,17 @@ export function PixelWorldCanvas({
       const isWalkScene = scene.character_anchor.behavior === "walk";
 
       if (!reducedMotion) {
-        elapsed += dt;
-        const speed = cur.playing ? (isWalkScene ? 22 : 6) : 3;
-        scrollDist += speed * dt;
+        idleElapsed += dt;
+        // Quando pausado, o cenário desacelera suavemente até 0 e fica completamente parado.
+        const targetSpeed = cur.playing ? (isWalkScene ? 22 : 6) : 0;
+        currentSpeed += (targetSpeed - currentSpeed) * Math.min(1, dt * 6);
+        if (Math.abs(currentSpeed) < 0.05 && targetSpeed === 0) {
+          currentSpeed = 0;
+        }
+        scrollDist += currentSpeed * dt;
+        if (cur.playing) {
+          playElapsed += dt;
+        }
       }
 
       ctx.imageSmoothingEnabled = false;
@@ -189,12 +202,13 @@ export function PixelWorldCanvas({
       for (const layer of scene.layers) {
         if (!layer.behind_timer) continue;
         const img = getLoadedImage(layer.url, requestOnce);
-        if (img) drawWrappedLayer(ctx, img, layer, scrollDist, elapsed, reducedMotion);
+        if (img) drawWrappedLayer(ctx, img, layer, scrollDist, playElapsed, reducedMotion);
       }
 
       // 2. Contador integrado na zona segura do céu (atrás de nuvens, árvores, chuva e partículas)
       if (cur.counterText) {
-        const breatheY = reducedMotion ? 0 : Math.round(Math.sin(elapsed * 0.9) * 1);
+        const breatheY =
+          reducedMotion || !cur.playing ? 0 : Math.round(Math.sin(playElapsed * 0.9) * 1);
         drawPixelCounter(ctx, cur.counterText, scene, breatheY);
       }
 
@@ -202,7 +216,7 @@ export function PixelWorldCanvas({
       for (const layer of scene.layers) {
         if (layer.behind_timer || layer.foreground) continue;
         const img = getLoadedImage(layer.url, requestOnce);
-        if (img) drawWrappedLayer(ctx, img, layer, scrollDist, elapsed, reducedMotion);
+        if (img) drawWrappedLayer(ctx, img, layer, scrollDist, playElapsed, reducedMotion);
       }
 
       // 4. Personagem pixel art 32x32 + sombra de contato + chapéu em camada separada
@@ -213,9 +227,10 @@ export function PixelWorldCanvas({
           : "study"
         : "idle";
       const animSpec = model.animations[animName] ?? model.animations.idle;
+      const animClock = cur.playing ? playElapsed : idleElapsed;
       const charFrame = reducedMotion
         ? 0
-        : Math.floor(elapsed * animSpec.fps) % Math.max(1, animSpec.frames);
+        : Math.floor(animClock * animSpec.fps) % Math.max(1, animSpec.frames);
       const hatBob = animSpec.bob[charFrame] ?? 0;
 
       // Sombra de contato suave em pixel-grid no chão
@@ -260,7 +275,7 @@ export function PixelWorldCanvas({
       for (const layer of scene.layers) {
         if (!layer.foreground) continue;
         const img = getLoadedImage(layer.url, requestOnce);
-        if (img) drawWrappedLayer(ctx, img, layer, scrollDist, elapsed, reducedMotion);
+        if (img) drawWrappedLayer(ctx, img, layer, scrollDist, playElapsed, reducedMotion);
       }
 
       if (!reducedMotion) {
@@ -269,7 +284,15 @@ export function PixelWorldCanvas({
     };
 
     rafId = requestAnimationFrame(drawFrame);
-    return () => cancelAnimationFrame(rafId);
+    return () => {
+      staticRedrawRef.current = null;
+      cancelAnimationFrame(rafId);
+    };
+  }, []);
+
+  // Em `prefers-reduced-motion`, redesenha o quadro estático quando uma prop muda.
+  useEffect(() => {
+    staticRedrawRef.current?.();
   }, [stageId, playing, character, skin, hat, counterText]);
 
   return (

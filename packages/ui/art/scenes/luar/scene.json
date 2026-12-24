@@ -96,7 +96,7 @@
       "id": "far_bg",
       "file": "01_far_bg.png",
       "parallax": 0.05,
-      "behind_timer": false
+      "behind_timer": true
     },
     {
       "id": "mid_bg",

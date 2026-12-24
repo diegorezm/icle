@@ -235,10 +235,12 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
             x = (fx0 + dx) % CANVAS_W
             y = fy0 + dy
             fx.px(ox + x, y, "lantern_cream" if (f + i) % 2 == 0 else "water_gold")
-        # Drifting pink lotus petals
+        # Drifting pink lotus petals in smooth closed figure-eight oscillation (zero snap on wrap)
         for i, (px0, py0) in enumerate(petals):
-            x = (px0 + f * 3) % CANVAS_W
-            y = py0 + f * 2 + (i % 2)
+            dx = int(round(math.sin(phase + i * 1.2) * 4))
+            dy = int(round(math.cos(phase + i * 0.9) * 2))
+            x = (px0 + dx) % CANVAS_W
+            y = py0 + dy
             fx.px(ox + x, y, "lotus_hi")
             fx.px(ox + ((x + 1) % CANVAS_W), y, "lotus_mid")
         # Subtle water ripple glints around center lily pad
@@ -294,7 +296,7 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
         "palette": list(PALETTE.values()),
         "layers": [
             {"id": "sky", "file": "00_sky.png", "parallax": 0.0, "behind_timer": True},
-            {"id": "far_bg", "file": "01_far_bg.png", "parallax": 0.06, "behind_timer": False},
+            {"id": "far_bg", "file": "01_far_bg.png", "parallax": 0.06, "behind_timer": True},
             {"id": "mid_bg", "file": "02_mid_bg.png", "parallax": 0.0, "behind_timer": False},
             {"id": "ground_water", "file": "03_ground_water.png", "parallax": 0.0, "behind_timer": False},
             {"id": "props", "file": "04_props.png", "parallax": 0.0, "behind_timer": False},

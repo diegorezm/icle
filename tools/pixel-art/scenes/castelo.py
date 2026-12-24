@@ -205,17 +205,18 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
     _draw_torch_sconce(mid, 224, wall_top + 7)
     _draw_torch_sconce(mid, 304, wall_top + 7)
 
-    # 03_ground_water.png — Heavy basalt rampart walkway (tileable)
+    # 03_ground_water.png — Heavy basalt rampart walkway (exact 16 x 20px = 320px seamless)
     ground = PixelCanvas(PALETTE, wrap_x=True)
     ground.hline(0, CANVAS_W - 1, GROUND_Y, "ink_void")
     ground.rect(0, GROUND_Y + 1, CANVAS_W, 18, "stone_dark")
     for row_idx, ry in enumerate((GROUND_Y + 1, GROUND_Y + 7, GROUND_Y + 13)):
-        off = (row_idx % 2) * 12
-        for sx in range(off, CANVAS_W + 24, 24):
-            ground.rect(sx, ry, 22, 5, "stone_mid")
-            ground.hline(sx + 1, sx + 20, ry, "stone_lit")
-            ground.hline(sx, sx + 21, ry + 4, "basalt_dark")
-            ground.vline(sx + 22, ry, ry + 4, "ink_void")
+        off = (row_idx % 2) * 10
+        for i in range(CANVAS_W // 20):
+            sx = i * 20 + off
+            ground.rect(sx, ry, 18, 5, "stone_mid")
+            ground.hline(sx + 1, sx + 16, ry, "stone_lit")
+            ground.hline(sx, sx + 17, ry + 4, "basalt_dark")
+            ground.vline(sx + 18, ry, ry + 4, "ink_void")
 
     # Deep fortress stone foundation (y: 157..179)
     ground.hline(0, CANVAS_W - 1, GROUND_Y + 19, "ink_void")
@@ -237,23 +238,25 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
         props.hline(bx - 2, bx + 2, GROUND_Y - 12, "torch_gold")
         props.px(bx, GROUND_Y - 13, "torch_cream")
 
-    # 05_ambient_fx.png — 4-frame looping rising embers & torch flicker
+    # 05_ambient_fx.png — 4-frame mathematically seamless rising embers & torch flicker
     fx_frames = 4
     fx = PixelCanvas(PALETTE, w=CANVAS_W * fx_frames, h=CANVAS_H, wrap_x=False)
+    # Vertical ember band y: 74..134 (height 60 = 4 frames * 15px) -> zero snap across frame 3 -> 0
+    ember_band_top = 74
+    ember_band_h = 60
     embers = [
-        (32, 102), (68, 120), (96, 112), (128, 98), (168, 86),
-        (208, 118), (248, 106), (288, 94), (308, 114), (144, 126),
+        (32, 10), (68, 28), (96, 44), (128, 18), (168, 52),
+        (208, 34), (248, 6), (288, 40), (308, 22), (144, 48),
     ]
     torch_xs = [32, 126, 224, 304]
     for f in range(fx_frames):
         ox = f * CANVAS_W
         phase = f * (math.pi / 2.0)
-        for i, (ex0, ey0) in enumerate(embers):
-            y = ey0 - f * 4
+        for i, (ex0, ey_rel) in enumerate(embers):
+            y = ember_band_top + ((ey_rel - f * 15) % ember_band_h)
             x = (ex0 + int(round(math.sin(phase + i) * 2))) % CANVAS_W
             col = "torch_cream" if (f + i) % 3 == 0 else ("torch_gold" if (f + i) % 2 == 0 else "ember_mid")
-            if 68 < y < GROUND_Y - 2:
-                fx.px(ox + x, y, col)
+            fx.px(ox + x, y, col)
         # Torch flame tip flicker
         for i, tx0 in enumerate(torch_xs):
             flicker_dx = -1 if (f + i) % 2 == 0 else 1
@@ -304,7 +307,7 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
         "palette": list(PALETTE.values()),
         "layers": [
             {"id": "sky", "file": "00_sky.png", "parallax": 0.0, "behind_timer": True},
-            {"id": "far_bg", "file": "01_far_bg.png", "parallax": 0.14, "behind_timer": False},
+            {"id": "far_bg", "file": "01_far_bg.png", "parallax": 0.14, "behind_timer": True},
             {"id": "mid_bg", "file": "02_mid_bg.png", "parallax": 0.48, "behind_timer": False},
             {"id": "ground_water", "file": "03_ground_water.png", "parallax": 1.0, "behind_timer": False},
             {"id": "props", "file": "04_props.png", "parallax": 1.0, "behind_timer": False},

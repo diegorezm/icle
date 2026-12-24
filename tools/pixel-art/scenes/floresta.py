@@ -288,11 +288,11 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
 
     # 03_ground_water.png — Grass verge, crystal brook peek, cobblestone road & deep soil (tileable)
     ground = PixelCanvas(PALETTE, wrap_x=True)
-    # Calm brook band behind road verge (y: 131..136)
+    # Calm brook band behind road verge (y: 131..136) — step 16 divides 320 cleanly
     ground.rect(0, GROUND_Y - 6, CANVAS_W, 6, "brook_teal")
-    for x in range(0, CANVAS_W, 11):
-        ground.hline(x, x + 4, GROUND_Y - 4, "sky_horizon")
-        ground.hline(x + 5, x + 7, GROUND_Y - 2, "far_ridge")
+    for x in range(0, CANVAS_W, 16):
+        ground.hline(x, x + 5, GROUND_Y - 4, "sky_horizon")
+        ground.hline(x + 7, x + 10, GROUND_Y - 2, "far_ridge")
 
     # Lush grass bank top edge (y: 134..138)
     ground.rect(0, GROUND_Y - 3, CANVAS_W, 4, "foliage_mid")
@@ -304,14 +304,14 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
     # Crisp dark top outline of road surface at GROUND_Y (138)
     ground.hline(0, CANVAS_W - 1, GROUND_Y, "ink_deep")
 
-    # Cobblestone & earth study path (y: 139..156)
+    # Cobblestone & earth study path (y: 139..156) — exact 20 stones of 16px = 320px seamless wrap
     ground.rect(0, GROUND_Y + 1, CANVAS_W, 18, "earth_mid")
     ground.rect(0, GROUND_Y + 1, CANVAS_W, 3, "stone_lit")
-    # Alternating pixel flagstones
     for row_idx, ry in enumerate((GROUND_Y + 4, GROUND_Y + 9, GROUND_Y + 14)):
         offset = (row_idx % 2) * 8
-        for sx in range(offset, CANVAS_W + 16, 16):
-            stone_w = 13 if (sx // 16) % 3 != 0 else 11
+        for i in range(CANVAS_W // 16):
+            sx = i * 16 + offset
+            stone_w = 13 if i % 4 != 0 else 12
             ground.rect(sx, ry, stone_w, 4, "stone_mid")
             ground.hline(sx + 1, sx + stone_w - 2, ry, "stone_lit")
             ground.hline(sx, sx + stone_w - 1, ry + 3, "slate_shadow")
@@ -426,7 +426,7 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
         "palette": list(PALETTE.values()),
         "layers": [
             {"id": "sky", "file": "00_sky.png", "parallax": 0.0, "behind_timer": True},
-            {"id": "far_bg", "file": "01_far_bg.png", "parallax": 0.16, "behind_timer": False},
+            {"id": "far_bg", "file": "01_far_bg.png", "parallax": 0.16, "behind_timer": True},
             {"id": "mid_bg", "file": "02_mid_bg.png", "parallax": 0.45, "behind_timer": False},
             {"id": "ground_water", "file": "03_ground_water.png", "parallax": 1.0, "behind_timer": False},
             {"id": "props", "file": "04_props.png", "parallax": 1.0, "behind_timer": False},

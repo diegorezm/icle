@@ -165,27 +165,27 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
     _draw_column(mid, 246, GROUND_Y - 2, 48, broken=False)
     _draw_column(mid, 294, GROUND_Y - 2, 28, broken=True)
 
-    # Mossy low stone wall connecting ruins
+    # Mossy low stone wall connecting ruins — step 16 divides 320 cleanly
     mid.rect(0, GROUND_Y - 12, CANVAS_W, 10, "stone_dark")
     mid.hline(0, CANVAS_W - 1, GROUND_Y - 12, "stone_mid")
-    for wx in range(0, CANVAS_W, 12):
+    for wx in range(0, CANVAS_W, 16):
         mid.vline(wx, GROUND_Y - 11, GROUND_Y - 3, "ink_soft")
-        if wx % 24 == 0:
-            mid.rect(wx + 2, GROUND_Y - 13, 6, 3, "moss_mid")
-            mid.hline(wx + 3, wx + 6, GROUND_Y - 13, "moss_hi")
+        if wx % 32 == 0:
+            mid.rect(wx + 3, GROUND_Y - 13, 7, 3, "moss_mid")
+            mid.hline(wx + 4, wx + 8, GROUND_Y - 13, "moss_hi")
 
-    # 03_ground_water.png — Wet mossy flagstones with puddle reflections (tileable)
+    # 03_ground_water.png — Wet mossy flagstones with puddle reflections (seamless 16 x 20px = 320px)
     ground = PixelCanvas(PALETTE, wrap_x=True)
     ground.hline(0, CANVAS_W - 1, GROUND_Y, "ink_deep")
     ground.rect(0, GROUND_Y + 1, CANVAS_W, 17, "stone_dark")
-    # Flagstone paving
     for row_idx, ry in enumerate((GROUND_Y + 1, GROUND_Y + 7, GROUND_Y + 13)):
         off = (row_idx % 2) * 10
-        for sx in range(off, CANVAS_W + 20, 20):
+        for i in range(CANVAS_W // 20):
+            sx = i * 20 + off
             ground.rect(sx, ry, 18, 5, "stone_mid")
             ground.hline(sx + 1, sx + 16, ry, "stone_lit")
             ground.vline(sx + 18, ry, ry + 4, "ink_soft")
-            if (sx + row_idx * 7) % 3 == 0:
+            if (i + row_idx) % 4 == 0:
                 ground.px(sx + 2, ry + 4, "moss_lit")
                 ground.px(sx + 3, ry + 4, "moss_mid")
 
@@ -216,17 +216,20 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
     props.vline(rx + 4, GROUND_Y - 11, GROUND_Y - 5, "puddle_lit")
     props.hline(rx + 3, rx + 5, GROUND_Y - 9, "puddle_lit")
 
-    # 05_ambient_fx.png — 4-frame looping diagonal rain streaks + puddle splash rings
+    # 05_ambient_fx.png — 4-frame mathematically seamless diagonal rain streaks + puddle splash rings
     fx_frames = 4
     fx = PixelCanvas(PALETTE, w=CANVAS_W * fx_frames, h=CANVAS_H, wrap_x=False)
-    drops = [((i * 23 + 7) % CANVAS_W, (i * 37 + 11) % (GROUND_Y - 10), 6 + (i % 4)) for i in range(44)]
+    # Period = 136px vertically (4 frames * 34px) and 32px horizontally (4 frames * 8px) -> 100% seamless loop
+    step_y = 34
+    step_x = 8
+    rain_h = step_y * fx_frames  # 136
+    drops = [((i * 29 + 5) % CANVAS_W, (i * 41 + 7) % rain_h, 6 + (i % 3)) for i in range(44)]
     puddle_xs = [60, 168, 276]
     for f in range(fx_frames):
         ox = f * CANVAS_W
         for rx0, ry0, rlen in drops:
-            # Advance rain smoothly diagonally down-left across the 4 looping frames
-            x_start = (rx0 - f * 7) % CANVAS_W
-            y_start = (ry0 + f * 26) % (GROUND_Y - 4)
+            x_start = (rx0 - f * step_x) % CANVAS_W
+            y_start = (ry0 + f * step_y) % rain_h
             for k in range(rlen):
                 px = (x_start - k // 3) % CANVAS_W
                 py = y_start + k
@@ -287,7 +290,7 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
         "palette": list(PALETTE.values()),
         "layers": [
             {"id": "sky", "file": "00_sky.png", "parallax": 0.0, "behind_timer": True},
-            {"id": "far_bg", "file": "01_far_bg.png", "parallax": 0.14, "behind_timer": False},
+            {"id": "far_bg", "file": "01_far_bg.png", "parallax": 0.14, "behind_timer": True},
             {"id": "mid_bg", "file": "02_mid_bg.png", "parallax": 0.48, "behind_timer": False},
             {"id": "ground_water", "file": "03_ground_water.png", "parallax": 1.0, "behind_timer": False},
             {"id": "props", "file": "04_props.png", "parallax": 1.0, "behind_timer": False},

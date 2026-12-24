@@ -210,29 +210,31 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
         props.vline(cx + 2, GROUND_Y - 5, GROUND_Y - 1, "coral_soft")
         props.px(cx, GROUND_Y - 7, "lamp_cream")
 
-    # 05_ambient_fx.png — 4-frame looping rising underwater bubbles & glowing dust motes
+    # 05_ambient_fx.png — 4-frame mathematically seamless rising underwater bubbles & glowing dust motes
     fx_frames = 4
     fx = PixelCanvas(PALETTE, w=CANVAS_W * fx_frames, h=CANVAS_H, wrap_x=False)
+    # Bubble column band y: 68..132 (height 64 = 4 frames * 16px) -> zero snap across frame 3 -> 0
+    bub_top = 68
+    bub_h = 64
     bubbles = [
-        (36, 118, 2), (76, 98, 1), (124, 112, 2), (146, 88, 1),
-        (178, 106, 2), (206, 92, 1), (250, 116, 2), (288, 96, 1),
+        (36, 48, 2), (76, 16, 1), (124, 36, 2), (146, 8, 1),
+        (178, 44, 2), (206, 24, 1), (250, 56, 2), (288, 12, 1),
     ]
     motes = [(96, 102), (138, 120), (186, 118), (224, 100)]
     for f in range(fx_frames):
         ox = f * CANVAS_W
         phase = f * (math.pi / 2.0)
-        for i, (bx0, by0, rad) in enumerate(bubbles):
-            y = by0 - f * 5
+        for i, (bx0, by_rel, rad) in enumerate(bubbles):
+            y = bub_top + ((by_rel - f * 16) % bub_h)
             x = bx0 + int(round(math.sin(phase + i) * 2))
-            if 68 < y < GROUND_Y - 4:
-                if rad == 2:
-                    fx.px(ox + x, y - 1, "ray_lit")
-                    fx.px(ox + x, y + 1, "ray_mid")
-                    fx.px(ox + x - 1, y, "bubble_hi")
-                    fx.px(ox + x + 1, y, "ray_lit")
-                else:
-                    fx.px(ox + x, y, "bubble_hi")
-                    fx.px(ox + x + 1, y + 1, "ray_lit")
+            if rad == 2:
+                fx.px(ox + x, y - 1, "ray_lit")
+                fx.px(ox + x, y + 1, "ray_mid")
+                fx.px(ox + x - 1, y, "bubble_hi")
+                fx.px(ox + x + 1, y, "ray_lit")
+            else:
+                fx.px(ox + x, y, "bubble_hi")
+                fx.px(ox + x + 1, y + 1, "ray_lit")
         for i, (mx0, my0) in enumerate(motes):
             dx = int(round(math.cos(phase + i) * 2))
             dy = int(round(math.sin(phase + i) * 2))
@@ -283,7 +285,7 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
         "palette": list(PALETTE.values()),
         "layers": [
             {"id": "sky", "file": "00_sky.png", "parallax": 0.0, "behind_timer": True},
-            {"id": "far_bg", "file": "01_far_bg.png", "parallax": 0.0, "behind_timer": False},
+            {"id": "far_bg", "file": "01_far_bg.png", "parallax": 0.0, "behind_timer": True},
             {"id": "mid_bg", "file": "02_mid_bg.png", "parallax": 0.0, "behind_timer": False},
             {"id": "ground_water", "file": "03_ground_water.png", "parallax": 0.0, "behind_timer": False},
             {"id": "props", "file": "04_props.png", "parallax": 0.0, "behind_timer": False},

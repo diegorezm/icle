@@ -308,7 +308,7 @@ def build() -> tuple[dict, dict[str, np.ndarray]]:
         "palette": list(PALETTE.values()),
         "layers": [
             {"id": "sky", "file": "00_sky.png", "parallax": 0.0, "behind_timer": True},
-            {"id": "far_bg", "file": "01_far_bg.png", "parallax": 0.05, "behind_timer": False},
+            {"id": "far_bg", "file": "01_far_bg.png", "parallax": 0.05, "behind_timer": True},
             {"id": "mid_bg", "file": "02_mid_bg.png", "parallax": 0.0, "behind_timer": False},
             {"id": "ground_water", "file": "03_ground_water.png", "parallax": 0.0, "behind_timer": False},
             {"id": "props", "file": "04_props.png", "parallax": 0.0, "behind_timer": False},
