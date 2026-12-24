@@ -61,6 +61,8 @@ export type RoadCard = {
   shortSubject: string;
   subjectIndex: number;
   topic?: string;
+  topicNote?: string;
+  subjectNote?: string;
   minutes?: number;
   xp?: number;
 };
@@ -100,7 +102,7 @@ function roadCards(
   const { items, position } = cycleState(data, examId);
   if (!items.length) return [];
   const subjectIndexById = new Map(order.map((s, i) => [s.id, i]));
-  const subjectNameById = new Map(order.map((s) => [s.id, s.name]));
+  const subjectById = new Map(order.map((s) => [s.id, s]));
   const topicName = (id: string) => {
     const topic = topicById.get(id);
     return topic ? topicPath(data, topic, topicById) : undefined;
@@ -123,7 +125,9 @@ function roadCards(
       state === "done"
         ? lastTopicByCycleItem.get(item.id)?.topicId
         : suggestNextTopic(data, item.subjectId)?.id;
-    const subject = subjectNameById.get(item.subjectId) ?? "Matéria";
+    const subjectObj = subjectById.get(item.subjectId);
+    const subject = subjectObj?.name ?? "Matéria";
+    const topicObj = topicId ? topicById.get(topicId) : undefined;
     cards.push({
       key: item.id,
       cycleItemId: item.id,
@@ -135,6 +139,8 @@ function roadCards(
       shortSubject: shorten(subject, 14),
       subjectIndex: subjectIndexById.get(item.subjectId) ?? 0,
       topic: topicId ? topicName(topicId) : undefined,
+      topicNote: topicObj?.note?.trim() || undefined,
+      subjectNote: subjectObj?.note?.trim() || undefined,
       minutes: item.minutes,
       xp: item.minutes,
     });
@@ -383,6 +389,7 @@ export function useHome() {
     view,
     canOpenPomolotl: Boolean(platform.externalTimerLinks),
     start: (cycleItemId: string) => navigate({ to: "/estudar", search: { bloco: cycleItemId } }),
+    resumeStudy: () => navigate({ to: "/estudar" }),
     openMockExams: () => navigate({ to: "/simulados" }),
     skipTo: (cycleItemId: string) =>
       view && update((current) => skipToCycleItem(current, view.exam.id, cycleItemId)),
