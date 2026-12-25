@@ -118,11 +118,33 @@ async function main() {
       process.exit(1);
     }
     const userId = existing[0]!.id;
-    execSqlFile(envName, [
-      `UPDATE account SET password = ${sqlVal(passwordHash)}, updated_at = ${nowMs} WHERE user_id = ${sqlVal(userId)} AND provider_id = 'credential';`,
-    ]);
+    const credRows = queryJson<{ id: string }>(
+      envName,
+      `SELECT id FROM account WHERE user_id = ${sqlVal(userId)} AND provider_id = 'credential' LIMIT 1;`,
+    );
+    const statements =
+      credRows.length > 0
+        ? [
+            `UPDATE account SET password = ${sqlVal(passwordHash)}, updated_at = ${nowMs} WHERE user_id = ${sqlVal(userId)} AND provider_id = 'credential';`,
+          ]
+        : [
+            `INSERT INTO account (id, account_id, provider_id, user_id, password, created_at, updated_at) VALUES (${[
+              uid(),
+              userId,
+              "credential",
+              userId,
+              passwordHash,
+              nowMs,
+              nowMs,
+            ]
+              .map(sqlVal)
+              .join(", ")});`,
+          ];
+    // Revoga todas as sessões ativas ao redefinir a senha.
+    statements.push(`DELETE FROM session WHERE user_id = ${sqlVal(userId)};`);
+    execSqlFile(envName, statements);
     console.log("");
-    console.log(`Senha atualizada em ${envName}!`);
+    console.log(`Senha atualizada e sessões anteriores encerradas em ${envName}!`);
     console.log(`  E-mail : ${email}`);
     console.log(`  Senha  : ${password}`);
     return;

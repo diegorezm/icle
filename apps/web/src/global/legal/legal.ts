@@ -50,9 +50,22 @@ export const acceptLegal = async (documents: Accepted[]) => {
  * confirmado). Fica no aparelho e é registrado no primeiro acesso.
  */
 const SIGNUP_KEY = "aceite-no-cadastro";
+const SIGNUP_TTL_MS = 15 * 60 * 1000;
 
-export async function rememberSignupAcceptance() {
-  platform.preferences.set(SIGNUP_KEY, JSON.stringify(await currentLegal()));
+type StoredSignupAcceptance = {
+  email?: string;
+  documents: Accepted[];
+  savedAt: number;
+};
+
+export async function rememberSignupAcceptance(email?: string) {
+  const normalized = email?.trim().toLowerCase() || undefined;
+  const payload: StoredSignupAcceptance = {
+    ...(normalized ? { email: normalized } : {}),
+    documents: await currentLegal(),
+    savedAt: Date.now(),
+  };
+  platform.preferences.set(SIGNUP_KEY, JSON.stringify(payload));
 }
 
 /** Esquece o aceite do cadastro (depois de registrado na API). */
@@ -60,12 +73,30 @@ export function clearSignupAcceptance() {
   platform.preferences.remove(SIGNUP_KEY);
 }
 
-/** Aceite feito no cadastro, se ainda não foi registrado. Não apaga: ver `clearSignupAcceptance`. */
-export function peekSignupAcceptance(): Accepted[] | null {
+/** Aceite feito no cadastro para a mesma conta e ainda recente. */
+export function peekSignupAcceptance(currentEmail?: string | null): Accepted[] | null {
   const raw = platform.preferences.get(SIGNUP_KEY);
+  if (!raw) return null;
   try {
-    return raw ? (JSON.parse(raw) as Accepted[]) : null;
+    const parsed = JSON.parse(raw) as Partial<StoredSignupAcceptance>;
+    if (!parsed || !Array.isArray(parsed.documents) || typeof parsed.savedAt !== "number") {
+      clearSignupAcceptance();
+      return null;
+    }
+    if (Date.now() - parsed.savedAt > SIGNUP_TTL_MS) {
+      clearSignupAcceptance();
+      return null;
+    }
+    const normalized = currentEmail?.trim().toLowerCase();
+    if (parsed.email && normalized && parsed.email !== normalized) {
+      return null;
+    }
+    if (parsed.email && !normalized) {
+      return null;
+    }
+    return parsed.documents;
   } catch {
+    clearSignupAcceptance();
     return null;
   }
 }

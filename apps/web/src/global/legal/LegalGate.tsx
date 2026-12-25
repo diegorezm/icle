@@ -10,10 +10,10 @@ import { useLegalGate } from "./useLegalGate";
  * mudança relevante. Não fecha sem aceitar; exportar os dados e excluir a
  * conta continuam ao alcance.
  */
-export function LegalGate() {
+export function LegalGate({ userEmail }: { userEmail?: string | null }) {
   const { syncNow } = useStoreActions();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
-  const { pending, accept, busy, error } = useLegalGate(() => void syncNow());
+  const { pending, accept, busy, error } = useLegalGate(userEmail, () => void syncNow());
   // Em /conta o estudante pode sair, exportar ou excluir a conta mesmo sem aceitar.
   if (pending.length === 0 || pathname === "/conta") return null;
   const first = pending.every((p) => p.first);

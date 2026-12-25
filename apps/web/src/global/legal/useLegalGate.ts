@@ -12,7 +12,7 @@ import {
 const PENDING_KEY = ["legal", "pendentes"] as const;
 
 /** O que falta aceitar; registra o aceite do cadastro quando ele bate com o vigente. */
-export function useLegalGate(onAccepted: () => void) {
+export function useLegalGate(userEmail: string | null | undefined, onAccepted: () => void) {
   const queryClient = useQueryClient();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -25,7 +25,7 @@ export function useLegalGate(onAccepted: () => void) {
     queryKey: PENDING_KEY,
     queryFn: async () => {
       let list = await pendingLegal().catch(() => []);
-      const fromSignup = peekSignupAcceptance();
+      const fromSignup = peekSignupAcceptance(userEmail);
       const matches =
         fromSignup &&
         list.length > 0 &&

@@ -11,6 +11,10 @@ export type Mailer = { send(email: Email): Promise<void> };
  */
 export const outbox: Email[] = [];
 
+function redactUrls(text: string): string {
+  return text.replace(/([?&](?:token|code)=)[^&\s]+/gi, "$1[REDACTED]");
+}
+
 export function createMailer(env: AppEnv): Mailer {
   const mode = env.EMAIL_MODE as string;
   if (mode === "memory")
@@ -21,7 +25,9 @@ export function createMailer(env: AppEnv): Mailer {
     };
   return {
     async send(email) {
-      console.log(JSON.stringify({ event: "email", ...email }));
+      console.log(
+        JSON.stringify({ event: "email", to: email.to, subject: email.subject, text: redactUrls(email.text) }),
+      );
     },
   };
 }

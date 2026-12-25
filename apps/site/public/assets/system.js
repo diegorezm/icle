@@ -247,7 +247,7 @@ function openNow() {
    Without data-endpoint the browser sends it its own way (a mailto: stand-in opens the mail app) and no success line
    is ever shown. Paste is never blocked. */
 function forms() {
-  document.querySelectorAll('form.form').forEach(form => {
+  document.querySelectorAll('form.form:not([data-custom-form])').forEach(form => {
     form.noValidate = true;
     const status = form.querySelector('[data-form-status]');
     if (status && !status.hasAttribute('role') && !status.hasAttribute('aria-live')) status.setAttribute('role', 'status');

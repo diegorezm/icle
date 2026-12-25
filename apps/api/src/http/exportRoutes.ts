@@ -12,7 +12,7 @@ const BOM = String.fromCharCode(0xfeff);
 
 /** Exportação dos dados do estudante: tudo em JSON (com conta e aceites LGPD) ou sessões em CSV. */
 export const exportRoutes = new Hono<AppContext>()
-  .use(requireUser, rateLimit("API_LIMITER", (c) => c.get("userId")))
+  .use(requireUser, rateLimit("AUTH_LIMITER", (c) => `export:${c.get("userId")}`))
   .get("/", async (c) => {
     const format = c.req.query("formato") === "csv" ? "csv" : "json";
     const db = createDb(c.env.DB);

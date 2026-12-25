@@ -20,13 +20,18 @@ export const authClient = createAuthClient({
   },
 });
 
-/** Sai da conta e esquece o token, a sessão em cache e o cronômetro do aparelho. */
-export async function signOut() {
-  await authClient.signOut();
-  timerStore.set(null);
-  platform.preferences.remove("sessao_offline");
-  await saveSessionToken(null);
-  queryClient.clear();
+/** Sai da conta e esquece o token, a sessão em cache, aceite pendente e o cronômetro do aparelho. */
+export async function signOut(userId?: string) {
+  try {
+    await authClient.signOut();
+  } finally {
+    timerStore.set(null);
+    platform.preferences.remove("sessao_offline");
+    platform.preferences.remove("aceite-no-cadastro");
+    await saveSessionToken(null);
+    if (userId) await platform.clearSyncStorage(userId).catch(() => undefined);
+    queryClient.clear();
+  }
 }
 
 export const useSession = authClient.useSession;

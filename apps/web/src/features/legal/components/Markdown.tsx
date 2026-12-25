@@ -6,6 +6,17 @@ import type { ReactNode } from "react";
  * Markdown mínimo dos documentos de `docs/legal/`: títulos, parágrafos,
  * listas, tabelas, negrito e links. Links para `x.md` viram a rota `/x`.
  */
+function safeHref(href: string): string | null {
+  if (href.startsWith("/") && !href.startsWith("//")) return href;
+  try {
+    const parsed = new URL(href);
+    if (["http:", "https:", "mailto:"].includes(parsed.protocol)) return parsed.href;
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 function inline(text: string): ReactNode[] {
   return text.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).map((part, i) => {
     const bold = part.match(/^\*\*(.+)\*\*$/);
@@ -21,8 +32,10 @@ function inline(text: string): ReactNode[] {
           </Link>
         );
       }
+      const target = safeHref(doc ? `/${doc[1]}` : href!);
+      if (!target) return label;
       return (
-        <a key={i} href={doc ? `/${doc[1]}` : href} className={textLinkClass} rel="noreferrer">
+        <a key={i} href={target} className={textLinkClass} rel="noopener noreferrer">
           {label}
         </a>
       );

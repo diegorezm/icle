@@ -7,6 +7,11 @@ export default tseslint.config(
     ignores: [
       "**/dist/**",
       "**/.wrangler/**",
+      "**/.tanstack/**",
+      "**/.astro/**",
+      ".taste-skill/**",
+      "apps/mobile/android/**",
+      "tools/**",
       "**/worker-configuration.d.ts",
       "**/routeTree.gen.ts",
       "docs/**",

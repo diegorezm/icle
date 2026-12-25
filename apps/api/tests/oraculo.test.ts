@@ -42,6 +42,16 @@ async function studentWithExam() {
   return student;
 }
 
+function consentHandleFrom(response: Response): string {
+  const consentUrl = new URL(response.headers.get("location")!, ORIGIN);
+  expect(consentUrl.pathname).toBe("/conectar-ia");
+  // Handle trafega no fragmento (#handle=...) e nunca em query string.
+  expect(consentUrl.search).toBe("");
+  const handle = new URLSearchParams(consentUrl.hash.replace(/^#/, "")).get("handle");
+  expect(handle).toBeTruthy();
+  return handle!;
+}
+
 /** Faz o fluxo OAuth inteiro como um cliente MCP faria e devolve o token. */
 async function connect(cookie: string, clientName = "Claude") {
   const ip = `203.0.113.${++oauthClientCounter}`;
@@ -76,17 +86,29 @@ async function connect(cookie: string, clientName = "Claude") {
 
   const authorize = await fetchWorker(`/authorize?${query}`, { headers: { cookie } }, ip);
   expect(authorize.status).toBe(302);
-  const consentUrl = new URL(authorize.headers.get("location")!, ORIGIN);
-  expect(consentUrl.pathname).toBe("/conectar-ia");
-  expect(consentUrl.searchParams.get("cliente")).toBe(clientName);
-  expect(consentUrl.searchParams.get("escopos")).toBe("estudo:ler estudo:propor");
+  const handle = consentHandleFrom(authorize);
+
+  const info = await fetchWorker(
+    "/oauth/consent/info",
+    {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie, origin: ORIGIN },
+      body: JSON.stringify({ handle }),
+    },
+    ip,
+  );
+  expect(info.status).toBe(200);
+  expect(await info.json()).toMatchObject({
+    cliente: clientName,
+    escopos: ["estudo:ler", "estudo:propor"],
+  });
 
   const consent = await fetchWorker(
     "/oauth/consent",
     {
       method: "POST",
       headers: { "content-type": "application/json", cookie: `${cookie}; ${cookieHeader(authorize)}`, origin: ORIGIN },
-      body: JSON.stringify({ handle: consentUrl.searchParams.get("handle"), decision: "permitir" }),
+      body: JSON.stringify({ handle, decision: "permitir" }),
     },
     ip,
   );
@@ -525,8 +547,23 @@ describe("hardening OAuth e exclusão de conta", () => {
       resource: `${ORIGIN}/mcp`,
     });
     const authorize = await fetchWorker(`/authorize?${query}`, { headers: { cookie: student.cookie } });
-    const consentUrl = new URL(authorize.headers.get("location")!, ORIGIN);
-    expect(consentUrl.searchParams.get("escopos")).toBe("estudo:ler estudo:propor");
+    const handle = consentHandleFrom(authorize);
+    const info = await fetchWorker("/oauth/consent/info", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: student.cookie, origin: ORIGIN },
+      body: JSON.stringify({ handle }),
+    });
+    expect(info.status).toBe(200);
+    expect(await info.json()).toMatchObject({ escopos: ["estudo:ler", "estudo:propor"] });
+
+    // Outro usuário não pode ler os metadados de consentimento desse handle.
+    const stranger = await verifiedUser();
+    const crossTenant = await fetchWorker("/oauth/consent/info", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: stranger.cookie, origin: ORIGIN },
+      body: JSON.stringify({ handle }),
+    });
+    expect(crossTenant.status).toBe(403);
   });
 
   it("escopo desconhecido recebe apenas leitura (estudo:ler)", async () => {
@@ -550,8 +587,15 @@ describe("hardening OAuth e exclusão de conta", () => {
     });
     const authorize = await fetchWorker(`/authorize?${query}`, { headers: { cookie: student.cookie } });
     expect(authorize.headers.get("x-content-type-options")).toBe("nosniff");
-    const consentUrl = new URL(authorize.headers.get("location")!, ORIGIN);
-    expect(consentUrl.searchParams.get("escopos")).toBe("estudo:ler");
+    expect(authorize.headers.get("x-frame-options")).toBe("DENY");
+    const handle = consentHandleFrom(authorize);
+    const info = await fetchWorker("/oauth/consent/info", {
+      method: "POST",
+      headers: { "content-type": "application/json", cookie: student.cookie, origin: ORIGIN },
+      body: JSON.stringify({ handle }),
+    });
+    expect(info.status).toBe(200);
+    expect(await info.json()).toMatchObject({ escopos: ["estudo:ler"] });
   });
 
   it("excluir a conta revoga imediatamente os tokens MCP no OAuth", async () => {

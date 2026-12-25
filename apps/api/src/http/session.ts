@@ -8,7 +8,7 @@ import { verifyWsTicket } from "./wsTicket";
  * WebSocket) e guarda o `userId`. Rotas de dados leem o usuário só daqui.
  */
 export const requireUser = createMiddleware<AppContext>(async (c, next) => {
-  if (c.req.path.endsWith("/sync/ws")) {
+  if (c.req.path === "/api/sync/ws") {
     const ticket = c.req.query("ticket");
     if (ticket) {
       const userId = await verifyWsTicket(ticket, c.env.BETTER_AUTH_SECRET);

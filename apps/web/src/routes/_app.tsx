@@ -26,7 +26,7 @@ export const Route = createFileRoute("/_app")({
         <AppShell userName={user.name}>
           <Outlet />
         </AppShell>
-        <LegalGate />
+        <LegalGate userEmail={user.email} />
       </StoreProvider>
     );
   },

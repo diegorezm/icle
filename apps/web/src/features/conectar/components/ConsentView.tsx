@@ -3,10 +3,16 @@ import { AuthLayout } from "@global/components/AuthLayout";
 import type { useConsent } from "../hooks/useConsent";
 
 export function ConsentView({ consent }: { consent: ReturnType<typeof useConsent> }) {
+  if (consent.loading)
+    return (
+      <AuthLayout title="Conectar uma IA">
+        <p className="text-sm text-ink-muted">Conferindo o pedido de conexão...</p>
+      </AuthLayout>
+    );
   if (!consent.valid)
     return (
       <AuthLayout title="Conectar uma IA" mascot="mascote.rosa.dormindo">
-        <Notice tone="error">Esse pedido não é válido. Volte para a sua IA e tente conectar de novo.</Notice>
+        <Notice tone="error">{consent.error || "Esse pedido não é válido. Volte para a sua IA e tente conectar de novo."}</Notice>
       </AuthLayout>
     );
   return (
@@ -34,12 +40,12 @@ export function ConsentView({ consent }: { consent: ReturnType<typeof useConsent
             <ListRow>
               <span className="flex gap-2">
                 <Tag>propor</Tag>
-                <span className="text-sm">Sugerir mudanças de peso, meta, jornada, roteiros e planos. Elas caem na caixa do Oráculo e só valem se você aplicar.</span>
+                <span className="text-sm">Sugerir mudanças de peso, meta, jornada, roteiros e planos na caixa do Oráculo (só valem se você aplicar) e organizar blocos pendentes na agenda semanal.</span>
               </span>
             </ListRow>
           )}
         </div>
-        <p className="text-xs text-ink-muted">Ele nunca registra estudo nem apaga nada. Dá para desconectar a qualquer hora no Oráculo.</p>
+        <p className="text-xs text-ink-muted">Ele nunca registra estudo nem altera sessões, revisões ou blocos já concluídos. Dá para desconectar a qualquer hora no Oráculo.</p>
         <div className="flex gap-2">
           <Button variant="quiet" className="flex-1" disabled={consent.pending} onClick={() => void consent.deny()}>
             Recusar

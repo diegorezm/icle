@@ -1,7 +1,15 @@
 // Service worker do Icle: avisos de Web Push e cache seguro do app shell
 // para abrir offline (nunca guarda respostas da API, OAuth ou MCP).
-const SHELL_CACHE = "icle-shell-v1";
+const SHELL_CACHE = "icle-shell-v2";
 const PRECACHE = ["/", "/manifest.webmanifest", "/icone-192.png", "/icone-512.png"];
+const MAX_ASSET_ENTRIES = 120;
+
+async function trimAssetCache(cache) {
+  const keys = await cache.keys();
+  const assetKeys = keys.filter((req) => new URL(req.url).pathname.startsWith("/assets/"));
+  if (assetKeys.length <= MAX_ASSET_ENTRIES) return;
+  await Promise.all(assetKeys.slice(0, assetKeys.length - MAX_ASSET_ENTRIES).map((k) => cache.delete(k)));
+}
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -41,9 +49,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          if (response.ok) {
+          const contentType = response.headers.get("content-type") ?? "";
+          if (response.ok && contentType.includes("text/html")) {
             const copy = response.clone();
-            void caches.open(SHELL_CACHE).then((c) => c.put("/", copy));
+            event.waitUntil(caches.open(SHELL_CACHE).then((c) => c.put("/", copy)));
           }
           return response;
         })
@@ -60,11 +69,16 @@ self.addEventListener("fetch", (event) => {
           .then((response) => {
             if (response.ok) {
               const copy = response.clone();
-              void caches.open(SHELL_CACHE).then((c) => c.put(request, copy));
+              event.waitUntil(
+                caches
+                  .open(SHELL_CACHE)
+                  .then((c) => c.put(request, copy).then(() => trimAssetCache(c))),
+              );
             }
             return response;
           })
           .catch(() => cached || Response.error());
+        if (cached) event.waitUntil(fetched.catch(() => undefined));
         return cached || fetched;
       }),
     );
@@ -91,8 +105,13 @@ self.addEventListener("push", (event) => {
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const parsed = new URL(event.notification.data?.url ?? "/", self.location.origin);
-  const url = parsed.origin === self.location.origin ? parsed.href : self.location.origin;
+  let url = self.location.origin;
+  try {
+    const parsed = new URL(event.notification.data?.url ?? "/", self.location.origin);
+    if (parsed.origin === self.location.origin) url = parsed.href;
+  } catch {
+    // Mantém a origem padrão em caso de URL inválida.
+  }
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((windows) => {
       const open = windows.find((w) => w.url.startsWith(self.location.origin));

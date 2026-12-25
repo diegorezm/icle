@@ -23,7 +23,7 @@ export function useSignUp() {
         return form.setError("Confirme que você não é um robô.");
       // Guarda o aceite antes: a sessão nasce com o cadastro e o app logado
       // já pode checar os termos antes desta função continuar.
-      await rememberSignupAcceptance();
+      await rememberSignupAcceptance(email);
       const { data, error } = await authClient.signUp.email({
         name: name.trim(),
         email: email.trim(),
@@ -43,7 +43,7 @@ export function useSignUp() {
   const signUpWithGoogle = () =>
     form.run(async () => {
       if (!accepted) return form.setError("Aceite os termos para criar a conta.");
-      await rememberSignupAcceptance();
+      await rememberSignupAcceptance(email);
       const { error } = await authClient.signIn.social({ provider: "google", callbackURL: "/" });
       if (error) {
         clearSignupAcceptance();

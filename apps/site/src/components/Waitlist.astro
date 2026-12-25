@@ -17,6 +17,7 @@ import { primaryAction, waitlistApi } from "../content/links";
     <form
       class="form"
       id="lista-form"
+      data-custom-form
       action={`${waitlistApi}/api/lista-de-espera`}
       method="post"
       data-api={waitlistApi}
@@ -106,6 +107,10 @@ import { primaryAction, waitlistApi } from "../content/links";
           const script = document.createElement("script");
           script.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
           script.async = true;
+          script.onerror = () => {
+            siteKey = null;
+            say("Não foi possível carregar a verificação de segurança. Recarregue ou desative o bloqueador.", true);
+          };
           script.onload = () =>
             w.turnstile?.render(document.getElementById("lista-captcha")!, {
               sitekey: siteKey,

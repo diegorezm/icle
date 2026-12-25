@@ -1,12 +1,17 @@
 import { subjectsInOrder, topicPath } from "./topics";
 import type { AppData } from "./types";
 
-const FORMULA_PREFIX = /^[=+\-@\t\r]/;
+const FORMULA_CONTROL_PREFIX = /^[\t\r\n]/;
+const FORMULA_TRIGGER_PREFIX = /^[=+\-@|%]/;
 
 const cell = (value: unknown) => {
   const raw = value === undefined || value === null ? "" : String(value);
-  // Evita que planilhas (Excel/Calc) executem fórmulas vindas de texto livre ou IA.
-  const text = typeof value === "string" && FORMULA_PREFIX.test(raw) ? `'${raw}` : raw;
+  // Evita que planilhas (Excel/Calc) executem fórmulas vindas de texto livre ou IA
+  // (inclusive com espaços ou quebras de linha iniciais).
+  const isFormula =
+    typeof value === "string" &&
+    (FORMULA_CONTROL_PREFIX.test(raw) || FORMULA_TRIGGER_PREFIX.test(raw.trimStart()));
+  const text = isFormula ? `'${raw}` : raw;
   return /[";\n\r]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
 };
 
@@ -30,8 +35,27 @@ export function sessionsCsv(data: AppData): string {
   return [header.join(";"), ...rows].join("\r\n") + "\r\n";
 }
 
+function groupBy<T>(items: readonly T[], keyOf: (item: T) => string): Map<string, T[]> {
+  const map = new Map<string, T[]>();
+  for (const item of items) {
+    const key = keyOf(item);
+    const list = map.get(key);
+    if (list) list.push(item);
+    else map.set(key, [item]);
+  }
+  return map;
+}
+
 /** Exportação completa em JSON, com nomes legíveis ao lado dos ids. */
 export function exportJson(data: AppData) {
+  const topicsBySubject = groupBy(data.topics, (t) => t.subjectId);
+  const cycleByExam = groupBy(data.cycle, (c) => c.examId);
+  const sessionsByExam = groupBy(data.sessions, (s) => s.examId);
+  const reviewsByExam = groupBy(data.reviews, (r) => r.examId);
+  const mocksByExam = groupBy(data.mockExams, (m) => m.examId);
+  const targetsByExam = groupBy(data.weekTargets, (w) => w.examId);
+  const scheduleByExam = groupBy(data.scheduleBlocks, (b) => b.examId);
+
   return {
     formato: "icle",
     versao: 1,
@@ -39,14 +63,14 @@ export function exportJson(data: AppData) {
       ...exam,
       materias: subjectsInOrder(data, exam.id).map((subject) => ({
         ...subject,
-        assuntos: data.topics.filter((t) => t.subjectId === subject.id),
+        assuntos: topicsBySubject.get(subject.id) ?? [],
       })),
-      jornada: data.cycle.filter((c) => c.examId === exam.id),
-      sessoes: data.sessions.filter((s) => s.examId === exam.id),
-      revisoes: data.reviews.filter((r) => r.examId === exam.id),
-      simulados: data.mockExams.filter((m) => m.examId === exam.id),
-      metasSemanais: data.weekTargets.filter((w) => w.examId === exam.id),
-      agenda: data.scheduleBlocks.filter((b) => b.examId === exam.id),
+      jornada: cycleByExam.get(exam.id) ?? [],
+      sessoes: sessionsByExam.get(exam.id) ?? [],
+      revisoes: reviewsByExam.get(exam.id) ?? [],
+      simulados: mocksByExam.get(exam.id) ?? [],
+      metasSemanais: targetsByExam.get(exam.id) ?? [],
+      agenda: scheduleByExam.get(exam.id) ?? [],
     })),
     preferencias: {
       concursoAtivo: data.activeExamId,

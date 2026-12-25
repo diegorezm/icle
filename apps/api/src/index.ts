@@ -1,5 +1,6 @@
 import { OAuthProvider } from "@cloudflare/workers-oauth-provider";
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { secureHeaders } from "hono/secure-headers";
 import { createDb } from "@icle/db";
 import { routes } from "./app";
@@ -9,12 +10,18 @@ import { oauthRoutes, SCOPES } from "./mcp/oauth";
 import { mcpApiHandler } from "./mcp/server";
 import { sendDueReviewReminders } from "./push/reminders";
 
-const oauthHeaders = secureHeaders();
+const oauthHeaders = secureHeaders({ xFrameOptions: "DENY" });
+const consentBodyLimit = bodyLimit({
+  maxSize: 64 * 1024,
+  onError: (c) => c.json({ error: "Pedido grande demais." }, 413),
+});
 
 /** Tudo que não é /mcp: a API em /api, a autorização OAuth e o consentimento. */
 export const app = new Hono<AppContext>()
   .use("/authorize", oauthHeaders)
   .use("/oauth/*", oauthHeaders)
+  .use("/oauth/consent", consentBodyLimit)
+  .use("/oauth/consent/*", consentBodyLimit)
   .route("/", oauthRoutes)
   .route("/", routes);
 

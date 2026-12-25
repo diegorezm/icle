@@ -30,7 +30,7 @@ describe("Web Push", () => {
     const ana = await verifiedUser();
     const bia = await verifiedUser();
     const { p256dh, auth } = await keys();
-    const endpoint = "https://push.exemplo.com/ana-1";
+    const endpoint = "https://fcm.googleapis.com/fcm/send/ana-1";
     expect((await call("/api/push/assinatura", { cookie: ana.cookie, body: { endpoint, keys: { p256dh, auth } } })).status).toBe(200);
     // Bia não consegue apagar nem sobrescrever a assinatura da Ana.
     const hijack = await call("/api/push/assinatura", { cookie: bia.cookie, body: { endpoint, keys: { p256dh, auth } } });
@@ -38,12 +38,17 @@ describe("Web Push", () => {
     await call("/api/push/assinatura", { method: "DELETE", cookie: bia.cookie, body: { endpoint } });
     const left = await env.DB.prepare("select user_id from push_subscriptions where endpoint = ?").bind(endpoint).first<{ user_id: string }>();
     expect(left?.user_id).toBe(ana.userId);
-    // Recusa endpoint HTTP (não-HTTPS).
+    // Recusa endpoint HTTP (não-HTTPS) e host fora da lista de provedores de push.
     const insecure = await call("/api/push/assinatura", {
       cookie: ana.cookie,
-      body: { endpoint: "http://push.exemplo.com/inseguro", keys: { p256dh, auth } },
+      body: { endpoint: "http://fcm.googleapis.com/inseguro", keys: { p256dh, auth } },
     });
     expect(insecure.status).toBe(400);
+    const ssrf = await call("/api/push/assinatura", {
+      cookie: ana.cookie,
+      body: { endpoint: "https://push.exemplo.com/ssrf", keys: { p256dh, auth } },
+    });
+    expect(ssrf.status).toBe(400);
     await call("/api/push/assinatura", { method: "DELETE", cookie: ana.cookie, body: { endpoint } });
     expect(await env.DB.prepare("select 1 from push_subscriptions where endpoint = ?").bind(endpoint).first()).toBeNull();
     expect((await call("/api/push/assinatura", { body: { endpoint, keys: { p256dh, auth } } })).status).toBe(401);
@@ -61,8 +66,8 @@ describe("Web Push", () => {
     await call("/api/sync/push", { body: { mutations: diffData(emptyData(), studied) }, cookie: student.cookie });
 
     const { vapidJwk, p256dh, auth } = await keys();
-    await call("/api/push/assinatura", { cookie: student.cookie, body: { endpoint: "https://push.exemplo.com/ok", keys: { p256dh, auth } } });
-    await call("/api/push/assinatura", { cookie: student.cookie, body: { endpoint: "https://push.exemplo.com/expirou", keys: { p256dh, auth } } });
+    await call("/api/push/assinatura", { cookie: student.cookie, body: { endpoint: "https://fcm.googleapis.com/fcm/send/ok", keys: { p256dh, auth } } });
+    await call("/api/push/assinatura", { cookie: student.cookie, body: { endpoint: "https://updates.push.services.mozilla.com/wpush/v2/expirou", keys: { p256dh, auth } } });
 
     const sent: string[] = [];
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
@@ -72,14 +77,16 @@ describe("Web Push", () => {
     });
     const notified = await sendDueReviewReminders({ ...env, VAPID_PRIVATE_KEY: vapidJwk });
     expect(notified).toBeGreaterThanOrEqual(1);
-    expect(sent).toContain("https://push.exemplo.com/ok");
-    expect(await env.DB.prepare("select 1 from push_subscriptions where endpoint = ?").bind("https://push.exemplo.com/expirou").first()).toBeNull();
+    expect(sent).toContain("https://fcm.googleapis.com/fcm/send/ok");
+    expect(await env.DB.prepare("select 1 from push_subscriptions where endpoint = ?").bind("https://updates.push.services.mozilla.com/wpush/v2/expirou").first()).toBeNull();
   });
 
-  it("recusa agendar fim de bloco no passado", async () => {
+  it("recusa agendar fim de bloco no passado ou muito próximo", async () => {
     const { cookie } = await verifiedUser();
     const response = await call("/api/push/fim-de-bloco", { cookie, body: { endsAt: Date.now() - 1000, subject: "Português" } });
     expect(response.status).toBe(400);
+    const tooSoon = await call("/api/push/fim-de-bloco", { cookie, body: { endsAt: Date.now() + 1000, subject: "Português" } });
+    expect(tooSoon.status).toBe(400);
     const ok = await call("/api/push/fim-de-bloco", { cookie, body: { endsAt: Date.now() + 60_000, subject: "Português" } });
     expect(ok.status).toBe(200);
     expect((await call("/api/push/fim-de-bloco", { method: "DELETE", cookie })).status).toBe(200);
@@ -99,8 +106,8 @@ describe("Web Push", () => {
       await call("/api/sync/push", { body: { mutations: diffData(emptyData(), studied) }, cookie: student.cookie });
     }
     const { vapidJwk, p256dh, auth } = await keys();
-    await call("/api/push/assinatura", { cookie: ana.cookie, body: { endpoint: "https://push.exemplo.com/quebrado", keys: { p256dh, auth } } });
-    await call("/api/push/assinatura", { cookie: bia.cookie, body: { endpoint: "https://push.exemplo.com/bia-ok", keys: { p256dh, auth } } });
+    await call("/api/push/assinatura", { cookie: ana.cookie, body: { endpoint: "https://fcm.googleapis.com/fcm/send/quebrado", keys: { p256dh, auth } } });
+    await call("/api/push/assinatura", { cookie: bia.cookie, body: { endpoint: "https://web.push.apple.com/bia-ok", keys: { p256dh, auth } } });
 
     const sent: string[] = [];
     vi.spyOn(globalThis, "fetch").mockImplementation(async (input) => {
@@ -111,6 +118,6 @@ describe("Web Push", () => {
     });
     const notified = await sendDueReviewReminders({ ...env, VAPID_PRIVATE_KEY: vapidJwk });
     expect(notified).toBeGreaterThanOrEqual(1);
-    expect(sent).toContain("https://push.exemplo.com/bia-ok");
+    expect(sent).toContain("https://web.push.apple.com/bia-ok");
   });
 });

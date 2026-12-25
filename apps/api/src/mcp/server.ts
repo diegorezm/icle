@@ -29,11 +29,17 @@ function createServer(env: AppEnv, scopes: string[]) {
 
 type OAuthContext = ExecutionContext & { props?: McpProps; auth?: { scope: string[] } };
 
+const MAX_MCP_BODY_BYTES = 256 * 1024;
+
 /** Handler da rota /mcp, chamado pelo OAuthProvider já com o token validado. */
 export const mcpApiHandler = {
   async fetch(request: Request, env: AppEnv, ctx: OAuthContext): Promise<Response> {
     const props = ctx.props;
     if (!props) return new Response("Não autorizado.", { status: 401 });
+    const contentLength = Number(request.headers.get("content-length") ?? "0");
+    if (Number.isFinite(contentLength) && contentLength > MAX_MCP_BODY_BYTES) {
+      return new Response("Pedido grande demais.", { status: 413 });
+    }
     const { success } = await env.API_LIMITER.limit({ key: `mcp:${props.userId}` });
     if (!success) return new Response("Muitas chamadas. Espere um minuto.", { status: 429 });
     const pending = await acceptancesData(createDb(env.DB), props.userId).pending();

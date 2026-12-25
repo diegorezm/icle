@@ -17,6 +17,9 @@
       "database_id": "950154a3-ebca-4e19-ade8-6f3a3a586593"
     }
   ],
+  "ratelimits": [
+    { "name": "WAITLIST_LIMITER", "namespace_id": "2001", "simple": { "limit": 10, "period": 60 } }
+  ],
   "env": {
     "preview": {
       "name": "icle-site-preview",
@@ -26,6 +29,9 @@
           "database_name": "icle-waitlist",
           "database_id": "950154a3-ebca-4e19-ade8-6f3a3a586593"
         }
+      ],
+      "ratelimits": [
+        { "name": "WAITLIST_LIMITER", "namespace_id": "2011", "simple": { "limit": 10, "period": 60 } }
       ]
     },
     "production": {
@@ -37,6 +43,9 @@
           "database_name": "icle-waitlist",
           "database_id": "950154a3-ebca-4e19-ade8-6f3a3a586593"
         }
+      ],
+      "ratelimits": [
+        { "name": "WAITLIST_LIMITER", "namespace_id": "2021", "simple": { "limit": 10, "period": 60 } }
       ]
     }
   }

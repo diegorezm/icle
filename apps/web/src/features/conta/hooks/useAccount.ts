@@ -31,7 +31,7 @@ export function useAccount() {
 
   const signOut = () =>
     form.run(async () => {
-      await endSession();
+      await endSession(session.data?.user.id);
       await navigate({ to: "/entrar" });
     });
 
@@ -60,7 +60,7 @@ export function useAccount() {
       const { error } = await authClient.changePassword({
         currentPassword,
         newPassword,
-        revokeOtherSessions: false,
+        revokeOtherSessions: true,
       });
       if (error) return form.setError(authErrorMessage(error));
       setCurrentPassword("");

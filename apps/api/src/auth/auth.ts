@@ -61,7 +61,9 @@ export function createAuth(env: AppEnv, waitUntil: WaitUntil) {
     emailVerification: {
       sendOnSignUp: canEmail,
       autoSignInAfterVerification: true,
-      sendVerificationEmail: async ({ user, url }) => send(verificationEmail(user, url)),
+      ...(canEmail
+        ? { sendVerificationEmail: async ({ user, url }) => send(verificationEmail(user, url)) }
+        : {}),
     },
     user: {
       deleteUser: {
@@ -93,7 +95,7 @@ export function createAuth(env: AppEnv, waitUntil: WaitUntil) {
             captcha({
               provider: "cloudflare-turnstile",
               secretKey: env.TURNSTILE_SECRET_KEY,
-              endpoints: ["/sign-up/email", "/request-password-reset"],
+              endpoints: ["/sign-up/email", "/request-password-reset", "/send-verification-email"],
             }),
           ]
         : []),

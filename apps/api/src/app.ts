@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { bodyLimit } from "hono/body-limit";
 import { cors } from "hono/cors";
 import { secureHeaders } from "hono/secure-headers";
 import { createDb, user } from "@icle/db";
@@ -21,11 +22,19 @@ const app = new Hono<AppContext>().basePath("/api");
 
 // A resposta 101 do WebSocket tem cabeçalhos imutáveis; só pula nela.
 const headers = secureHeaders();
-app.use("*", (c, next) =>
-  c.req.path === "/api/sync/ws" && c.req.header("upgrade")?.toLowerCase() === "websocket"
-    ? next()
-    : headers(c, next),
-);
+const PUBLIC_CACHEABLE_GET = new Set(["/api/config", "/api/legal"]);
+app.use("*", async (c, next) => {
+  if (c.req.path === "/api/sync/ws" && c.req.header("upgrade")?.toLowerCase() === "websocket") {
+    return next();
+  }
+  await headers(c, next);
+  if (
+    !(c.req.method === "GET" && PUBLIC_CACHEABLE_GET.has(c.req.path)) &&
+    !c.res.headers.has("cache-control")
+  ) {
+    c.res.headers.set("cache-control", "no-store");
+  }
+});
 
 const PUBLIC_SITE_PATHS = new Set(["/api/config", "/api/lista-de-espera"]);
 const nativeCors = cors({
@@ -55,27 +64,43 @@ app.use("*", (c, next) => {
   return nativeCors(c, next);
 });
 
-// Só as ações (POST) contam para o limite; ler a sessão não.
-// No login por e-mail também limitamos por conta para frear tentativas distribuídas.
-app.use("/auth/*", async (c, next) => {
-  if (c.req.method !== "POST") return next();
+const SMALL_BODY_LIMIT = bodyLimit({
+  maxSize: 64 * 1024,
+  onError: (c) => c.json({ error: "Pedido grande demais." }, 413),
+});
+const EMAIL_RATE_LIMIT_PATHS = new Set([
+  "/api/auth/sign-in/email",
+  "/api/auth/request-password-reset",
+  "/api/auth/send-verification-email",
+]);
+
+app.use("/auth/*", SMALL_BODY_LIMIT, async (c, next) => {
+  if (c.req.method !== "POST") {
+    const byIp = await c.env.API_LIMITER.limit({ key: `auth-get:${clientIp(c)}` });
+    if (!byIp.success)
+      return c.json({ error: "Muitas tentativas. Espere um minuto e tente de novo." }, 429);
+    return next();
+  }
   const byIp = await c.env.AUTH_LIMITER.limit({ key: `${clientIp(c)}:${c.req.path}` });
   if (!byIp.success)
     return c.json({ error: "Muitas tentativas. Espere um minuto e tente de novo." }, 429);
-  if (c.req.path === "/api/auth/sign-in/email") {
+  if (EMAIL_RATE_LIMIT_PATHS.has(c.req.path)) {
     const body = (await c.req.raw
       .clone()
       .json()
       .catch(() => null)) as { email?: unknown } | null;
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
     if (email) {
-      const byEmail = await c.env.AUTH_LIMITER.limit({ key: `login:${email}` });
+      const byEmail = await c.env.AUTH_LIMITER.limit({ key: `${c.req.path}:${email}` });
       if (!byEmail.success)
         return c.json({ error: "Muitas tentativas. Espere um minuto e tente de novo." }, 429);
     }
   }
   return next();
 });
+app.use("/push/*", SMALL_BODY_LIMIT);
+app.use("/legal/*", SMALL_BODY_LIMIT);
+app.use("/lista-de-espera", SMALL_BODY_LIMIT);
 app.on(["GET", "POST"], "/auth/*", (c) =>
   createAuth(c.env, (promise) => c.executionCtx.waitUntil(promise)).handler(c.req.raw),
 );
@@ -90,7 +115,7 @@ const routes = app
   .route("/oraculo/conexoes", connectionRoutes)
   .route("/lista-de-espera", waitlistRoutes)
   .route("/legal", legalRoutes)
-  .get("/health", async (c) => {
+  .get("/health", rateLimit("API_LIMITER", (c) => `health:${clientIp(c)}`), async (c) => {
     try {
       await c.env.DB.prepare("SELECT 1").first();
       return c.json({ ok: true });
