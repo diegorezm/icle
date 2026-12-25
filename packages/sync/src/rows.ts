@@ -5,9 +5,20 @@ type AnyRow = Row & { id: string };
 
 /** A linha sem os campos virtuais do TanStack DB (`$key`, `$origin`...) e sem `undefined`. */
 export function plain<T extends object>(row: T): T {
-  return Object.fromEntries(
-    Object.entries(row).filter(([key, value]) => !key.startsWith("$") && value !== undefined),
-  ) as T;
+  const rec = row as Record<string, unknown>;
+  let needsCopy = false;
+  for (const key in rec) {
+    if (key.charCodeAt(0) === 36 || rec[key] === undefined) {
+      needsCopy = true;
+      break;
+    }
+  }
+  if (!needsCopy) return row;
+  const out: Record<string, unknown> = {};
+  for (const key in rec) {
+    if (key.charCodeAt(0) !== 36 && rec[key] !== undefined) out[key] = rec[key];
+  }
+  return out as T;
 }
 
 /** Monta o `AppData` a partir das linhas de cada tabela. */

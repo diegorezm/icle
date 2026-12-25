@@ -4,7 +4,10 @@ import {
   addScheduleBlock as addDomainScheduleBlock,
   addTopic as addDomainTopic,
   type AppData,
+  clampDurationMinutes,
+  clampStartMinute,
   type CycleItem,
+  daysUntil,
   deleteScheduleBlock as deleteDomainScheduleBlock,
   formatStartMinute,
   GENERAL_TOPIC,
@@ -29,9 +32,14 @@ import {
 } from "@icle/domain";
 import { nameSchema, positiveSchema, sameName } from "./parse";
 
+const MAX_SCHEDULE_RANGE_DAYS = 31;
 const minutesSchema = z.number().int().min(10).max(240);
 const scheduleDurationSchema = z.number().int().min(15).max(360);
-const dateSchema = z.string().refine((v) => isDateKey(v), "data inválida (use AAAA-MM-DD)");
+const dateSchema = z.string().refine((v) => {
+  if (!isDateKey(v)) return false;
+  const year = Number(v.slice(0, 4));
+  return year >= 1970 && year <= 2100;
+}, "data inválida (use AAAA-MM-DD entre 1970 e 2100)");
 const timeSchema = z
   .string()
   .refine((v) => parseStartMinute(v) !== null, "horário inválido (use HH:MM, ex.: 08:30)");
@@ -200,10 +208,20 @@ function findTopic(data: AppData, subjectId: string, subjectName: string, name: 
   return topic;
 }
 
+function normalizeSlot(start: string, durationMinutes: number): { startMinute: number; durationMinutes: number } {
+  const parsed = parseStartMinute(start);
+  if (parsed === null) throw new Error(`Horário inválido: ${start}.`);
+  const startMinute = clampStartMinute(parsed);
+  const maxFit = Math.max(15, 24 * 60 - startMinute);
+  const clampedDuration = Math.min(clampDurationMinutes(durationMinutes), maxFit);
+  return { startMinute, durationMinutes: clampedDuration };
+}
+
 function resolveScheduleRefs(
   data: AppData,
   examId: string,
   input: { kind: ScheduleBlock["kind"]; subject?: string; topic?: string; title?: string; note?: string },
+  usedCycleItemIds?: Set<string>,
 ) {
   const subject = input.subject ? findSubject(data, examId, input.subject) : undefined;
   const topic = input.topic
@@ -213,10 +231,19 @@ function resolveScheduleRefs(
           throw new Error(`Informe a matéria para agendar o assunto '${input.topic}'.`);
         })()
     : undefined;
-  const cycleItem =
-    input.kind === "cycle" && subject
-      ? getCycleItems(data, examId).find((item) => item.subjectId === subject.id)
-      : undefined;
+  let cycleItem: CycleItem | undefined;
+  if (input.kind === "cycle" && subject) {
+    const items = getCycleItems(data, examId);
+    if (items.length > 0) {
+      const exam = data.exams.find((e) => e.id === examId);
+      const pos = exam ? exam.cyclePosition % items.length : 0;
+      const ordered = [...items.slice(pos), ...items.slice(0, pos)];
+      cycleItem =
+        ordered.find((item) => item.subjectId === subject.id && !usedCycleItemIds?.has(item.id)) ??
+        ordered.find((item) => item.subjectId === subject.id);
+      if (cycleItem && usedCycleItemIds) usedCycleItemIds.add(cycleItem.id);
+    }
+  }
   return {
     subjectId: subject?.id,
     topicId: topic?.id,
@@ -237,9 +264,13 @@ function findScheduleBlock(
     return byId;
   }
   if (ref.date && ref.start) {
-    const startMinute = parseStartMinute(ref.start);
+    const rawMinute = parseStartMinute(ref.start);
+    const snapped = rawMinute !== null ? clampStartMinute(rawMinute) : null;
     const bySlot = data.scheduleBlocks.find(
-      (b) => b.examId === examId && b.date === ref.date && b.startMinute === startMinute,
+      (b) =>
+        b.examId === examId &&
+        b.date === ref.date &&
+        (b.startMinute === rawMinute || (snapped !== null && b.startMinute === snapped)),
     );
     if (!bySlot)
       throw new Error(`Não encontramos bloco agendado em ${ref.date} às ${ref.start}.`);
@@ -406,11 +437,12 @@ function previewOne(data: AppData, examId: string, change: Change): ChangePrevie
     }
     case "addScheduleBlock": {
       const refs = resolveScheduleRefs(data, examId, change);
+      const slot = normalizeSlot(change.start, change.durationMinutes);
       const label = scheduleLabel(data, { ...refs, kind: change.kind });
       return {
         title: `Agenda: ${label}`,
         before: "horário livre",
-        after: `${change.date} às ${change.start} · ${change.durationMinutes} min`,
+        after: `${change.date} às ${formatStartMinute(slot.startMinute)} · ${slot.durationMinutes} min`,
         reason: change.reason,
       };
     }
@@ -422,11 +454,11 @@ function previewOne(data: AppData, examId: string, change: Change): ChangePrevie
       });
       if (block.completedBySessionId)
         throw new Error("Não é possível mover um bloco já concluído na agenda.");
-      const dur = change.durationMinutes ?? block.durationMinutes;
+      const slot = normalizeSlot(change.start, change.durationMinutes ?? block.durationMinutes);
       return {
         title: `Mover na agenda: ${scheduleLabel(data, block)}`,
         before: `${block.date} às ${formatStartMinute(block.startMinute)} · ${block.durationMinutes} min`,
-        after: `${change.date} às ${change.start} · ${dur} min`,
+        after: `${change.date} às ${formatStartMinute(slot.startMinute)} · ${slot.durationMinutes} min`,
         reason: change.reason,
       };
     }
@@ -448,16 +480,21 @@ function previewOne(data: AppData, examId: string, change: Change): ChangePrevie
     case "setWeekSchedule": {
       if (change.fromDate > change.toDate)
         throw new Error("A data inicial da agenda não pode ser maior que a data final.");
+      if (daysUntil(change.toDate, change.fromDate) > MAX_SCHEDULE_RANGE_DAYS)
+        throw new Error(`O intervalo da agenda não pode passar de ${MAX_SCHEDULE_RANGE_DAYS} dias.`);
+      let afterMins = 0;
+      const usedCycleIds = new Set<string>();
       for (const b of change.blocks) {
         if (b.date < change.fromDate || b.date > change.toDate)
           throw new Error(`O bloco em ${b.date} está fora do intervalo ${change.fromDate} a ${change.toDate}.`);
-        resolveScheduleRefs(data, examId, b);
+        const slot = normalizeSlot(b.start, b.durationMinutes);
+        afterMins += slot.durationMinutes;
+        resolveScheduleRefs(data, examId, b, usedCycleIds);
       }
       const existing = scheduleForRange(data, examId, change.fromDate, change.toDate).filter(
         (b) => !b.completedBySessionId,
       );
       const beforeMins = existing.reduce((sum, b) => sum + b.durationMinutes, 0);
-      const afterMins = change.blocks.reduce((sum, b) => sum + b.durationMinutes, 0);
       return {
         title: `Agenda (${change.fromDate} a ${change.toDate})`,
         before: `${existing.length} blocos pendentes · ${formatHours(beforeMins)}`,
@@ -501,13 +538,12 @@ function applyOne(data: AppData, examId: string, change: Change): AppData {
     }
     case "addScheduleBlock": {
       const refs = resolveScheduleRefs(data, examId, change);
-      const startMinute = parseStartMinute(change.start);
-      if (startMinute === null) throw new Error(`Horário inválido: ${change.start}.`);
+      const slot = normalizeSlot(change.start, change.durationMinutes);
       return addDomainScheduleBlock(data, {
         examId,
         date: change.date,
-        startMinute,
-        durationMinutes: change.durationMinutes,
+        startMinute: slot.startMinute,
+        durationMinutes: slot.durationMinutes,
         kind: change.kind,
         ...refs,
       });
@@ -520,12 +556,11 @@ function applyOne(data: AppData, examId: string, change: Change): AppData {
       });
       if (block.completedBySessionId)
         throw new Error("Não é possível mover um bloco já concluído na agenda.");
-      const startMinute = parseStartMinute(change.start);
-      if (startMinute === null) throw new Error(`Horário inválido: ${change.start}.`);
+      const slot = normalizeSlot(change.start, change.durationMinutes ?? block.durationMinutes);
       return moveDomainScheduleBlock(data, block.id, {
         date: change.date,
-        startMinute,
-        ...(change.durationMinutes !== undefined ? { durationMinutes: change.durationMinutes } : {}),
+        startMinute: slot.startMinute,
+        durationMinutes: slot.durationMinutes,
       });
     }
     case "removeScheduleBlock": {
@@ -541,17 +576,19 @@ function applyOne(data: AppData, examId: string, change: Change): AppData {
     case "setWeekSchedule": {
       if (change.fromDate > change.toDate)
         throw new Error("A data inicial da agenda não pode ser maior que a data final.");
+      if (daysUntil(change.toDate, change.fromDate) > MAX_SCHEDULE_RANGE_DAYS)
+        throw new Error(`O intervalo da agenda não pode passar de ${MAX_SCHEDULE_RANGE_DAYS} dias.`);
+      const usedCycleIds = new Set<string>();
       const inputs = change.blocks.map((b) => {
         if (b.date < change.fromDate || b.date > change.toDate)
           throw new Error(`O bloco em ${b.date} está fora do intervalo ${change.fromDate} a ${change.toDate}.`);
-        const startMinute = parseStartMinute(b.start);
-        if (startMinute === null) throw new Error(`Horário inválido: ${b.start}.`);
+        const slot = normalizeSlot(b.start, b.durationMinutes);
         return {
           date: b.date,
-          startMinute,
-          durationMinutes: b.durationMinutes,
+          startMinute: slot.startMinute,
+          durationMinutes: slot.durationMinutes,
           kind: b.kind,
-          ...resolveScheduleRefs(data, examId, b),
+          ...resolveScheduleRefs(data, examId, b, usedCycleIds),
         };
       });
       return replaceScheduleRange(data, examId, change.fromDate, change.toDate, inputs);

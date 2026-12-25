@@ -31,25 +31,38 @@ export function removeSubject(data: AppData, id: string): AppData {
   const removedSessionIds = new Set(
     data.sessions.filter((item) => item.subjectId === id).map((item) => item.id),
   );
+  const removedCycleIds = new Set(
+    data.cycle.filter((item) => item.subjectId === id).map((item) => item.id),
+  );
   const nextCycle = data.cycle.filter((item) => item.subjectId !== id);
+  const prevExamCycle = subject
+    ? data.cycle
+        .filter((item) => item.examId === subject.examId)
+        .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+    : [];
   const examCycleLength = subject
     ? nextCycle.filter((item) => item.examId === subject.examId).length
     : 0;
   return {
     ...data,
     exams: subject
-      ? data.exams.map((exam) =>
-          exam.id === subject.examId
-            ? {
-                ...exam,
-                cyclePosition: examCycleLength > 0 ? exam.cyclePosition % examCycleLength : 0,
-                lastCycleSessionId:
-                  exam.lastCycleSessionId && removedSessionIds.has(exam.lastCycleSessionId)
-                    ? undefined
-                    : exam.lastCycleSessionId,
-              }
-            : exam,
-        )
+      ? data.exams.map((exam) => {
+          if (exam.id !== subject.examId) return exam;
+          const prevPos = prevExamCycle.length > 0 ? exam.cyclePosition % prevExamCycle.length : 0;
+          const removedBefore = prevExamCycle
+            .slice(0, prevPos)
+            .filter((item) => removedCycleIds.has(item.id)).length;
+          const nextPos = examCycleLength > 0 ? (prevPos - removedBefore) % examCycleLength : 0;
+          const cycleChanged = removedCycleIds.size > 0;
+          return {
+            ...exam,
+            cyclePosition: nextPos,
+            lastCycleSessionId:
+              cycleChanged || (exam.lastCycleSessionId && removedSessionIds.has(exam.lastCycleSessionId))
+                ? undefined
+                : exam.lastCycleSessionId,
+          };
+        })
       : data.exams,
     subjects: data.subjects.filter((item) => item.id !== id),
     topics: data.topics.filter((item) => item.subjectId !== id),
@@ -58,11 +71,14 @@ export function removeSubject(data: AppData, id: string): AppData {
     reviews: data.reviews.filter((item) => !topicIds.has(item.topicId)),
     scheduleBlocks: data.scheduleBlocks
       .filter((item) => item.subjectId !== id)
-      .map((item) =>
-        item.completedBySessionId && removedSessionIds.has(item.completedBySessionId)
-          ? { ...item, completedBySessionId: undefined }
-          : item,
-      ),
+      .map((item) => {
+        let next = item;
+        if (next.cycleItemId && removedCycleIds.has(next.cycleItemId))
+          next = { ...next, cycleItemId: undefined };
+        if (next.completedBySessionId && removedSessionIds.has(next.completedBySessionId))
+          next = { ...next, completedBySessionId: undefined };
+        return next;
+      }),
   };
 }
 

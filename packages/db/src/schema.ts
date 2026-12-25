@@ -122,7 +122,11 @@ export const exams = sqliteTable(
     cycleLaps: integer("cycle_laps").notNull().default(0),
     lastCycleSessionId: text("last_cycle_session_id"),
   },
-  (t) => [index("exams_user_version_idx").on(t.userId, t.version)],
+  (t) => [
+    index("exams_user_version_idx").on(t.userId, t.version),
+    index("exams_user_active_idx").on(t.userId).where(sql`${t.deletedAt} is null`),
+    index("exams_deleted_at_idx").on(t.deletedAt).where(sql`${t.deletedAt} is not null`),
+  ],
 );
 
 export const subjects = sqliteTable(
@@ -137,7 +141,11 @@ export const subjects = sqliteTable(
     pointsPerQuestion: real("points_per_question"),
     note: text("note"),
   },
-  (t) => [index("subjects_user_version_idx").on(t.userId, t.version)],
+  (t) => [
+    index("subjects_user_version_idx").on(t.userId, t.version),
+    index("subjects_user_active_idx").on(t.userId).where(sql`${t.deletedAt} is null`),
+    index("subjects_deleted_at_idx").on(t.deletedAt).where(sql`${t.deletedAt} is not null`),
+  ],
 );
 
 export const topics = sqliteTable(
@@ -150,7 +158,11 @@ export const topics = sqliteTable(
     position: integer("position").notNull(),
     note: text("note"),
   },
-  (t) => [index("topics_user_version_idx").on(t.userId, t.version)],
+  (t) => [
+    index("topics_user_version_idx").on(t.userId, t.version),
+    index("topics_user_active_idx").on(t.userId).where(sql`${t.deletedAt} is null`),
+    index("topics_deleted_at_idx").on(t.deletedAt).where(sql`${t.deletedAt} is not null`),
+  ],
 );
 
 export const cycleItems = sqliteTable(
@@ -162,7 +174,11 @@ export const cycleItems = sqliteTable(
     minutes: integer("minutes").notNull(),
     order: integer("sort_order").notNull(),
   },
-  (t) => [index("cycle_items_user_version_idx").on(t.userId, t.version)],
+  (t) => [
+    index("cycle_items_user_version_idx").on(t.userId, t.version),
+    index("cycle_items_user_active_idx").on(t.userId).where(sql`${t.deletedAt} is null`),
+    index("cycle_items_deleted_at_idx").on(t.deletedAt).where(sql`${t.deletedAt} is not null`),
+  ],
 );
 
 export const studySessions = sqliteTable(
@@ -183,6 +199,8 @@ export const studySessions = sqliteTable(
   (t) => [
     index("study_sessions_user_version_idx").on(t.userId, t.version),
     index("study_sessions_user_date_idx").on(t.userId, t.date),
+    index("study_sessions_user_active_idx").on(t.userId).where(sql`${t.deletedAt} is null`),
+    index("study_sessions_deleted_at_idx").on(t.deletedAt).where(sql`${t.deletedAt} is not null`),
   ],
 );
 
@@ -202,6 +220,11 @@ export const reviews = sqliteTable(
   (t) => [
     index("reviews_user_version_idx").on(t.userId, t.version),
     index("reviews_user_exam_due_idx").on(t.userId, t.examId, t.dueDate),
+    index("reviews_user_active_idx").on(t.userId).where(sql`${t.deletedAt} is null`),
+    index("reviews_deleted_at_idx").on(t.deletedAt).where(sql`${t.deletedAt} is not null`),
+    index("reviews_active_due_idx")
+      .on(t.userId, t.examId, t.dueDate)
+      .where(sql`${t.deletedAt} is null and ${t.completedBySessionId} is null`),
   ],
 );
 
@@ -216,7 +239,11 @@ export const weekTargets = sqliteTable(
       .$type<{ subjectId: string; minutes: number }[]>()
       .notNull(),
   },
-  (t) => [index("week_targets_user_version_idx").on(t.userId, t.version)],
+  (t) => [
+    index("week_targets_user_version_idx").on(t.userId, t.version),
+    index("week_targets_user_active_idx").on(t.userId).where(sql`${t.deletedAt} is null`),
+    index("week_targets_deleted_at_idx").on(t.deletedAt).where(sql`${t.deletedAt} is not null`),
+  ],
 );
 
 export const mockExams = sqliteTable(
@@ -231,7 +258,11 @@ export const mockExams = sqliteTable(
       .$type<{ subjectId: string; questions: number; correct: number }[]>()
       .notNull(),
   },
-  (t) => [index("mock_exams_user_version_idx").on(t.userId, t.version)],
+  (t) => [
+    index("mock_exams_user_version_idx").on(t.userId, t.version),
+    index("mock_exams_user_active_idx").on(t.userId).where(sql`${t.deletedAt} is null`),
+    index("mock_exams_deleted_at_idx").on(t.deletedAt).where(sql`${t.deletedAt} is not null`),
+  ],
 );
 
 /** Blocos planejados na agenda semanal (guia opcional de time-blocking, sem culpa). */
@@ -254,6 +285,8 @@ export const scheduleBlocks = sqliteTable(
   (t) => [
     index("schedule_blocks_user_version_idx").on(t.userId, t.version),
     index("schedule_blocks_user_exam_date_idx").on(t.userId, t.examId, t.date),
+    index("schedule_blocks_user_active_idx").on(t.userId).where(sql`${t.deletedAt} is null`),
+    index("schedule_blocks_deleted_at_idx").on(t.deletedAt).where(sql`${t.deletedAt} is not null`),
   ],
 );
 

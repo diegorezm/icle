@@ -91,7 +91,15 @@ export class UserHub extends DurableObject<Env> {
   }
 
   async webSocketMessage(socket: WebSocket, message: string | ArrayBuffer) {
-    if (message === "ping") socket.send("pong");
+    if (message === "ping") {
+      socket.send("pong");
+      return;
+    }
+    try {
+      socket.close(1008, "Mensagem não suportada");
+    } catch {
+      // Já fechado.
+    }
   }
 
   async webSocketClose(socket: WebSocket, code: number, reason: string) {

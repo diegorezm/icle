@@ -36,7 +36,7 @@ import { useStoreActions } from "@global/store/useStore";
 import { formatDuration, formatShortDate } from "@global/utils/format";
 import { toRoman } from "@icle/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 const DAY_LABELS = ["SEG", "TER", "QUA", "QUI", "SEX", "SÁB", "DOM"] as const;
 const DAY_FULL = ["Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"] as const;
@@ -112,31 +112,45 @@ export function useScheduleCalendar(initialDate?: string) {
   const [selectedDay, setSelectedDay] = useState(() => initialDate || today());
   const [pickedTrayKey, setPickedTrayKey] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [undoStack, setUndoStack] = useState<ScheduleBlock[][]>([]);
+  const undoStackRef = useRef<{ examId: string; blocks: ScheduleBlock[] }[]>([]);
+  const [undoDepth, setUndoDepth] = useState(0);
   const [toast, setToast] = useState<string | null>(null);
 
   const commit = useCallback(
     (label: string, fn: (data: ReturnType<typeof sliceAppData>) => ReturnType<typeof sliceAppData>) => {
+      let snapshot: { examId: string; blocks: ScheduleBlock[] } | null = null;
       update((before) => {
         const after = fn(before);
-        if (after.scheduleBlocks !== before.scheduleBlocks) {
-          setUndoStack((stack) => [...stack.slice(-14), before.scheduleBlocks]);
-          setToast(label);
+        if (after.scheduleBlocks !== before.scheduleBlocks && examId) {
+          snapshot = {
+            examId,
+            blocks: before.scheduleBlocks.filter((b) => b.examId === examId),
+          };
         }
         return after;
       });
+      if (snapshot) {
+        undoStackRef.current = [...undoStackRef.current.slice(-14), snapshot];
+        setUndoDepth(undoStackRef.current.length);
+        setToast(label);
+      }
     },
-    [update],
+    [update, examId],
   );
 
   const undo = useCallback(() => {
-    setUndoStack((stack) => {
-      const prev = stack.at(-1);
-      if (!prev) return stack;
-      update((current) => ({ ...current, scheduleBlocks: prev }));
-      setToast("Alteração desfeita.");
-      return stack.slice(0, -1);
-    });
+    const prev = undoStackRef.current.at(-1);
+    if (!prev) return;
+    undoStackRef.current = undoStackRef.current.slice(0, -1);
+    setUndoDepth(undoStackRef.current.length);
+    update((current) => ({
+      ...current,
+      scheduleBlocks: [
+        ...current.scheduleBlocks.filter((b) => b.examId !== prev.examId),
+        ...prev.blocks,
+      ],
+    }));
+    setToast("Alteração desfeita.");
   }, [update]);
 
   // Atalho Ctrl+Z / Cmd+Z para desfazer movimentos na agenda.
@@ -145,7 +159,7 @@ export function useScheduleCalendar(initialDate?: string) {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey) {
         const target = e.target as HTMLElement | null;
         if (target && ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName)) return;
-        if (undoStack.length > 0) {
+        if (undoStackRef.current.length > 0) {
           e.preventDefault();
           undo();
         }
@@ -153,7 +167,7 @@ export function useScheduleCalendar(initialDate?: string) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [undo, undoStack.length]);
+  }, [undo]);
 
   useEffect(() => {
     if (!toast) return;
@@ -436,7 +450,7 @@ export function useScheduleCalendar(initialDate?: string) {
         clearPastPendingSchedule(d, examId, today()),
       );
     },
-    canUndo: undoStack.length > 0,
+    canUndo: undoDepth > 0,
     undo,
     toast,
     editingBlock,

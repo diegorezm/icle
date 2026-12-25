@@ -68,6 +68,10 @@ export function topicsInOrder(data: AppData, subjectId: string): Topic[] {
     }
   };
   visit(roots, 0);
+  // Garante que nós presos em ciclos de parentId não sumam da lista.
+  for (const topic of topics) {
+    if (!visited.has(topic.id)) visit([topic], 0);
+  }
   return result;
 }
 

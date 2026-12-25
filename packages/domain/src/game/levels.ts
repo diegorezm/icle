@@ -4,6 +4,7 @@ import { HATS, type Hat, LEVEL_STEP, RANKS, SKINS, type SkinId } from "./constan
 export const xpForLevel = (level: number) => LEVEL_STEP * level * (level - 1);
 
 export function levelForXp(xp: number): number {
+  if (!Number.isFinite(xp) || xp <= 0) return 1;
   // Inverso de 50·n·(n−1) = xp, arredondado para baixo, com conferência.
   let level = Math.max(1, Math.floor((1 + Math.sqrt(1 + (4 * Math.max(0, xp)) / LEVEL_STEP)) / 2));
   while (xpForLevel(level + 1) <= xp) level += 1;

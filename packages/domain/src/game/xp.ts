@@ -45,28 +45,46 @@ export function reviewsOnTime(data: AppData): number {
 /** Semanas (por concurso) com a meta batida, até a semana de `date`. */
 export function weeksWithGoal(data: AppData, date = today()): { examId: string; weekStart: string }[] {
   const lastWeek = weekStartOf(date);
-  // Pré-agrega minutos por (examId, weekStart) em O(Sessions), sem recalcular weeklyAllocation.
-  const minutesByExamWeek = new Map<string, number>();
+  // Pré-agrega minutos por examId -> weekStart em O(Sessions), evitando colisão de prefixos.
+  const minutesByExam = new Map<string, Map<string, number>>();
+  const weekStartCache = new Map<string, string>();
+  const getWeekStart = (d: string) => {
+    let ws = weekStartCache.get(d);
+    if (!ws) {
+      ws = weekStartOf(d);
+      weekStartCache.set(d, ws);
+    }
+    return ws;
+  };
   for (const session of data.sessions) {
-    const weekStart = weekStartOf(session.date);
+    const weekStart = getWeekStart(session.date);
     if (weekStart > lastWeek) continue;
-    const key = `${session.examId}:${weekStart}`;
-    minutesByExamWeek.set(key, (minutesByExamWeek.get(key) ?? 0) + session.minutes);
+    let byWeek = minutesByExam.get(session.examId);
+    if (!byWeek) {
+      byWeek = new Map();
+      minutesByExam.set(session.examId, byWeek);
+    }
+    byWeek.set(weekStart, (byWeek.get(weekStart) ?? 0) + session.minutes);
   }
-  const savedTargetByExamWeek = new Map<string, WeekTarget>();
+  const savedTargetByExam = new Map<string, Map<string, WeekTarget>>();
   for (const target of data.weekTargets) {
-    const key = `${target.examId}:${target.weekStart}`;
-    const prev = savedTargetByExamWeek.get(key);
-    if (!prev || target.id.localeCompare(prev.id) < 0) savedTargetByExamWeek.set(key, target);
+    let byWeek = savedTargetByExam.get(target.examId);
+    if (!byWeek) {
+      byWeek = new Map();
+      savedTargetByExam.set(target.examId, byWeek);
+    }
+    const prev = byWeek.get(target.weekStart);
+    if (!prev || target.id.localeCompare(prev.id) < 0) byWeek.set(target.weekStart, target);
   }
   const result: { examId: string; weekStart: string }[] = [];
   for (const exam of data.exams) {
+    const byWeek = minutesByExam.get(exam.id);
+    if (!byWeek) continue;
+    const targetsForExam = savedTargetByExam.get(exam.id);
     const defaultTarget = Math.round(exam.hoursPerWeek * 60);
     const weeks: string[] = [];
-    for (const [key, minutes] of minutesByExamWeek) {
-      if (!key.startsWith(`${exam.id}:`)) continue;
-      const weekStart = key.slice(exam.id.length + 1);
-      const targetMinutes = savedTargetByExamWeek.get(key)?.totalMinutes ?? defaultTarget;
+    for (const [weekStart, minutes] of byWeek) {
+      const targetMinutes = targetsForExam?.get(weekStart)?.totalMinutes ?? defaultTarget;
       if (targetMinutes > 0 && minutes >= targetMinutes) weeks.push(weekStart);
     }
     weeks.sort();

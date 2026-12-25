@@ -19,7 +19,9 @@ function matchScheduleBlockId(
   explicitId?: string,
 ): string | undefined {
   if (explicitId) {
-    const explicit = blocks.find((b) => b.id === explicitId && !b.completedBySessionId);
+    const explicit = blocks.find(
+      (b) => b.id === explicitId && b.examId === session.examId && !b.completedBySessionId,
+    );
     if (explicit) return explicit.id;
   }
   const candidates = blocks

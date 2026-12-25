@@ -100,20 +100,23 @@ export function syncData(db: Db, userId: string) {
     return taken;
   }
 
-  /** Contagem de linhas ativas e ids já ativos do usuário nas tabelas com upsert. */
+  /** Contagem de linhas ativas e ids já ativos do usuário nas tabelas afetadas pelo lote. */
   async function loadQuotas(mutations: Incoming[]) {
-    const upsertIds = new Map<TableName, Set<string>>();
+    const touchedIds = new Map<TableName, Set<string>>();
+    const tablesWithUpsert = new Set<TableName>();
     for (const m of mutations) {
-      if (m.op !== "upsert" || TABLE_QUOTAS[m.table] === undefined) continue;
-      const set = upsertIds.get(m.table) ?? new Set<string>();
+      if (TABLE_QUOTAS[m.table] === undefined) continue;
+      if (m.op === "upsert") tablesWithUpsert.add(m.table);
+      const set = touchedIds.get(m.table) ?? new Set<string>();
       set.add(m.rowId);
-      upsertIds.set(m.table, set);
+      touchedIds.set(m.table, set);
     }
     const activeCount = new Map<TableName, number>();
     const activeIds = new Map<TableName, Set<string>>();
-    if (!upsertIds.size) return { activeCount, activeIds };
+    if (!tablesWithUpsert.size) return { activeCount, activeIds };
     const entries: { kind: "count" | "ids"; name: TableName; query: BatchItem<"sqlite"> }[] = [];
-    for (const [name, ids] of upsertIds) {
+    for (const name of tablesWithUpsert) {
+      const ids = touchedIds.get(name)!;
       const table = studyTables[name];
       activeIds.set(name, new Set());
       entries.push({
@@ -191,9 +194,22 @@ export function syncData(db: Db, userId: string) {
       foreignIds(fresh),
       loadQuotas(fresh),
     ]);
+    // Contabiliza deletes pendentes neste lote para que substituições (upsert + delete)
+    // no limite da quota não recusem os registros novos enquanto apagam os antigos.
+    const pendingDeletes = new Map<TableName, Set<string>>();
+    for (const m of fresh) {
+      if (m.op !== "delete" || m.table === "userSettings") continue;
+      if (taken.has(`${m.table}:${m.rowId}`)) continue;
+      if (activeIds.get(m.table)?.has(m.rowId)) {
+        const set = pendingDeletes.get(m.table) ?? new Set<string>();
+        set.add(m.rowId);
+        pendingDeletes.set(m.table, set);
+      }
+    }
     const accepted: string[] = [];
     const rejected: Rejection[] = [];
     const statements: BatchItem<"sqlite">[] = [];
+    const acceptedMutationRows: { userId: string; mutationId: string; appliedAt: number }[] = [];
     const seen = new Set<string>();
 
     for (const m of mutations) {
@@ -224,9 +240,10 @@ export function syncData(db: Db, userId: string) {
         const quota = TABLE_QUOTAS[m.table];
         if (quota !== undefined) {
           const existing = activeIds.get(m.table);
+          const plannedDeletes = pendingDeletes.get(m.table)?.size ?? 0;
           const current = activeCount.get(m.table) ?? 0;
           if (!existing?.has(m.rowId)) {
-            if (current >= quota) {
+            if (current - plannedDeletes >= quota) {
               rejected.push({ id: m.id, reason: "Limite de registros atingido nesta conta." });
               continue;
             }
@@ -240,6 +257,7 @@ export function syncData(db: Db, userId: string) {
           rejected.push({ id: m.id, reason: "As preferências da conta não podem ser apagadas." });
           continue;
         }
+        pendingDeletes.get(m.table)?.delete(m.rowId);
         const existing = activeIds.get(m.table);
         if (existing?.delete(m.rowId)) {
           activeCount.set(m.table, Math.max(0, (activeCount.get(m.table) ?? 1) - 1));
@@ -252,14 +270,17 @@ export function syncData(db: Db, userId: string) {
           .set({ version: sql`${syncCounters.version} + 1` })
           .where(eq(syncCounters.userId, userId)),
         write,
-        // Sem onConflictDoNothing: se um retry idêntico chegar em paralelo, o
-        // lote inteiro aborta atomicamente em vez de sobrescrever dados mais novos.
-        db.insert(syncMutations).values({ userId, mutationId: m.id, appliedAt: now }),
       );
+      acceptedMutationRows.push({ userId, mutationId: m.id, appliedAt: now });
       accepted.push(m.id);
     }
 
     if (statements.length) {
+      // Insere sync_mutations em blocos de até 30 linhas (3 parâmetros/linha <= 100 do D1).
+      // Sem onConflictDoNothing: retry concorrente aborta o lote inteiro atomicamente.
+      for (const slice of chunks(acceptedMutationRows, 30)) {
+        statements.push(db.insert(syncMutations).values(slice));
+      }
       try {
         const results = await db.batch([
           db.insert(syncCounters).values({ userId, version: 0 }).onConflictDoNothing(),

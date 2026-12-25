@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isDateKey, SCHEDULE_BLOCK_KINDS, SKINS, STUDY_KINDS, STUDY_TYPES } from "@icle/domain";
+import { isDateKey, SCHEDULE_BLOCK_KINDS, SKINS, STUDY_KINDS, STUDY_TYPES, weekStartOf } from "@icle/domain";
 import { SETTINGS_ID, type TableName } from "./meta";
 
 export { collectionOf, type Row, SETTINGS_ID, settingsRow, TABLES, type TableName } from "./meta";
@@ -16,12 +16,17 @@ const date = z
 const count = z.number().int().min(0).max(100_000);
 const optional = <T extends z.ZodType>(schema: T) => schema.optional();
 
+const boundedOrder = z.number().int().min(-1_000_000).max(1_000_000);
+
 /** Formato de cada linha no protocolo: o mesmo do domínio, validado. */
 export const rowSchemas = {
   userSettings: z.strictObject({
     id: z.literal(SETTINGS_ID),
     activeExamId: id.nullable(),
-    reviewOffsets: z.array(z.number().int().min(1).max(365)).max(10),
+    reviewOffsets: z
+      .array(z.number().int().min(1).max(365))
+      .max(6)
+      .refine((arr) => new Set(arr).size === arr.length, "intervalos de revisão não podem repetir"),
     skin: z.enum(SKINS.map((s) => s.id) as [string, ...string[]]),
     seenCelebrations: z.array(z.string().max(200)).max(200),
   }),
@@ -43,7 +48,7 @@ export const rowSchemas = {
     id,
     examId: id,
     name: text(),
-    position: z.number().int(),
+    position: boundedOrder,
     weight: optional(z.number().positive().max(100_000)),
     questions: optional(z.number().int().positive().max(100_000)),
     pointsPerQuestion: optional(z.number().positive().max(100_000)),
@@ -64,7 +69,7 @@ export const rowSchemas = {
     examId: id,
     subjectId: id,
     minutes: z.number().int().min(1).max(24 * 60),
-    order: z.number().int(),
+    order: boundedOrder,
   }),
   studySessions: z
     .strictObject({
@@ -98,7 +103,7 @@ export const rowSchemas = {
   weekTargets: z.strictObject({
     id,
     examId: id,
-    weekStart: date,
+    weekStart: date.refine((v) => weekStartOf(v) === v, "weekStart deve ser uma segunda-feira"),
     totalMinutes: z.number().int().min(0).max(112 * 60),
     subjects: z.array(z.strictObject({ subjectId: id, minutes: z.number().int().min(0).max(112 * 60) })).max(200),
   }),
@@ -121,18 +126,20 @@ export const rowSchemas = {
       .min(1)
       .max(100),
   }),
-  scheduleBlocks: z.strictObject({
-    id,
-    examId: id,
-    date,
-    startMinute: z.number().int().min(0).max(23 * 60 + 59),
-    durationMinutes: z.number().int().min(15).max(360),
-    kind: z.enum(SCHEDULE_BLOCK_KINDS),
-    subjectId: optional(id),
-    topicId: optional(id),
-    cycleItemId: optional(id),
-    title: optional(text(120)),
-    note: optional(text(500)),
-    completedBySessionId: optional(id),
-  }),
+  scheduleBlocks: z
+    .strictObject({
+      id,
+      examId: id,
+      date,
+      startMinute: z.number().int().min(0).max(23 * 60 + 59),
+      durationMinutes: z.number().int().min(15).max(360),
+      kind: z.enum(SCHEDULE_BLOCK_KINDS),
+      subjectId: optional(id),
+      topicId: optional(id),
+      cycleItemId: optional(id),
+      title: optional(text(120)),
+      note: optional(text(500)),
+      completedBySessionId: optional(id),
+    })
+    .refine((b) => b.startMinute + b.durationMinutes <= 24 * 60, "bloco não pode ultrapassar a meia-noite"),
 } satisfies Record<TableName, z.ZodType>;

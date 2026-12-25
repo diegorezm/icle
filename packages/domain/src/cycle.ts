@@ -34,7 +34,9 @@ export function buildCycle(
   examId: string,
   { blockMinutes = 60, date = today() }: { blockMinutes?: number; date?: string } = {},
 ): CycleItem[] {
-  const safeBlock = Number.isFinite(blockMinutes) ? Math.max(1, Math.round(blockMinutes)) : 60;
+  const safeBlock = Number.isFinite(blockMinutes)
+    ? Math.max(15, Math.min(240, Math.round(blockMinutes)))
+    : 60;
   const allocation = weeklyAllocation(data, examId, date).filter(
     (item) => item.minutes > 0,
   );
@@ -96,6 +98,7 @@ export function replaceCycle(
   examId: string,
   items: CycleItem[],
 ): AppData {
+  const keptCycleIds = new Set(items.map((item) => item.id));
   return updateExam(
     {
       ...data,
@@ -103,6 +106,14 @@ export function replaceCycle(
         ...data.cycle.filter((item) => item.examId !== examId),
         ...items.map((item, order) => ({ ...item, examId, order })),
       ],
+      scheduleBlocks: data.scheduleBlocks.map((block) =>
+        block.examId === examId &&
+        !block.completedBySessionId &&
+        block.cycleItemId &&
+        !keptCycleIds.has(block.cycleItemId)
+          ? { ...block, cycleItemId: undefined }
+          : block,
+      ),
     },
     examId,
     (exam) => ({ ...exam, cyclePosition: 0 }),
@@ -214,7 +225,15 @@ export function removeCycleItem(
   const remaining = items.length - (index >= 0 ? 1 : 0);
   const nextPosition = index >= 0 && index < position ? position - 1 : position;
   return updateExam(
-    { ...data, cycle: data.cycle.filter((item) => item.id !== id) },
+    {
+      ...data,
+      cycle: data.cycle.filter((item) => item.id !== id),
+      scheduleBlocks: data.scheduleBlocks.map((block) =>
+        block.examId === examId && !block.completedBySessionId && block.cycleItemId === id
+          ? { ...block, cycleItemId: undefined }
+          : block,
+      ),
+    },
     examId,
     (exam) => ({
       ...exam,

@@ -75,15 +75,21 @@ export function scheduleForRange(
     .sort((a, b) => a.date.localeCompare(b.date) || a.startMinute - b.startMinute || a.id.localeCompare(b.id));
 }
 
+function fitDurationToDay(startMinute: number, durationMinutes: number): number {
+  const maxFit = Math.max(SCHEDULE_MIN_DURATION, 24 * 60 - startMinute);
+  return Math.min(clampDurationMinutes(durationMinutes), maxFit);
+}
+
 /** Encaixa um novo bloco planejado na agenda. */
 export function addScheduleBlock(data: AppData, input: ScheduleBlockInput): AppData {
   if (!isDateKey(input.date)) return data;
+  const startMinute = clampStartMinute(input.startMinute);
   const block: ScheduleBlock = {
     id: uid(),
     examId: input.examId,
     date: input.date,
-    startMinute: clampStartMinute(input.startMinute),
-    durationMinutes: clampDurationMinutes(input.durationMinutes),
+    startMinute,
+    durationMinutes: fitDurationToDay(startMinute, input.durationMinutes),
     kind: input.kind,
     ...(input.subjectId ? { subjectId: input.subjectId } : {}),
     ...(input.topicId ? { topicId: input.topicId } : {}),
@@ -105,18 +111,12 @@ export function moveScheduleBlock(
   if (!exists) return data;
   return {
     ...data,
-    scheduleBlocks: data.scheduleBlocks.map((b) =>
-      b.id === blockId
-        ? {
-            ...b,
-            date: target.date,
-            startMinute: clampStartMinute(target.startMinute),
-            ...(target.durationMinutes !== undefined
-              ? { durationMinutes: clampDurationMinutes(target.durationMinutes) }
-              : {}),
-          }
-        : b,
-    ),
+    scheduleBlocks: data.scheduleBlocks.map((b) => {
+      if (b.id !== blockId) return b;
+      const startMinute = clampStartMinute(target.startMinute);
+      const durationMinutes = fitDurationToDay(startMinute, target.durationMinutes ?? b.durationMinutes);
+      return { ...b, date: target.date, startMinute, durationMinutes };
+    }),
   };
 }
 
@@ -132,7 +132,9 @@ export function updateScheduleBlock(data: AppData, blockId: string, patch: Sched
       const next: ScheduleBlock = { ...b };
       if (patch.date !== undefined) next.date = patch.date;
       if (patch.startMinute !== undefined) next.startMinute = clampStartMinute(patch.startMinute);
-      if (patch.durationMinutes !== undefined) next.durationMinutes = clampDurationMinutes(patch.durationMinutes);
+      if (patch.durationMinutes !== undefined || patch.startMinute !== undefined) {
+        next.durationMinutes = fitDurationToDay(next.startMinute, patch.durationMinutes ?? next.durationMinutes);
+      }
       if (patch.kind !== undefined) next.kind = patch.kind;
       if ("subjectId" in patch) next.subjectId = patch.subjectId || undefined;
       if ("topicId" in patch) next.topicId = patch.topicId || undefined;

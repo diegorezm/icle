@@ -373,10 +373,29 @@ export class SyncClient {
     if (this.disposed) throw new OfflineError("Cliente encerrado.");
     const mutations = orderBatch(pending.map((m, i) => toMutation(m, `${idempotencyKey}:${i}`)));
     const rejected: RejectedMutation[] = [];
+    let pushedVersion = 0;
+    const MAX_BATCH_BYTES = 512_000;
+
+    // Agrupa respeitando tanto MAX_BATCH (200) quanto o limite de bytes do Worker (1 MB).
+    const batches: Mutation[][] = [];
+    let currentBatch: Mutation[] = [];
+    let currentBytes = 32;
+    for (const m of mutations) {
+      const size = JSON.stringify(m).length + 2;
+      if (currentBatch.length > 0 && (currentBatch.length >= MAX_BATCH || currentBytes + size > MAX_BATCH_BYTES)) {
+        batches.push(currentBatch);
+        currentBatch = [];
+        currentBytes = 32;
+      }
+      currentBatch.push(m);
+      currentBytes += size;
+    }
+    if (currentBatch.length > 0) batches.push(currentBatch);
+
     try {
-      for (let i = 0; i < mutations.length; i += MAX_BATCH) {
-        const batch = mutations.slice(i, i + MAX_BATCH);
+      for (const batch of batches) {
         const response = await this.options.transport.push({ mutations: batch });
+        pushedVersion = Math.max(pushedVersion, response.version);
         const byId = new Map(batch.map((m) => [m.id, m]));
         for (const r of response.rejected) {
           const mutation = byId.get(r.id);
@@ -392,13 +411,19 @@ export class SyncClient {
       throw new NonRetriableError(error instanceof Error ? error.message : String(error));
     }
     if (rejected.length) this.setState({ rejected: [...this.state.rejected, ...rejected] });
-    void sleep(0).then(() => this.refreshPending());
+    void sleep(0).then(() => {
+      if (!this.disposed) this.refreshPending();
+    });
     // O TanStack DB pede que as linhas do servidor cheguem antes de a transação
-    // terminar. Se o pull cair por rede, mantém a transação otimista para retry
-    // idempotente (evita sumir da tela até a próxima busca).
+    // terminar. Se o pull falhar por rede ou erro transitório, mantém a transação
+    // otimista para retry idempotente (evita sumir da tela até a próxima busca).
     await this.sync();
-    if (!this.disposed && this.state.status === "offline")
+    if (
+      !this.disposed &&
+      (this.state.status === "offline" || (pushedVersion > 0 && this.cursor() < pushedVersion))
+    ) {
       throw new OfflineError("Aguardando reconexão para confirmar a sincronização.");
+    }
   }
 
   private track(done: Promise<unknown>) {
@@ -418,6 +443,7 @@ export class SyncClient {
   }
 
   private refreshPending() {
+    if (this.disposed) return;
     const pending = this.unsettled();
     if (pending !== this.state.pending) this.setState({ pending });
   }

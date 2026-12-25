@@ -17,8 +17,12 @@ import { toProtocolRow } from "./rows";
  * Dados ativos de estudo do usuário montados diretamente em um único `db.batch()`,
  * filtrando `deleted_at IS NULL` (sem ler tombstones nem paginar).
  */
-export async function loadAppData(db: Db, userId: string): Promise<AppData> {
-  const names = Object.keys(studyTables) as StudyTableName[];
+export async function loadAppData(
+  db: Db,
+  userId: string,
+  tables?: readonly StudyTableName[],
+): Promise<AppData> {
+  const names = (tables ?? (Object.keys(studyTables) as StudyTableName[])) as readonly StudyTableName[];
   const queries: BatchItem<"sqlite">[] = names.map((name) => {
     const table = studyTables[name];
     return db
@@ -45,10 +49,12 @@ export class ProposalError extends Error {}
 export function proposalsData(db: Db, userId: string) {
   const normalizeAuthor = (author: string) => author.slice(0, 80) || "IA";
 
+  const PROPOSAL_TABLES = ["exams", "subjects", "topics", "cycleItems", "scheduleBlocks", "userSettings"] as const;
+
   const validateForUser = async (input: ProposalInput, examIdOverride?: string) => {
     if (proposalSize(input) > MAX_PROPOSAL_BYTES)
       throw new ProposalError("A proposta é grande demais. Divida em partes menores.");
-    const data = await loadAppData(db, userId);
+    const data = await loadAppData(db, userId, PROPOSAL_TABLES);
     const examId = examIdOverride ?? data.activeExamId ?? "";
     // Uma campanha nova não depende da ativa; o resto precisa de uma campanha ativa.
     if (input.payload.kind !== "exam" && !data.exams.some((e) => e.id === examId))
