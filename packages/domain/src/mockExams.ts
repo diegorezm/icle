@@ -20,10 +20,11 @@ export function recordMockExam(data: AppData, input: MockExamInput): AppData {
       merged.set(row.subjectId, { subjectId: row.subjectId, questions: q, correct: c });
     }
   }
-  const subjects = [...merged.values()];
+  const subjects = [...merged.values()].slice(0, 100);
   if (!subjects.length) return data;
   const entry: MockExam = {
     ...input,
+    lap: Math.max(0, Math.min(10_000, Math.round(Number.isFinite(input.lap) ? input.lap : 0))),
     title: (input.title.trim() || "Simulado").slice(0, 200),
     subjects,
     id: uid(),
@@ -48,13 +49,14 @@ export function mockExamHistory(data: AppData, examId: string) {
   const mocks = data.mockExams
     .filter((m) => m.examId === examId)
     .sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
+  const subjectsByMock = mocks.map((mock) => new Map(mock.subjects.map((s) => [s.subjectId, s])));
   return {
     mocks: mocks.map((mock) => ({ ...mock, score: mockExamScore(mock) })),
     bySubject: order.map((subject) => ({
       subjectId: subject.id,
       name: subject.name,
-      points: mocks.flatMap((mock) => {
-        const line = mock.subjects.find((s) => s.subjectId === subject.id);
+      points: mocks.flatMap((mock, index) => {
+        const line = subjectsByMock[index]!.get(subject.id);
         return line && line.questions > 0
           ? [{ date: mock.date, score: Math.min(1, line.correct / line.questions) }]
           : [];

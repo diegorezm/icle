@@ -1,8 +1,6 @@
 import { useGameStage } from "@global/game/battleScene";
 import { StagePicker } from "@global/game/StagePicker";
 import { useLayout } from "@global/hooks/useLayout";
-import { useScheduleCalendar } from "@global/schedule/useScheduleCalendar";
-import { WeekCalendar } from "@global/schedule/WeekCalendar";
 import { useTimerState } from "@global/timer/timerStore";
 import {
   BottomSheet,
@@ -19,11 +17,13 @@ import {
 } from "@icle/ui";
 import { Link } from "@tanstack/react-router";
 import clsx from "clsx";
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import type { RoadCard, useHome } from "../hooks/useHome";
 import { CampaignPulseStrip } from "./CampaignPulseStrip";
 import { ContractsAndReviews } from "./ContractsAndReviews";
 import { WeekOverviewCard } from "./WeekOverviewCard";
+
+const HomeAgendaContent = lazy(() => import("./HomeAgendaContent"));
 
 /**
  * Início (Menu RPG Colorido):
@@ -39,8 +39,8 @@ export function HomeView({ home }: { home: ReturnType<typeof useHome> }) {
   const [selectedKey, setSelectedKey] = useState<string | null>(null);
   const [skipping, setSkipping] = useState<RoadCard | null>(null);
   const [agendaOpen, setAgendaOpen] = useState(false);
+  const [agendaDate, setAgendaDate] = useState<string | undefined>(undefined);
   const [leftTab, setLeftTab] = useState<"blocos" | "contratos">("blocos");
-  const cal = useScheduleCalendar();
 
   if (!view)
     return (
@@ -64,7 +64,7 @@ export function HomeView({ home }: { home: ReturnType<typeof useHome> }) {
     view.cards[0];
 
   const openAgenda = (date?: string) => {
-    if (date) cal.setSelectedDay(date);
+    setAgendaDate(date);
     setAgendaOpen(true);
   };
 
@@ -331,7 +331,17 @@ export function HomeView({ home }: { home: ReturnType<typeof useHome> }) {
         description="Arraste blocos da fila ou clique em qualquer horário vazio. Sem culpa se precisar mover."
         wide
       >
-        <WeekCalendar cal={cal} onStartStudy={() => setAgendaOpen(false)} />
+        {agendaOpen && (
+          <Suspense
+            fallback={<p className="py-12 text-center text-sm font-bold text-ink-muted">Carregando agenda...</p>}
+          >
+            <HomeAgendaContent
+              key={agendaDate ?? "hoje"}
+              initialDate={agendaDate}
+              onStartStudy={() => setAgendaOpen(false)}
+            />
+          </Suspense>
+        )}
       </BottomSheet>
 
       <BottomSheet

@@ -21,6 +21,10 @@ export default defineConfig({
       "@platform": dir("./src/platform"),
     },
   },
+  build: {
+    // Evita embutir dezenas de PNGs pixel art (< 4 KB) em base64 no JS inicial.
+    assetsInlineLimit: 0,
+  },
   server: {
     port: 5173,
     proxy: { "/api": { target: "http://localhost:8787", ws: true } },

@@ -1,7 +1,7 @@
 import { gameStageStore, useGameStage } from "@global/game/battleScene";
 import { BottomSheet, Button, getGameStage, PixelHeroFace, toRoman } from "@icle/ui";
 import { useNavigate } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { Study } from "../hooks/useStudy";
 import { RegisterForm } from "./RegisterForm";
 import { StudySetupPanel } from "./StudySetupPanel";
@@ -21,6 +21,11 @@ export function StudyGameHud({ study }: { study: Study }) {
   const gemPercent = Math.max(12, Math.round(ratio * 100));
   const numeral = study.blockNumeral > 0 ? toRoman(study.blockNumeral) : "★";
 
+  const studyRef = useRef(study);
+  useEffect(() => {
+    studyRef.current = study;
+  });
+
   useEffect(() => {
     if (setupOpen || study.registering) return;
     const onKey = (event: KeyboardEvent) => {
@@ -32,8 +37,8 @@ export function StudyGameHud({ study }: { study: Study }) {
         void navigate({ to: "/" });
       } else if (event.key === "p" || event.key === "P") {
         event.preventDefault();
-        if (study.running) study.pause();
-        else study.resume();
+        if (studyRef.current.running) studyRef.current.pause();
+        else studyRef.current.resume();
       } else if (event.key === "t" || event.key === "T") {
         event.preventDefault();
         gameStageStore.cycle();
@@ -44,7 +49,7 @@ export function StudyGameHud({ study }: { study: Study }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [setupOpen, study.registering, navigate, study]);
+  }, [setupOpen, study.registering, navigate]);
 
   const togglePlay = () => {
     if (study.running) study.pause();

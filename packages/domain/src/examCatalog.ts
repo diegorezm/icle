@@ -380,6 +380,6 @@ export const EXAM_CATALOG: CatalogExam[] = [
 ];
 
 /** Os modelos em destaque para atalho rápido no primeiro passo. */
-export const POPULAR_EXAMS = EXAM_CATALOG.filter((e) =>
+export const POPULAR_EXAMS = /*#__PURE__*/ EXAM_CATALOG.filter((e) =>
   ["enem", "dev-web-fullstack", "ingles-geral", "inss-tecnico", "aws-cloud", "bb-escriturario"].includes(e.id),
 );

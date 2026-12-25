@@ -39,7 +39,10 @@ function getLoadedImage(url: string, onLoad?: () => void): HTMLImageElement | nu
   let img = imageCache.get(url);
   if (!img) {
     img = new Image();
-    img.decoding = "sync";
+    img.decoding = "async";
+    img.addEventListener("error", () => {
+      if (imageCache.get(url) === img) imageCache.delete(url);
+    }, { once: true });
     img.src = url;
     imageCache.set(url, img);
   }
@@ -50,42 +53,49 @@ function getLoadedImage(url: string, onLoad?: () => void): HTMLImageElement | nu
   return null;
 }
 
-function drawPixelCounter(
-  ctx: CanvasRenderingContext2D,
-  text: string,
-  scene: SceneContract,
-  breatheY: number,
-) {
+type CounterSprite = {
+  canvas: HTMLCanvasElement;
+  x: number;
+  y: number;
+};
+
+function buildPixelCounterSprite(text: string, scene: SceneContract): CounterSprite {
   const zone = scene.timer_safe_zone;
   const scale = text.length > 5 ? 4 : 5;
   const step = 5 * scale + scale;
-  const totalW = text.length * step - scale;
+  const totalW = Math.max(1, text.length * step - scale);
+  const totalH = 7 * scale;
   const startX = Math.floor(zone.x + (zone.w - totalW) / 2);
-  const topY = Math.floor(zone.y + (zone.h - 7 * scale) / 2) + breatheY;
+  const topY = Math.floor(zone.y + (zone.h - totalH) / 2);
 
-  const drawPass = (dx: number, dy: number, fill: string) => {
-    ctx.fillStyle = fill;
-    for (let i = 0; i < text.length; i += 1) {
-      const glyph = FONT_5X7[text[i]] ?? FONT_5X7[" "];
-      const x0 = startX + i * step + dx;
-      for (let r = 0; r < 7; r += 1) {
-        const row = glyph[r];
-        for (let c = 0; c < 5; c += 1) {
-          if (row[c] === "1") {
-            ctx.fillRect(x0 + c * scale, topY + r * scale + dy, scale, scale);
+  const off = document.createElement("canvas");
+  off.width = totalW + 4;
+  off.height = totalH + 4;
+  const octx = off.getContext("2d");
+  if (octx) {
+    const drawPass = (dx: number, dy: number, fill: string) => {
+      octx.fillStyle = fill;
+      for (let i = 0; i < text.length; i += 1) {
+        const glyph = FONT_5X7[text[i]] ?? FONT_5X7[" "];
+        const x0 = 1 + i * step + dx;
+        for (let r = 0; r < 7; r += 1) {
+          const row = glyph[r];
+          for (let c = 0; c < 5; c += 1) {
+            if (row[c] === "1") {
+              octx.fillRect(x0 + c * scale, 1 + r * scale + dy, scale, scale);
+            }
           }
         }
       }
-    }
-  };
-
-  // Contorno e sombra dura de 2px em pixel-grid para contraste nítido sobre qualquer céu
-  drawPass(2, 2, scene.timer_style.shadow);
-  drawPass(-1, 0, scene.timer_style.shadow);
-  drawPass(1, 0, scene.timer_style.shadow);
-  drawPass(0, -1, scene.timer_style.shadow);
-  drawPass(0, 1, scene.timer_style.shadow);
-  drawPass(0, 0, scene.timer_style.fg);
+    };
+    drawPass(2, 2, scene.timer_style.shadow);
+    drawPass(-1, 0, scene.timer_style.shadow);
+    drawPass(1, 0, scene.timer_style.shadow);
+    drawPass(0, -1, scene.timer_style.shadow);
+    drawPass(0, 1, scene.timer_style.shadow);
+    drawPass(0, 0, scene.timer_style.fg);
+  }
+  return { canvas: off, x: startX - 1, y: topY - 1 };
 }
 
 function drawWrappedLayer(
@@ -115,6 +125,8 @@ function drawWrappedLayer(
 export type PixelWorldProps = {
   stageId: GameStageId;
   playing?: boolean;
+  /** Quando verdadeiro, congela o loop de animação (ex.: fundo coberto pelo menu RPG). */
+  paused?: boolean;
   /** Modelo de personagem (padrão `axolote`, extensível via `packages/ui/art/catalog.json`). */
   character?: CharacterModelId;
   skin?: Skin;
@@ -124,6 +136,9 @@ export type PixelWorldProps = {
   className?: string;
 };
 
+const ACTIVE_FRAME_MS = 1000 / 30;
+const IDLE_FRAME_MS = 1000 / 4;
+
 /**
  * Mundo pixel art 320x180 em camadas nativas PNG + spritesheet de personagem/chapéu +
  * contador integrado em profundidade na zona segura do céu.
@@ -132,6 +147,7 @@ export type PixelWorldProps = {
 export function PixelWorldCanvas({
   stageId,
   playing = false,
+  paused = false,
   character = "axolote",
   skin = "rosa",
   hat = "capelo",
@@ -139,9 +155,9 @@ export function PixelWorldCanvas({
   className,
 }: PixelWorldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const propsRef = useRef({ stageId, playing, character, skin, hat, counterText });
-  propsRef.current = { stageId, playing, character, skin, hat, counterText };
-  const staticRedrawRef = useRef<(() => void) | null>(null);
+  const propsRef = useRef({ stageId, playing, paused, character, skin, hat, counterText });
+  propsRef.current = { stageId, playing, paused, character, skin, hat, counterText };
+  const wakeupRef = useRef<(() => void) | null>(null);
 
   // Mantém um único loop contínuo (sem resetar scrollDist/elapsed quando o contador muda a cada segundo).
   useEffect(() => {
@@ -159,28 +175,52 @@ export function PixelWorldCanvas({
     let idleElapsed = 0;
     let playElapsed = 0;
     let last = performance.now();
+    let lastRender = 0;
     let rafId = 0;
-    let pendingRedraw = false;
+    let disposed = false;
+    let inView = true;
+    let pageVisible = typeof document === "undefined" ? true : !document.hidden;
+    let cachedCounterKey = "";
+    let cachedCounter: CounterSprite | null = null;
 
-    const requestOnce = () => {
-      if (reducedMotion && !pendingRedraw) {
-        pendingRedraw = true;
+    const shouldLoop = () => !disposed && !reducedMotion && !propsRef.current.paused && inView && pageVisible;
+
+    const scheduleFrame = (forceDraw = false) => {
+      if (disposed) return;
+      if (forceDraw) lastRender = 0;
+      if (!rafId) {
+        last = performance.now();
         rafId = requestAnimationFrame(drawFrame);
       }
     };
-    staticRedrawRef.current = requestOnce;
+
+    const requestOnce = () => {
+      if (disposed) return;
+      scheduleFrame(true);
+    };
+    wakeupRef.current = requestOnce;
 
     const drawFrame = (now: number) => {
-      pendingRedraw = false;
-      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
-      last = now;
+      rafId = 0;
+      if (disposed) return;
 
       const cur = propsRef.current;
+      const isIdle = !cur.playing && currentSpeed === 0;
+      const minInterval = isIdle ? IDLE_FRAME_MS : ACTIVE_FRAME_MS;
+      if (lastRender > 0 && now - lastRender < minInterval) {
+        if (shouldLoop()) rafId = requestAnimationFrame(drawFrame);
+        return;
+      }
+
+      const dt = Math.min(0.1, Math.max(0, (now - last) / 1000));
+      last = now;
+      lastRender = now;
+
       const scene = getSceneContract(cur.stageId);
       const model = getCharacterModel(cur.character);
       const isWalkScene = scene.character_anchor.behavior === "walk";
 
-      if (!reducedMotion) {
+      if (!reducedMotion && !cur.paused) {
         idleElapsed += dt;
         // Quando pausado, o cenário desacelera suavemente até 0 e fica completamente parado.
         const targetSpeed = cur.playing ? (isWalkScene ? 22 : 6) : 0;
@@ -205,11 +245,18 @@ export function PixelWorldCanvas({
         if (img) drawWrappedLayer(ctx, img, layer, scrollDist, playElapsed, reducedMotion);
       }
 
-      // 2. Contador integrado na zona segura do céu (atrás de nuvens, árvores, chuva e partículas)
+      // 2. Contador integrado na zona segura do céu (pré-renderizado em offscreen só quando o texto muda)
       if (cur.counterText) {
-        const breatheY =
-          reducedMotion || !cur.playing ? 0 : Math.round(Math.sin(playElapsed * 0.9) * 1);
-        drawPixelCounter(ctx, cur.counterText, scene, breatheY);
+        const key = `${cur.stageId}:${cur.counterText}`;
+        if (key !== cachedCounterKey) {
+          cachedCounterKey = key;
+          cachedCounter = buildPixelCounterSprite(cur.counterText, scene);
+        }
+        if (cachedCounter) {
+          const breatheY =
+            reducedMotion || !cur.playing ? 0 : Math.round(Math.sin(playElapsed * 0.9) * 1);
+          ctx.drawImage(cachedCounter.canvas, cachedCounter.x, cachedCounter.y + breatheY);
+        }
       }
 
       // 3. Camadas de cena (plano distante, meio-plano, terreno/água e props)
@@ -278,22 +325,46 @@ export function PixelWorldCanvas({
         if (img) drawWrappedLayer(ctx, img, layer, scrollDist, playElapsed, reducedMotion);
       }
 
-      if (!reducedMotion) {
+      if (shouldLoop()) {
         rafId = requestAnimationFrame(drawFrame);
       }
     };
 
-    rafId = requestAnimationFrame(drawFrame);
+    const onVisibility = () => {
+      pageVisible = !document.hidden;
+      if (pageVisible && shouldLoop()) scheduleFrame(true);
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== "undefined") {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.some((e) => e.isIntersecting);
+          if (visible !== inView) {
+            inView = visible;
+            if (inView && shouldLoop()) scheduleFrame(true);
+          }
+        },
+        { threshold: 0.01 },
+      );
+      observer.observe(canvas);
+    }
+
+    scheduleFrame(true);
     return () => {
-      staticRedrawRef.current = null;
-      cancelAnimationFrame(rafId);
+      disposed = true;
+      wakeupRef.current = null;
+      document.removeEventListener("visibilitychange", onVisibility);
+      observer?.disconnect();
+      if (rafId) cancelAnimationFrame(rafId);
     };
   }, []);
 
-  // Em `prefers-reduced-motion`, redesenha o quadro estático quando uma prop muda.
+  // Redesenha quadro estático (ou retoma loop ao sair de `paused`) quando props mudam.
   useEffect(() => {
-    staticRedrawRef.current?.();
-  }, [stageId, playing, character, skin, hat, counterText]);
+    wakeupRef.current?.();
+  }, [stageId, playing, paused, character, skin, hat, counterText]);
 
   return (
     <canvas

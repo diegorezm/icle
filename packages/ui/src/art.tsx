@@ -3,7 +3,7 @@ import manifest from "../art/manifesto.json";
 
 export type ArtKey = keyof typeof manifest;
 
-const urls = import.meta.glob<string>("../art/**/*.{svg,png,webp}", {
+const urls = import.meta.glob<string>("../art/{axolote,chapeus,chefe}/*.svg", {
   eager: true,
   query: "?url",
   import: "default",

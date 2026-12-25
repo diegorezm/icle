@@ -1,7 +1,7 @@
 import { type CodexTabColor, codexTabClass, Icon } from "@icle/ui";
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import clsx from "clsx";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 import { useTimerState } from "../timer/timerStore";
 import { CODEX_TABS, type CodexTabId, codexTabForPath, isActive, visibleSubEntries } from "./navEntries";
 
@@ -25,11 +25,14 @@ export function CodexTabs({ dueReviews }: { dueReviews: number }) {
   const timer = useTimerState();
   const running = Boolean(timer?.runningSince);
 
-  const stepTab = (dir: -1 | 1) => {
-    const idx = CODEX_TABS.findIndex((t) => t.id === activeTab.id);
-    const next = CODEX_TABS[(idx + dir + CODEX_TABS.length) % CODEX_TABS.length];
-    void navigate({ to: next.to });
-  };
+  const stepTab = useCallback(
+    (dir: -1 | 1) => {
+      const idx = CODEX_TABS.findIndex((t) => t.id === activeTab.id);
+      const next = CODEX_TABS[(idx + dir + CODEX_TABS.length) % CODEX_TABS.length];
+      void navigate({ to: next.to });
+    },
+    [activeTab.id, navigate],
+  );
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -47,7 +50,7 @@ export function CodexTabs({ dueReviews }: { dueReviews: number }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
+  }, [stepTab]);
 
   return (
     <div className="relative z-20 -mb-[2.5px] flex items-end gap-1.5 px-3">

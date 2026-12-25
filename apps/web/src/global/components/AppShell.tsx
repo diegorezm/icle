@@ -43,13 +43,41 @@ function Companions() {
  * Moldura do app logado: mantém um único PixelWorldCanvas, Companions e árvore estável
  * de conteúdo (sem desmontar ao alternar entre Menu RPG e Modo Jogo em `/estudar`).
  */
+function LivePixelWorld({
+  stageId,
+  isFullGame,
+  skin,
+  hat,
+}: {
+  stageId: ReturnType<typeof useGameStage>;
+  isFullGame: boolean;
+  skin: ReturnType<typeof usePlayer>["player"]["skin"];
+  hat: ReturnType<typeof usePlayer>["player"]["hat"];
+}) {
+  const timer = useTimerState();
+  const now = useNow(isFullGame && Boolean(timer?.runningSince));
+  const counterText = isFullGame && timer ? formatClock(elapsedMs(timer, now)) : undefined;
+
+  return (
+    <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-wall">
+      <PixelWorldCanvas
+        stageId={stageId}
+        playing={isFullGame && Boolean(timer?.runningSince)}
+        paused={!isFullGame}
+        skin={skin}
+        hat={hat}
+        counterText={counterText}
+      />
+    </div>
+  );
+}
+
 export function AppShell({ userName, children }: { userName?: string | null; children: ReactNode }) {
   const view = usePlayer(userName);
   const { mobile } = useLayout();
   const stageId = useGameStage();
   const timer = useTimerState();
   const celebration = useCelebration();
-  const now = useNow(Boolean(timer?.runningSince));
   const [profile, setProfile] = useState(false);
   const stageRef = useRef<HTMLDivElement>(null);
   useWeekSnapshot();
@@ -59,7 +87,6 @@ export function AppShell({ userName, children }: { userName?: string | null; chi
   const isOnboarding = path === "/comecar";
   const isFullGame = path === "/estudar" && (Boolean(timer) || Boolean(celebration?.inGame));
   const hasSubNav = !isOnboarding && !isFullGame && visibleSubEntries(activeTab, view.usesMockExams).length > 1;
-  const counterText = isFullGame && timer ? formatClock(elapsedMs(timer, now)) : undefined;
 
   useRpgEntrance(stageRef, isFullGame ? "full-game" : path);
 
@@ -119,16 +146,13 @@ export function AppShell({ userName, children }: { userName?: string | null; chi
         isFullGame || !mobile ? "h-dvh overflow-hidden" : "min-h-dvh",
       )}
     >
-      {/* Mundo vivo persistente (nunca desmonta ao alternar Menu <-> Modo Jogo) */}
-      <div className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-wall">
-        <PixelWorldCanvas
-          stageId={stageId}
-          playing={isFullGame && Boolean(timer?.runningSince)}
-          skin={view.player.skin}
-          hat={view.player.hat}
-          counterText={counterText}
-        />
-      </div>
+      {/* Mundo vivo persistente (pausado atrás do menu RPG; ativo só no Modo Jogo) */}
+      <LivePixelWorld
+        stageId={stageId}
+        isFullGame={isFullGame}
+        skin={view.player.skin}
+        hat={view.player.hat}
+      />
 
       {/* Escurecimento suave apenas quando o Menu RPG está aberto */}
       <div

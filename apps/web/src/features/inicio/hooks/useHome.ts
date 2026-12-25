@@ -32,6 +32,7 @@ import {
   useActiveExamId,
   useExam,
   useExamCycle,
+  useExamMockExams,
   useExamReviews,
   useExamSchedule,
   useExamSessions,
@@ -169,8 +170,12 @@ export function useHome() {
   const examSessions = useExamSessions(examId);
   const examWeekTargets = useExamWeekTargets(examId);
   const examSchedule = useExamSchedule(examId);
+  const examMockExams = useExamMockExams(examId);
   const { userSettings } = useCollections();
-  const { data: settingsRows } = useLiveQuery((q) => q.from({ s: userSettings }));
+  const { data: settingsRows } = useLiveQuery({
+    queryKey: ["userSettings"],
+    query: (q) => q.from({ s: userSettings }),
+  });
   const skin = (settingsRows?.[0]?.skin ?? "rosa") as Skin;
   const { update } = useStoreActions();
   const navigate = useNavigate();
@@ -186,6 +191,7 @@ export function useHome() {
       sessions: examSessions,
       weekTargets: examWeekTargets,
       scheduleBlocks: examSchedule,
+      mockExams: examMockExams,
     });
     const date = today();
     const cycle = cycleState(data, exam.id);
@@ -380,6 +386,7 @@ export function useHome() {
     examSessions,
     examWeekTargets,
     examSchedule,
+    examMockExams,
     skin,
   ]);
 

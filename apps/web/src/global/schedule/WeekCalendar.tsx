@@ -15,7 +15,7 @@ import { clampDurationMinutes, formatStartMinute } from "@icle/domain";
 import { useLayout } from "@global/hooks/useLayout";
 import { Button, Icon, IconButton, subjectBackground } from "@icle/ui";
 import clsx from "clsx";
-import { useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ScheduleBlockDialog } from "./ScheduleBlockDialog";
 import {
   CALENDAR_HOURS,
@@ -104,7 +104,8 @@ function DraggableEvent({
     if (resizingMin === null) return;
     e.stopPropagation();
     const deltaSlots = Math.round((e.clientY - startYRef.current) / 14);
-    setResizingMin(clampDurationMinutes(baseMinRef.current + deltaSlots * 15));
+    const next = clampDurationMinutes(baseMinRef.current + deltaSlots * 15);
+    setResizingMin((prev) => (prev === next ? prev : next));
   };
   const onResizeUp = (e: React.PointerEvent<HTMLSpanElement>) => {
     if (resizingMin === null) return;
@@ -112,6 +113,9 @@ function DraggableEvent({
     const finalMin = resizingMin;
     setResizingMin(null);
     if (finalMin !== view.block.durationMinutes) onResize(finalMin);
+  };
+  const onResizeCancel = () => {
+    setResizingMin(null);
   };
 
   const displayDur = resizingMin ?? (view.done && view.actualMinutes !== undefined ? view.actualMinutes : view.block.durationMinutes);
@@ -171,6 +175,7 @@ function DraggableEvent({
           onPointerDown={onResizeDown}
           onPointerMove={onResizeMove}
           onPointerUp={onResizeUp}
+          onPointerCancel={onResizeCancel}
           onClick={(e) => e.stopPropagation()}
           className="mx-auto mt-0.5 block h-1.5 w-10 cursor-ns-resize rounded-full bg-ink/20 opacity-60 transition group-hover/card:opacity-100 hover:bg-ink/50"
         />
@@ -179,7 +184,9 @@ function DraggableEvent({
   );
 }
 
-function DropCell({
+const EMPTY_BLOCKS: CalendarBlockView[] = [];
+
+const DropCell = memo(function DropCell({
   date,
   hour,
   isToday,
@@ -192,7 +199,7 @@ function DropCell({
   hour: number;
   isToday: boolean;
   blocks: CalendarBlockView[];
-  onEmptyClick: () => void;
+  onEmptyClick: (date: string, hour: number) => void;
   onBlockClick: (id: string) => void;
   onResize: (id: string, minutes: number) => void;
 }) {
@@ -204,7 +211,7 @@ function DropCell({
     <div
       ref={setNodeRef}
       onClick={() => {
-        if (!blocks.length) onEmptyClick();
+        if (!blocks.length) onEmptyClick(date, hour);
       }}
       className={clsx(
         "group relative flex min-h-[82px] flex-col gap-1.5 border-r border-b border-dashed border-rule p-1.5 transition",
@@ -228,7 +235,7 @@ function DropCell({
       )}
     </div>
   );
-}
+});
 
 /**
  * Agenda semanal estilo Google Calendar compartilhada entre o Modal da Home e `/semana`.
@@ -255,6 +262,27 @@ export function WeekCalendar({
 
   const model = cal.model;
   const initialScrollHour = model?.initialScrollHour ?? 8;
+
+  const blocksBySlot = useMemo(() => {
+    const map = new Map<string, CalendarBlockView[]>();
+    if (!model) return map;
+    for (const day of model.days) {
+      for (const b of day.blocks) {
+        const key = `${day.date}:${Math.floor(b.block.startMinute / 60)}`;
+        const list = map.get(key);
+        if (list) list.push(b);
+        else map.set(key, [b]);
+      }
+    }
+    return map;
+  }, [model]);
+
+  const handleEmptySlot = useCallback(
+    (date: string, hour: number) => {
+      if (cal.activeTray) cal.placeTrayItem(cal.activeTray, date, hour * 60);
+    },
+    [cal],
+  );
 
   // Rola automaticamente para o primeiro bloco da semana (ou hora atual) ao abrir/trocar semana.
   useEffect(() => {
@@ -487,9 +515,7 @@ export function WeekCalendar({
                     {String(hour).padStart(2, "0")}h
                   </div>
                   {model.days.map((day) => {
-                    const blocks = day.blocks.filter(
-                      (b) => Math.floor(b.block.startMinute / 60) === hour,
-                    );
+                    const blocks = blocksBySlot.get(`${day.date}:${hour}`) ?? EMPTY_BLOCKS;
                     return (
                       <DropCell
                         key={`${day.date}-${hour}`}
@@ -497,9 +523,7 @@ export function WeekCalendar({
                         hour={hour}
                         isToday={day.isToday}
                         blocks={blocks}
-                        onEmptyClick={() =>
-                          cal.activeTray && cal.placeTrayItem(cal.activeTray, day.date, hour * 60)
-                        }
+                        onEmptyClick={handleEmptySlot}
                         onBlockClick={cal.openBlock}
                         onResize={cal.resizeBlock}
                       />
